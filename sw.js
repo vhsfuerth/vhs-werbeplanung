@@ -1,10 +1,10 @@
 /* vhs Fürth – Werbeplanung: Service Worker (nur bei Betrieb über http(s))
-   Autor: Tobias Götz · Version 0.2 · Lizenz: MIT
+   Autor: Tobias Götz · Version 0.3 · Lizenz: MIT
    Hält die Programmdateien für den Offline-Start bereit. Die Daten selbst
    liegen im gewählten Datenordner und laufen nie über den Service Worker.
    Strategie „erst Netz, dann Zwischenspeicher“: Updates kommen sofort an. */
 "use strict";
-const CACHE = "wp-0.2";
+const CACHE = "wp-0.3";
 const DATEIEN = [
   "Werbeanfragen.html", "Marketing-Planung.html",
   "werbeanfragen.webmanifest", "marketing-planung.webmanifest",
