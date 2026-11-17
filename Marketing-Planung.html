@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Tobias Götz">
+<meta name="version" content="0.2">
+<meta name="license" content="MIT">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werbeplanung – Marketing | vhs Fürth</title>
+<meta name="theme-color" content="#00285A">
+<meta name="wp-manifest" content="marketing-planung.webmanifest">
+<link rel="icon" href="app/icons/planung.ico" sizes="any">
+<link rel="icon" href="app/icons/planung.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app/icons/planung-192.png">
+<link rel="stylesheet" href="app/style.css">
+<script src="app/symbole.js"></script>
+<script src="app/core.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="kopf">
+  <div class="kopf-innen">
+    <div class="logo-wrap"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH"></div>
+    <div class="kopf-titel">
+      <p class="rolle">Für das Marketing</p>
+      <h1>Werbeplanung – Marketing</h1>
+    </div>
+  </div>
+  <div class="band">
+    <div class="band-innen">
+      <nav class="hauptnav" id="hauptnav" aria-label="Bereiche" hidden>
+        <ul>
+          <li><a href="#uebersicht" data-view="uebersicht">Übersicht</a></li>
+          <li><a href="#eingang" data-view="eingang">Eingang<span class="nav-zahl" id="nav-eingang" hidden></span></a></li>
+          <li><a href="#kalender" data-view="kalender">Kalender</a></li>
+          <li><a href="#werbemittel" data-view="werbemittel">Werbemittel</a></li>
+          <li><a href="#ideen" data-view="ideen">Ideen</a></li>
+          <li class="nav-menue">
+            <button type="button" id="btn-verwaltung" aria-expanded="false" aria-controls="verwaltung-menue"><span aria-hidden="true">⚙</span> Verwaltung<span class="sr" id="verwaltung-aktiv"></span> <span aria-hidden="true">▾</span></button>
+            <ul class="nav-menue-panel" id="verwaltung-menue" hidden>
+              <li><a href="#stammdaten" data-view="stammdaten">Stammdaten</a></li>
+              <li><a href="#export" data-view="export">Export und Sicherung</a></li>
+              <li><a href="#papierkorb" data-view="papierkorb">Papierkorb</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <div class="kopf-info" id="kopf-info" hidden>
+        <button type="button" class="btn-hell btn-klein" id="btn-dateifehler" hidden></button>
+        <span id="info-stand">Stand: –</span>
+        <button type="button" class="btn-hell btn-klein" id="btn-refresh">Aktualisieren</button>
+        <div class="menue">
+          <button type="button" class="btn-hell btn-klein" id="btn-einstellungen" aria-expanded="false" aria-controls="einstellungen">
+            <span aria-hidden="true">⚙</span> <span id="info-name-kurz"></span><span class="sr"> – Einstellungen: Name und Datenordner</span> <span aria-hidden="true">▾</span>
+          </button>
+          <div class="menue-panel" id="einstellungen" hidden>
+            <p class="menue-zeile"><span class="klein gedimmt">Du arbeitest als</span><strong id="info-name"></strong><button type="button" class="btn-sek btn-klein" id="btn-name">Ändern<span class="sr"> (Name)</span></button></p>
+            <p class="menue-zeile"><span class="klein gedimmt">Datenordner</span><strong id="info-ordner"></strong><button type="button" class="btn-sek btn-klein" id="btn-ordner">Wechseln<span class="sr"> (Datenordner)</span></button></p>
+            <p class="menue-zeile"><span class="klein gedimmt">Tastaturkürzel (N, /, J, K, ?) · <button type="button" class="btn-link klein" id="btn-kuerzel-liste">Liste anzeigen</button></span><strong id="info-kuerzel">an</strong><button type="button" class="btn-sek btn-klein" id="btn-kuerzel">Ausschalten</button></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="ladehinweis" role="status" hidden><span class="spinner" aria-hidden="true"></span><span class="lade-text">Daten werden geladen …</span> <span class="lade-fortschritt" aria-hidden="true"></span></div>
+<div id="meldungen" aria-live="polite"></div>
+
+<main id="main" tabindex="-1">
+
+  <!-- ================= Startseite ================= -->
+  <section id="startseite" aria-labelledby="start-h" hidden>
+    <div class="start">
+      <svg class="start-kreise" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
+        <circle cx="250" cy="200" r="150" fill="#375578" opacity=".55"/>
+        <circle cx="130" cy="305" r="105" fill="#69829B" opacity=".5"/>
+        <circle cx="352" cy="330" r="60" fill="#FAB90F" opacity=".9"/>
+      </svg>
+      <div class="start-text">
+        <h2 id="start-h">Willkommen in der Werbeplanung</h2>
+        <p>Hier sichtest du die Werbeanfragen der Fachbereiche, gibst Rückmeldung und planst die Umsetzung im Redaktionskalender.</p>
+        <div id="start-unsupported" hidden>
+          <p><strong>Dieses Tool funktioniert nur in Google Chrome.</strong> Bitte öffne die Datei „Marketing-Planung.html“ in Chrome.</p>
+        </div>
+        <div id="start-aktionen">
+          <p>Damit das Tool arbeiten kann, braucht es einmalig Zugriff auf den gemeinsamen Datenordner auf dem Laufwerk:</p>
+          <ol>
+            <li>Klicke auf „Datenordner verbinden“.</li>
+            <li>Wähle den Ordner <strong>„daten“</strong> im Werbeplanungs-Ordner auf dem Laufwerk.</li>
+            <li>Chrome fragt, ob die Seite Dateien bearbeiten darf. Wähle <strong>„Dateien bearbeiten“</strong> bzw. <strong>„Bei jedem Besuch zulassen“</strong>.</li>
+          </ol>
+          <div class="leiste">
+            <button type="button" class="btn-hell" id="btn-resume" hidden>Weiter</button>
+            <button type="button" class="btn-prim" id="btn-verbinden">Datenordner verbinden</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Anwendung ================= -->
+  <div id="app" hidden>
+
+    <!-- ---------- Übersicht: Arbeitsablauf in drei Schritten ---------- -->
+    <section class="ansicht" id="v-uebersicht" aria-labelledby="h-uebersicht" hidden>
+      <div class="panel">
+        <div class="abschnitt-kopf">
+          <h2 id="h-uebersicht" tabindex="-1">Übersicht</h2>
+          <p class="gedimmt" id="ue-datum" style="margin:0"></p>
+        </div>
+        <button type="button" class="btn-text ue-hilfe-btn" id="ue-hilfe-btn" aria-expanded="false" aria-controls="ue-hilfe"><span class="pfeil" aria-hidden="true">▶</span> So funktioniert die Werbeplanung</button>
+        <div class="ue-hilfe" id="ue-hilfe" hidden>
+          <ol>
+            <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; mit „In Bearbeitung nehmen“ oder „Speichern &amp; nächste“ geht es zur nächsten.</li>
+            <li><strong>Umsetzen:</strong> Werbemittel erstellen und abhaken – einzeln im Seitenbereich einer Anfrage oder gesammelt unter „Werbemittel“. Social-Media-Posts mit „SM planen“ in den Kalender eintragen.</li>
+            <li><strong>Abschließen:</strong> Sind alle Werbemittel erledigt, die Anfrage als „umgesetzt“ abschließen. Vergangene Posts auf „veröffentlicht“ setzen.</li>
+          </ol>
+          <p class="klein">Tipp: Im Seitenbereich einer Anfrage zeigt „Nächster Schritt“ immer, was als Nächstes ansteht. Alle können alles bearbeiten – „Zuletzt bearbeitet“ zeigt, woran das Team gerade gearbeitet hat.</p>
+        </div>
+      </div>
+
+      <section class="panel ue-schritt" aria-labelledby="ue-s1-h">
+        <div class="ue-schritt-kopf">
+          <span class="f-nr" aria-hidden="true">1</span>
+          <div><h3 id="ue-s1-h">Sichten</h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, in Bearbeitung nehmen.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
+          <button type="button" class="btn-prim" id="ue-sichten">Sichten starten</button>
+        </div>
+        <div id="ue-s1"></div>
+      </section>
+
+      <section class="panel ue-schritt" aria-labelledby="ue-s2-h">
+        <div class="ue-schritt-kopf">
+          <span class="f-nr" aria-hidden="true">2</span>
+          <div><h3 id="ue-s2-h">Umsetzen</h3><p class="ue-erkl">Werbemittel erstellen und abhaken, Social-Media-Posts planen. Dringendes zuerst.</p><p class="ue-nichts" id="ue-s2-nichts" hidden></p></div>
+          <button type="button" class="btn-sek" data-ue="werbemittel">Werbemittel abhaken <span aria-hidden="true">›</span></button>
+        </div>
+        <div id="ue-s2"></div>
+      </section>
+
+      <section class="panel ue-schritt" aria-labelledby="ue-s3-h">
+        <div class="ue-schritt-kopf">
+          <span class="f-nr" aria-hidden="true">3</span>
+          <div><h3 id="ue-s3-h">Abschließen</h3><p class="ue-erkl">Was fertig ist, als „umgesetzt“ abschließen; vergangene Posts abhaken.</p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
+        </div>
+        <div id="ue-s3"></div>
+      </section>
+
+      <div class="ue-raster">
+        <section class="panel" aria-labelledby="ue-posts-h"><h3 id="ue-posts-h">Posts der nächsten 7 Tage</h3><div id="ue-posts"></div></section>
+        <section class="panel" aria-labelledby="ue-team-h"><h3 id="ue-team-h">Zuletzt bearbeitet (Team)</h3><div id="ue-team"></div></section>
+      </div>
+    </section>
+
+    <!-- ---------- Eingang ---------- -->
+    <section class="panel ansicht" id="v-eingang" aria-labelledby="h-eingang" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-eingang" tabindex="-1">Eingang: Werbeanfragen</h2>
+        <button type="button" class="btn-text" id="e-csv">Gefilterte Liste als CSV</button>
+      </div>
+      <form id="e-filter" role="search" aria-label="Anfragen filtern" onsubmit="return false">
+        <div class="filter">
+          <div class="feld"><label for="e-fach">Fachbereich</label><select id="e-fach"></select></div>
+          <div class="feld"><label for="e-wm">Werbemittel</label><select id="e-wm"></select></div>
+          <div class="feld"><label for="e-suche">Suche</label><input type="search" id="e-suche" placeholder="Titel oder Kursnummer"></div>
+          <button type="button" class="btn-sek btn-mehr" id="e-mehr-btn" aria-expanded="false" aria-controls="e-mehr">Weitere Filter<span id="e-mehr-zahl"></span> <span class="pfeil" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="filter-mehr" id="e-mehr" hidden>
+          <div class="feld"><label for="e-prio">Priorität</label><select id="e-prio"></select></div>
+          <div class="feld"><label for="e-sem">Semester</label><select id="e-sem"></select></div>
+          <div class="feld"><label for="e-von">Kursbeginn ab</label><input type="date" id="e-von"></div>
+          <div class="feld"><label for="e-bis">Kursbeginn bis</label><input type="date" id="e-bis"></div>
+          <div class="feld"><label for="e-sonder">Nur</label>
+            <select id="e-sonder">
+              <option value="">alle Anfragen</option>
+              <option value="markiert">neue und geänderte</option>
+              <option value="neu">neue (noch ohne Rückmeldung)</option>
+              <option value="geaendert">nach Rückmeldung geänderte</option>
+              <option value="dringend">dringende</option>
+            </select></div>
+        </div>
+      </form>
+      <div class="chips" id="e-chips"></div>
+      <div class="st-tabs" id="e-tabs" role="group" aria-label="Nach Status filtern"></div>
+      <div class="e-split" id="e-split">
+        <div class="e-liste">
+          <p class="treffer" id="e-treffer" role="status"></p>
+          <div class="tabelle-wrap" id="e-tabelle"></div>
+        </div>
+        <aside class="e-detail" id="e-detail" aria-labelledby="d-h" hidden>
+          <form id="f-rueck" novalidate>
+            <div class="d-kopf">
+              <div class="d-nav">
+                <button type="button" class="btn-text" id="d-vor"><span aria-hidden="true">‹</span> Vorherige<span class="sr"> Anfrage</span></button>
+                <span class="klein gedimmt" id="d-pos"></span>
+                <button type="button" class="btn-text" id="d-nach">Nächste<span class="sr"> Anfrage</span> <span aria-hidden="true">›</span></button>
+                <button type="button" class="btn-icon d-zu" id="d-zu"><span aria-hidden="true">×</span><span class="sr">Details schließen</span></button>
+              </div>
+              <h2 id="d-h" tabindex="-1">Anfrage</h2>
+            </div>
+            <div class="d-inhalt" id="d-inhalt"></div>
+            <div class="d-fuss">
+              <button type="submit" class="btn-prim">Rückmeldung speichern</button>
+              <button type="button" class="btn-sek" id="d-weiter">Speichern &amp; nächste</button>
+              <button type="button" class="btn-text" id="d-plan">SM planen</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ---------- Kalender ---------- -->
+    <section class="panel ansicht" id="v-kalender" aria-labelledby="h-kalender" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-kalender" tabindex="-1">Redaktionskalender</h2>
+        <div class="leiste">
+          <button type="button" class="btn-prim" id="k-neu-post"><span aria-hidden="true">+</span> Neuer Post</button>
+          <button type="button" class="btn-sek" id="k-neu-termin"><span aria-hidden="true">+</span> Neuer Termin</button>
+        </div>
+      </div>
+      <div class="kal-kopf">
+        <button type="button" class="btn-text" id="k-zurueck"><span aria-hidden="true">‹</span> Vorheriger Monat</button>
+        <h3 id="k-titel" aria-live="polite"></h3>
+        <button type="button" class="btn-text" id="k-vor">Nächster Monat <span aria-hidden="true">›</span></button>
+        <button type="button" class="btn-text" id="k-heute">Heute</button>
+        <div class="ansicht-wahl" role="group" aria-label="Darstellung">
+          <button type="button" id="k-monat" aria-pressed="true">Monat</button>
+          <button type="button" id="k-liste" aria-pressed="false">Liste</button>
+        </div>
+      </div>
+      <form class="filter" id="k-filter" aria-label="Posts filtern" onsubmit="return false">
+        <div class="feld"><label for="k-kanal">Kanal</label><select id="k-kanal"></select></div>
+        <div class="feld"><label for="k-verantw">Verantwortlich</label><select id="k-verantw"></select></div>
+        <div class="feld"><label for="k-status">Status</label><select id="k-status"></select></div>
+      </form>
+      <div id="k-inhalt"></div>
+    </section>
+
+    <!-- ---------- Werbemittel-Arbeitsliste ---------- -->
+    <section class="panel ansicht" id="v-werbemittel" aria-labelledby="h-werbemittel" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-werbemittel" tabindex="-1">Offene Werbemittel</h2>
+        <label class="check"><input type="checkbox" id="w-erledigte"> Erledigte auch zeigen</label>
+      </div>
+      <p class="hilfe">Wähle ein Werbemittel, markiere die passenden Anfragen und klicke auf „Als erledigt markieren“ – zum Beispiel für alle Flyer, nachdem sie in den Druck gegangen sind.</p>
+      <div class="w-auswahl" id="w-auswahl" role="group" aria-label="Werbemittel auswählen"></div>
+      <div class="treffer-zeile">
+        <p class="treffer" id="w-treffer" role="status" tabindex="-1"></p>
+        <button type="button" class="btn-text" id="w-sort-reset" hidden>Wieder nach Dringlichkeit sortieren</button>
+      </div>
+      <div class="w-aktionen" id="w-aktionen" hidden>
+        <span id="w-sel-info" aria-live="polite">Keine Anfrage ausgewählt.</span>
+        <button type="button" class="btn-prim" id="w-erledigt-btn" disabled>Als erledigt markieren</button>
+        <button type="button" class="btn-text" id="w-offen-btn" hidden>Als offen markieren</button>
+      </div>
+      <div class="tabelle-wrap" id="w-liste"></div>
+    </section>
+
+    <!-- ---------- Ideen ---------- -->
+    <section class="panel ansicht" id="v-ideen" aria-labelledby="h-ideen" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-ideen" tabindex="-1">Ideenspeicher</h2>
+        <div class="leiste">
+          <button type="button" class="btn-text" id="i-csv">Als CSV</button>
+          <button type="button" class="btn-prim" id="i-neu"><span aria-hidden="true">+</span> Neue Idee</button>
+        </div>
+      </div>
+      <form class="filter" onsubmit="return false" aria-label="Ideen filtern">
+        <div class="feld"><label for="i-filter">Status</label><select id="i-filter"></select></div>
+      </form>
+      <p class="treffer" id="i-treffer" role="status"></p>
+      <div class="karten" id="i-liste"></div>
+    </section>
+
+    <!-- ---------- Stammdaten ---------- -->
+    <section class="ansicht" id="v-stammdaten" aria-labelledby="h-stammdaten" hidden>
+      <div class="panel">
+        <h2 id="h-stammdaten" tabindex="-1">Stammdaten</h2>
+        <p>Hier pflegst du die Auswahllisten beider Tools. Werte, die bereits verwendet werden, lassen sich nicht löschen, sondern nur als <strong>inaktiv</strong> markieren. Inaktive Werte stehen bei neuen Einträgen nicht mehr zur Auswahl, bleiben in bestehenden Einträgen aber erhalten.</p>
+        <p class="klein gedimmt">Geprüft wird die Verwendung in den aktuell geladenen Daten. Änderungen werden erst mit „Stammdaten speichern“ übernommen.</p>
+      </div>
+      <div id="sd-inhalt"></div>
+      <div class="sticky-leiste" id="sd-leiste" hidden>
+        <strong><span aria-hidden="true">●</span> Es gibt ungespeicherte Änderungen.</strong>
+        <button type="button" class="btn-prim" id="sd-speichern">Stammdaten speichern</button>
+        <button type="button" class="btn-sek" id="sd-verwerfen">Änderungen verwerfen</button>
+      </div>
+    </section>
+
+    <!-- ---------- Export ---------- -->
+    <section class="panel ansicht" id="v-export" aria-labelledby="h-export" hidden>
+      <h2 id="h-export" tabindex="-1">Export und Sicherung</h2>
+      <h3>Listen als CSV (für Excel)</h3>
+      <p>Die Dateien verwenden Semikolon als Trennzeichen und UTF-8 – Excel öffnet sie per Doppelklick mit korrekten Umlauten.</p>
+      <div class="leiste" style="margin-bottom:1.5rem">
+        <button type="button" class="btn-sek" data-export="anfragen-filter">Anfragen (Filter aus dem Eingang)</button>
+        <button type="button" class="btn-sek" data-export="anfragen-alle">Alle geladenen Anfragen</button>
+        <button type="button" class="btn-sek" data-export="posts-monat">Posts (Kalendermonat mit Filter)</button>
+        <button type="button" class="btn-sek" data-export="posts-alle">Alle geladenen Posts</button>
+        <button type="button" class="btn-sek" data-export="termine">Termine</button>
+        <button type="button" class="btn-sek" data-export="ideen">Ideen</button>
+      </div>
+      <h3>Gesamtsicherung</h3>
+      <p>Liest <strong>alle</strong> Einträge aller Semester und Jahre (auch gelöschte) und speichert sie als eine JSON-Datei in deinem Download-Ordner. Bewahre sie an einem sicheren Ort auf.</p>
+      <button type="button" class="btn-prim" id="x-sicherung">Gesamtsicherung herunterladen</button>
+      <h3 style="margin-top:1.5rem">Geladene Daten</h3>
+      <div id="x-info"></div>
+    </section>
+
+    <!-- ---------- Papierkorb ---------- -->
+    <section class="panel ansicht" id="v-papierkorb" aria-labelledby="h-papierkorb" hidden>
+      <h2 id="h-papierkorb" tabindex="-1">Papierkorb</h2>
+      <p>Gelöschte Posts, Termine und Ideen bleiben als Datei erhalten und lassen sich hier wiederherstellen. Anfragen werden nicht gelöscht – Fachbereiche können sie zurückziehen.</p>
+      <div class="tabelle-wrap" id="p-tabelle"></div>
+    </section>
+  </div>
+</main>
+<footer class="fuss"><p id="fusszeile"></p></footer>
+
+
+
+<!-- ================= Dialog: Post ================= -->
+<dialog class="dlg" id="dlg-post" aria-labelledby="po-h">
+  <form id="f-post" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="po-h">Neuer Post</h2>
+      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div id="po-herkunft"></div>
+      <div class="raster">
+        <div class="feld" id="po-datum-feld">
+          <label for="po-datum">Datum <span class="pflicht">(Pflichtfeld)</span></label>
+          <input type="date" id="po-datum" required>
+        </div>
+        <div class="feld">
+          <label for="po-zeit">Uhrzeit <span class="pflicht">(optional)</span></label>
+          <input type="time" id="po-zeit">
+        </div>
+        <div class="feld">
+          <label for="po-status">Status</label>
+          <select id="po-status"></select>
+        </div>
+        <div class="feld">
+          <label for="po-verantw">Verantwortlich</label>
+          <select id="po-verantw"></select>
+        </div>
+        <div class="feld breit">
+          <label for="po-thema">Thema <span class="pflicht">(Pflichtfeld)</span></label>
+          <input type="text" id="po-thema" required autocomplete="off">
+        </div>
+        <div class="feld breit">
+          <label for="po-inhalt">Inhalt</label>
+          <textarea id="po-inhalt" rows="4"></textarea>
+        </div>
+      </div>
+      <div id="po-serie-bereich">
+        <label class="check"><input type="checkbox" id="po-serie"> Als Serie anlegen (mehrere Posts auf einmal)</label>
+        <div class="serie" id="po-serie-optionen" hidden>
+          <div class="feld" style="max-width:16rem">
+            <label for="po-bezug">Bezugsdatum</label>
+            <span class="hilfe" id="po-bezug-hilfe">Meist der Kursbeginn</span>
+            <input type="date" id="po-bezug" aria-describedby="po-bezug-hilfe">
+          </div>
+          <fieldset class="f-optionen" id="po-abstand-fs">
+            <legend>Posts anlegen</legend>
+            <div class="optionen">
+              <label><input type="checkbox" name="po-abstand" value="21" checked> 3 Wochen vorher</label>
+              <label><input type="checkbox" name="po-abstand" value="14"> 2 Wochen vorher</label>
+              <label><input type="checkbox" name="po-abstand" value="7" checked> 1 Woche vorher</label>
+              <label><input type="checkbox" name="po-abstand" value="1" checked> am Vortag</label>
+              <label><input type="checkbox" name="po-abstand" value="0"> am Tag selbst</label>
+            </div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="po-werktag" checked> Wochenenden und Ferien auf den Werktag davor legen</label>
+          <div class="info-box" id="po-serie-vorschau" aria-live="polite"></div>
+        </div>
+      </div>
+      <fieldset id="po-kanaele-fs">
+        <legend>Kanäle</legend>
+        <div class="optionen" id="po-kanaele"></div>
+      </fieldset>
+      <div class="raster">
+        <div class="feld breit">
+          <label for="po-anfrage">Verknüpfte Anfrage</label>
+          <select id="po-anfrage"></select>
+        </div>
+        <div class="feld breit">
+          <label for="po-notiz">Notiz</label>
+          <textarea id="po-notiz" rows="2"></textarea>
+        </div>
+      </div>
+      <p class="klein gedimmt" id="po-meta"></p>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim">Speichern</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+      <button type="button" class="btn-text gefahr rechts" id="po-loeschen">Löschen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ================= Dialog: Post schnell ändern ================= -->
+<dialog class="dlg dlg-klein" id="dlg-schnell" aria-labelledby="sc-h">
+  <div class="dlg-kopf">
+    <h2 id="sc-h">Post schnell ändern</h2>
+    <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Schließen</span></button>
+  </div>
+  <div class="dlg-inhalt">
+    <p id="sc-info"></p>
+    <fieldset class="f-optionen">
+      <legend>Status setzen (wird sofort gespeichert)</legend>
+      <div class="sc-status" id="sc-status"></div>
+    </fieldset>
+    <div class="sc-verschieben">
+      <div class="feld"><label for="sc-datum">Verschieben auf</label><input type="date" id="sc-datum"></div>
+      <button type="button" class="btn-sek" id="sc-verschieben">Verschieben</button>
+    </div>
+    <button type="button" class="btn-text" id="sc-oeffnen">Alle Angaben bearbeiten …</button>
+  </div>
+</dialog>
+
+<!-- ================= Dialog: Termin ================= -->
+<dialog class="dlg dlg-mittel" id="dlg-termin" aria-labelledby="te-h">
+  <form id="f-termin" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="te-h">Neuer Termin</h2>
+      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div class="raster">
+        <div class="feld breit">
+          <label for="te-titel">Bezeichnung <span class="pflicht">(Pflichtfeld)</span></label>
+          <input type="text" id="te-titel" required autocomplete="off">
+        </div>
+        <div class="feld">
+          <label for="te-von">Von <span class="pflicht">(Pflichtfeld)</span></label>
+          <input type="date" id="te-von" required>
+        </div>
+        <div class="feld">
+          <label for="te-bis">Bis <span class="pflicht">(optional)</span></label>
+          <input type="date" id="te-bis">
+        </div>
+        <div class="feld">
+          <label for="te-art">Art</label>
+          <select id="te-art"></select>
+        </div>
+      </div>
+      <p class="klein gedimmt" id="te-meta"></p>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim">Speichern</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+      <button type="button" class="btn-text gefahr rechts" id="te-loeschen">Löschen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ================= Dialog: Idee ================= -->
+<dialog class="dlg dlg-mittel" id="dlg-idee" aria-labelledby="id-h">
+  <form id="f-idee" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="id-h">Neue Idee</h2>
+      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div class="feld">
+        <label for="id-titel">Titel <span class="pflicht">(Pflichtfeld)</span></label>
+        <input type="text" id="id-titel" required autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="id-beschr">Beschreibung</label>
+        <textarea id="id-beschr" rows="4"></textarea>
+      </div>
+      <div class="feld">
+        <label for="id-link">Link <span class="pflicht">(optional)</span></label>
+        <input type="url" id="id-link" placeholder="https://…">
+      </div>
+      <fieldset>
+        <legend>Kanäle</legend>
+        <div class="optionen" id="id-kanaele"></div>
+      </fieldset>
+      <div class="raster">
+        <div class="feld"><label for="id-verantw">Verantwortlich</label><select id="id-verantw"></select></div>
+        <div class="feld"><label for="id-status">Status</label><select id="id-status"></select></div>
+      </div>
+      <p class="klein gedimmt" id="id-meta"></p>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim">Speichern</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+      <button type="button" class="btn-text gefahr rechts" id="id-loeschen">Löschen</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+(function () {
+  const { html, $, $$ } = WP;
+  const S = {
+    anfragen: [], rueck: new Map(), postsAll: [], posts: [], postsBy: new Map(), termineAll: [], termine: [], ideenAll: [], ideen: [],
+    sets: null, extraSems: new Set(), extraYears: new Set(), semFolders: [], stats: null,
+    view: "uebersicht", sort: { key: "dringlichkeit", dir: 1 },
+    kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
+    sdDraft: null, sdBase: null, sdDirty: false,
+    detail: null, postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
+    eStatus: "_offen", // Status-Reiter im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen)
+    detailDirty: false, // ungespeicherte Eingaben im Seitenbereich
+    wmAuswahl: null, // gewähltes Werbemittel in der Arbeitsliste
+    wmSel: new Set(), // ausgewählte Anfragen in der Arbeitsliste
+    wmSort: { key: "dringlichkeit", dir: 1 }, // Sortierung der Arbeitsliste (eigenständig, unabhängig vom Eingang)
+  };
+  const FELDER_RUECK = [["status", "Status"], ["kommentar", "Kommentar"]];
+  const FELDER_POST = [["datum", "Datum"], ["uhrzeit", "Uhrzeit"], ["thema", "Thema"], ["inhalt", "Inhalt"], ["kanaele", "Kanäle"], ["verantwortlich", "Verantwortlich"], ["status", "Status"], ["notiz", "Notiz"], ["anfrageId", "Verknüpfte Anfrage"]];
+  const FELDER_TERMIN = [["titel", "Bezeichnung"], ["datumVon", "Von"], ["datumBis", "Bis"], ["art", "Art"]];
+  const FELDER_IDEE = [["titel", "Titel"], ["beschreibung", "Beschreibung"], ["link", "Link"], ["kanaele", "Kanäle"], ["verantwortlich", "Verantwortlich"], ["status", "Status"]];
+
+  /* =============================================================
+     Laden
+     ============================================================= */
+  async function load() {
+    const t0 = performance.now();
+    const sets = await WP.app.startSets([...S.extraSems], [...S.extraYears]);
+    S.sets = sets;
+    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, ideen: true, onProgress: WP.ui.progress });
+    try { S.semFolders = (await WP.fs.listDirs("anfragen")).filter(WP.sem.valid); } catch (e) { S.semFolders = []; }
+    S.anfragen = b.anfragen.filter((a) => !a.geloescht);
+    S.rueck = new Map(b.rueckmeldungen.filter((r) => !r.geloescht).map((r) => [r.anfrageId || r.id, r]));
+    S.postsAll = b.posts; S.posts = b.posts.filter((p) => !p.geloescht);
+    S.termineAll = b.termine; S.termine = b.termine.filter((t) => !t.geloescht);
+    S.ideenAll = b.ideen; S.ideen = b.ideen.filter((i) => !i.geloescht);
+    indexPosts();
+    WP.ui.fileErrors(b.errors);
+    S.stats = { dateien: b.dateien, fehler: b.errors.length, ms: Math.round(performance.now() - t0) };
+    if (!S.sdDirty) resetDraft();
+    buildFilters();
+    if (S.detail) {
+      const frisch = S.anfragen.find((x) => x.id === S.detail.id);
+      if (!frisch) { S.detail = null; S.detailDirty = false; dDlg.hidden = true; $("#e-split").classList.remove("offen"); }
+      else if (!S.detailDirty) { S.detail = frisch; renderDetail(frisch); }
+    }
+    renderAll();
+    if (detailOffen()) detailPosition();
+  }
+  function indexPosts() {
+    S.postsBy = new Map();
+    for (const p of S.posts) {
+      if (!p.anfrageId) continue;
+      if (!S.postsBy.has(p.anfrageId)) S.postsBy.set(p.anfrageId, []);
+      S.postsBy.get(p.anfrageId).push(p);
+    }
+    S.postsBy.forEach((l) => l.sort(byDatum));
+  }
+  const byDatum = (a, b) => (a.datum + (a.uhrzeit || "99")).localeCompare(b.datum + (b.uhrzeit || "99"));
+  function upsert(list, rec) { const i = list.findIndex((x) => x.id === rec.id); if (i >= 0) list[i] = rec; else list.push(rec); }
+  function syncPost(rec) { upsert(S.postsAll, rec); S.posts = S.postsAll.filter((p) => !p.geloescht); indexPosts(); }
+  function syncTermin(rec) { upsert(S.termineAll, rec); S.termine = S.termineAll.filter((t) => !t.geloescht); }
+  function syncIdee(rec) { upsert(S.ideenAll, rec); S.ideen = S.ideenAll.filter((i) => !i.geloescht); }
+
+  async function ensureYear(y) {
+    y = String(y);
+    if (S.sets && !S.sets.years.includes(y)) { S.extraYears.add(y); await WP.app.refresh(); }
+  }
+
+  /* =============================================================
+     Anfragen: Status und Markierungen
+     ============================================================= */
+  const rueckOf = (a) => S.rueck.get(a.id) || null;
+  const statusOf = (a) => (a.zurueckgezogen ? "zurückgezogen" : (rueckOf(a) || {}).status || "neu");
+  const postsOf = (a) => S.postsBy.get(a.id) || [];
+  const isNeu = (a) => !a.zurueckgezogen && !rueckOf(a);
+  /** Nach Rückmeldung geändert? Vergleich über die Versionsnummer (unabhängig von PC-Uhren), Fallback Zeitstempel. */
+  function isGeaendert(a) {
+    const r = rueckOf(a);
+    if (!r) return false;
+    if (r.anfrageVersion != null) return (a.version || 0) > r.anfrageVersion;
+    return (a.geaendertAm || "") > (r.geaendertAm || "");
+  }
+  /* ---------- Dringlichkeit ---------- */
+  const dringendTage = () => +((WP.app.sd && WP.app.sd.einstellungen) || {}).dringendTage || 14;
+  /** Tage bis Kursbeginn (negativ = vorbei), null wenn kein Datum */
+  function tageBis(a) {
+    if (!a.kursbeginnVon) return null;
+    return Math.round((WP.parseDate(a.kursbeginnVon) - WP.parseDate(WP.today())) / 86400000);
+  }
+  function tageText(a) {
+    const t = tageBis(a);
+    if (t == null) return "";
+    if (t === 0) return "heute";
+    if (t === 1) return "morgen";
+    if (t === -1) return "gestern";
+    return t > 0 ? `in ${t} Tagen` : `vor ${-t} Tagen`;
+  }
+  const ERLEDIGT_STATUS = ["umgesetzt", "Kurs ausgefallen", "keine Kapazität", "zurückgezogen"];
+  /** Aktiv = noch zu bearbeiten (nicht abgeschlossen, nicht zurückgezogen) */
+  const isAktiv = (a) => !a.zurueckgezogen && !ERLEDIGT_STATUS.includes(statusOf(a));
+  /** Dringend = noch nicht eingeplant und Kursbeginn innerhalb der Frist aus den Stammdaten */
+  function isDringend(a) {
+    const t = tageBis(a);
+    return !a.zurueckgezogen && ["neu", "in Bearbeitung"].includes(statusOf(a)) && t != null && t >= 0 && t <= dringendTage();
+  }
+  const dringendMarke = () => html`<span class="marke marke-dringend"><span aria-hidden="true">⚠</span> dringend</span>`;
+
+  function snapshot(a) { const s = {}; WP.ANFRAGE_FELDER.forEach(([k]) => { s[k] = a[k] == null ? "" : a[k]; }); return s; }
+  function terminText(a) {
+    let t = a.kursbeginnVon ? WP.fmtDate(a.kursbeginnVon) : "";
+    if (a.kursbeginnBis) t = (t ? `${t} – ` : "bis ") + WP.fmtDate(a.kursbeginnBis);
+    if (a.terminNotiz) t += (t ? " · " : "") + a.terminNotiz;
+    return t || "–";
+  }
+
+  async function saveRueck(a, fields) {
+    const base = rueckOf(a);
+    const data = Object.assign({ id: a.id, anfrageId: a.id }, fields, { snapshot: snapshot(a), anfrageVersion: a.version || 0 });
+    if (!data.status && !(base && base.status)) data.status = "neu";
+    const saved = await WP.data.save({ path: `rueckmeldungen/${a.semester}/${a.id}.json`, data, base });
+    S.rueck.set(a.id, saved);
+    return saved;
+  }
+
+  async function onConflict(err, mine, fields, refill, was) {
+    if (!(err instanceof WP.ConflictError)) { WP.ui.error(`${was || "Der Eintrag"} konnte nicht gespeichert werden.`, err); return; }
+    const r = await WP.ui.conflict({ err, mine, fields });
+    if (r !== "reload") return;
+    if (err.current && refill) {
+      refill(WP.attach(err.current, err.path, err.current.version));
+      WP.ui.message({ type: "info", text: "Der Eintrag wurde neu geladen. Trage deine Änderungen bei Bedarf erneut ein und speichere dann." });
+    } else {
+      $$("dialog[open]").forEach((d) => d.close());
+      await WP.app.refresh();
+    }
+  }
+
+  /* =============================================================
+     Navigation
+     ============================================================= */
+  const VIEWS = ["uebersicht", "eingang", "kalender", "werbemittel", "ideen", "stammdaten", "export", "papierkorb"];
+  const VERWALTUNG = ["stammdaten", "export", "papierkorb"];
+  function showView(v, focus) {
+    if (!VIEWS.includes(v)) v = "uebersicht";
+    S.view = v;
+    VIEWS.forEach((x) => { $(`#v-${x}`).hidden = x !== v; });
+    $$(".hauptnav a").forEach((a) => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    $("#btn-verwaltung").classList.toggle("aktiv", VERWALTUNG.includes(v));
+    $("#verwaltung-aktiv").textContent = VERWALTUNG.includes(v) ? ` (aktuell: ${$(`.hauptnav a[data-view="${v}"]`).textContent})` : "";
+    renderView();
+    if (focus) $(`#h-${v}`).focus();
+  }
+  window.addEventListener("hashchange", async () => {
+    const v = location.hash.slice(1);
+    if (!VIEWS.includes(v)) return; // z. B. Sprunglink „#main“
+    if (S.view === "stammdaten" && v !== "stammdaten" && S.sdDirty) {
+      const ok = await WP.ui.confirm({ title: "Ungespeicherte Stammdaten", text: "Du hast Änderungen an den Stammdaten noch nicht gespeichert. Möchtest du sie verwerfen?", ok: "Verwerfen", cancel: "Zurück zu den Stammdaten" });
+      if (!ok) { history.replaceState(null, "", "#stammdaten"); return; }
+      resetDraft();
+    }
+    showView(v, true);
+  });
+
+  function navigiere(v) {
+    if (location.hash !== "#" + v) history.pushState(null, "", "#" + v);
+    showView(v, true);
+  }
+  // Verwaltungsmenü in der Navigation (Disclosure)
+  const vBtn = $("#btn-verwaltung"), vMenu = $("#verwaltung-menue");
+  const setVerwaltung = (offen, fokusZurueck) => { vMenu.hidden = !offen; vBtn.setAttribute("aria-expanded", offen); if (!offen && fokusZurueck) vBtn.focus(); };
+  vBtn.addEventListener("click", () => setVerwaltung(vMenu.hidden));
+  vMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); setVerwaltung(false, true); } });
+  vMenu.addEventListener("click", (e) => { if (e.target.closest("a")) setVerwaltung(false); });
+  document.addEventListener("click", (e) => { if (!vMenu.hidden && !e.target.closest(".nav-menue")) setVerwaltung(false); });
+  document.addEventListener("focusin", (e) => { if (!vMenu.hidden && !e.target.closest(".nav-menue")) setVerwaltung(false); });
+
+  function renderAll() {
+    const n = S.anfragen.filter((a) => isNeu(a) || isGeaendert(a)).length;
+    const z = $("#nav-eingang");
+    z.hidden = !n; z.textContent = n; z.setAttribute("aria-label", `${n} neue oder geänderte`);
+    renderView();
+  }
+  function renderView() {
+    if (!S.sets) return;
+    ({ uebersicht: renderUebersicht, eingang: renderEingang, kalender: renderKalender, werbemittel: renderWerbemittel, ideen: renderIdeen, stammdaten: renderStammdaten, export: renderExport, papierkorb: renderPapierkorb })[S.view]();
+  }
+  function keepFocus(fn) {
+    const a = document.activeElement;
+    const key = a && a.dataset ? a.dataset.fokus : null;
+    fn();
+    if (key) { const el = document.querySelector(`[data-fokus="${CSS.escape(key)}"]`); if (el) el.focus(); }
+  }
+
+  /* =============================================================
+     Filter
+     ============================================================= */
+  function opts(values, allLabel, selected) {
+    return String(html`${allLabel != null ? html`<option value="">${allLabel}</option>` : ""}${values.map((v) => html`<option ${v === selected ? "selected" : ""}>${v}</option>`)}`);
+  }
+  function setSelect(sel, inner, keep) { sel.innerHTML = inner; if ([...sel.options].some((o) => o.value === keep)) sel.value = keep; }
+
+  function buildFilters() {
+    const sd = WP.app.sd, sets = S.sets;
+    const keep = (id) => $(id).value;
+    setSelect($("#e-fach"), opts(WP.app.names("fachbereiche"), "Alle Fachbereiche"), keep("#e-fach"));
+    setSelect($("#e-prio"), opts(WP.app.names("prioritaeten"), "Alle Prioritäten"), keep("#e-prio"));
+    setSelect($("#e-wm"), opts(WP.app.wmFilterNamen(S.anfragen), "Alle Werbemittel"), keep("#e-wm"));
+    const semKeep = S.filterInit ? keep("#e-sem") : "std";
+    setSelect($("#e-sem"), String(html`
+      <option value="std">Aktuelles und nächstes (${sets.cur} und ${sets.nxt})</option>
+      ${sets.sems.map((s) => html`<option value="${s}">${WP.sem.label(sd, s)}</option>`)}
+      <option value="alle">Alle geladenen Semester</option>
+      ${sets.aeltere.length ? html`<optgroup label="Ältere Semester (werden nachgeladen)">${sets.aeltere.map((s) => html`<option value="laden:${s}">${s}</option>`)}</optgroup>` : ""}`), semKeep);
+    if (!$("#e-sem").value) $("#e-sem").value = "std";
+    setSelect($("#k-kanal"), opts(WP.app.names("kanaele"), "Alle Kanäle"), keep("#k-kanal"));
+    setSelect($("#k-verantw"), opts(WP.app.names("personen"), "Alle Personen"), keep("#k-verantw"));
+    setSelect($("#k-status"), opts(WP.POST_STATUS, "Alle Status"), keep("#k-status"));
+    setSelect($("#i-filter"), String(html`<option value="">Alle</option>${WP.IDEE_STATUS.map((s) => html`<option>${s}</option>`)}`), S.filterInit ? keep("#i-filter") : "offen");
+    S.filterInit = true;
+  }
+
+  /* =============================================================
+     Eingang
+     ============================================================= */
+  const PRIO_IDX = (p) => { const i = WP.app.names("prioritaeten").indexOf(p); return i < 0 ? 99 : i; };
+  const SORT = {
+    hinweis: (a) => (isNeu(a) ? 0 : isGeaendert(a) ? 1 : 2),
+    status: (a) => WP.ANFRAGE_STATUS.indexOf(statusOf(a)),
+    kursbeginn: (a) => a.kursbeginnVon || "9999",
+    titel: (a) => (a.titel || "").toLowerCase(),
+    fachbereich: (a) => a.fachbereich || "",
+    prioritaet: (a) => PRIO_IDX(a.prioritaet),
+    semester: (a) => a.semester,
+    posts: (a) => postsOf(a).length,
+    eingang: (a) => a.erstelltAm || "",
+    dringlichkeit: (a) => `${isDringend(a) ? 0 : 1}${a.kursbeginnVon || "9999"}`,
+  };
+  const SORT_LABEL = { hinweis: "Hinweis", status: "Status", kursbeginn: "Kursbeginn", titel: "Titel", fachbereich: "Fachbereich", prioritaet: "Priorität", semester: "Semester", posts: "Anzahl Posts", eingang: "Eingangsdatum", dringlichkeit: "Dringlichkeit (dringende zuerst, dann Kursbeginn)" };
+  const passtStatus = (a, st) => (st === "_offen" ? isAktiv(a) : !st || statusOf(a) === st);
+  function filteredAnfragen(ohneStatus) {
+    const st = ohneStatus ? "" : S.eStatus, fach = $("#e-fach").value, prio = $("#e-prio").value, sem = $("#e-sem").value, wm = $("#e-wm").value;
+    const von = $("#e-von").value, bis = $("#e-bis").value, q = $("#e-suche").value.trim().toLowerCase(), sonder = $("#e-sonder").value;
+    const list = S.anfragen.filter((a) => {
+      if (!passtStatus(a, st)) return false;
+      if (fach && a.fachbereich !== fach) return false;
+      if (prio && a.prioritaet !== prio) return false;
+      if (wm && !(a.werbemittel || []).includes(wm)) return false;
+      if (sem === "std" && a.semester !== S.sets.cur && a.semester !== S.sets.nxt) return false;
+      if (sem && sem !== "std" && sem !== "alle" && a.semester !== sem) return false;
+      if (von && (a.kursbeginnBis || a.kursbeginnVon || "") < von) return false;
+      if (bis && (!a.kursbeginnVon || a.kursbeginnVon > bis)) return false;
+      if (sonder === "markiert" && !(isNeu(a) || isGeaendert(a))) return false;
+      if (sonder === "neu" && !isNeu(a)) return false;
+      if (sonder === "geaendert" && !isGeaendert(a)) return false;
+      if (sonder === "dringend" && !isDringend(a)) return false;
+      if (q && !(`${a.titel} ${(a.kursnummern || []).join(" ")}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    const f = SORT[S.sort.key] || SORT.kursbeginn, d = S.sort.dir;
+    return list.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * d || (a.titel || "").localeCompare(b.titel || ""); });
+  }
+  /** Sortierbarer Spaltenkopf; zust/attr erlauben eine zweite, unabhängige Sortierung (Werbemittel-Liste) */
+  function th(key, label, cls, zust = S.sort, attr = "sort") {
+    const active = zust.key === key;
+    const sort = active ? (zust.dir > 0 ? "ascending" : "descending") : "none";
+    return html`<th scope="col" aria-sort="${sort}" class="${cls || ""}"><button type="button" class="sortknopf" data-${attr}="${key}" data-fokus="${attr}-${key}">${label}<span class="pfeil" aria-hidden="true">${active ? (zust.dir > 0 ? "▲" : "▼") : "↕"}</span></button></th>`;
+  }
+  /** Sortierschlüssel der Werbemittel-Arbeitsliste (Zeile = { a, x }) */
+  const WM_SORT = {
+    dringlichkeit: (z) => SORT.dringlichkeit(z.a),
+    titel: (z) => SORT.titel(z.a),
+    fachbereich: (z) => SORT.fachbereich(z.a),
+    kursbeginn: (z) => SORT.kursbeginn(z.a),
+    hinweise: (z) => { const um = WP.wmUmsetzung(z.a, rueckOf(z.a)); return `${isDringend(z.a) ? 0 : 1}${statusOf(z.a) === "neu" || isGeaendert(z.a) ? 0 : 1}${String(Math.round(1000 * (um.gesamt ? um.fertig / um.gesamt : 0))).padStart(4, "0")}`; }, // dringend, dann ungesichtet/geändert, dann wenig Fortschritt
+    posts: (z) => { const nx = naechsterPost(z.a); return postsOf(z.a).length ? `1${nx ? nx.datum : "9999"}` : "0"; }, // ohne Posts zuerst, dann nach nächstem Termin
+    umsetzung: (z) => (z.x.erledigt ? `1${z.x.erledigt.am}` : `0${z.x.gewuenscht ? 0 : 1}`), // offen (gewünscht vor Standard), dann erledigt nach Datum
+  };
+  const WM_SORT_LABEL = { dringlichkeit: "Dringlichkeit (dringende zuerst, dann Kursbeginn)", titel: "Anfrage", fachbereich: "Fachbereich", kursbeginn: "Kursbeginn", hinweise: "Hinweise (dringende und ungesichtete zuerst)", posts: "Posts (ohne Posts zuerst)", umsetzung: "Umsetzung (offene zuerst)" };
+  /** Nächster anstehender Post einer Anfrage (heute oder später), sonst null */
+  function naechsterPost(a) {
+    const heute = WP.isoDate(new Date());
+    return postsOf(a).filter((p) => p.datum >= heute).sort((p, q) => (p.datum + (p.uhrzeit || "")).localeCompare(q.datum + (q.uhrzeit || "")))[0] || null;
+  }
+  function renderEingangFilter() {
+    const basis = filteredAnfragen(true);
+    const zahl = (s) => basis.filter((a) => passtStatus(a, s)).length;
+    const items = [{ value: "", label: "Alle", count: basis.length }, { value: "_offen", label: "Offen", count: zahl("_offen") }];
+    WP.ANFRAGE_STATUS.forEach((s) => {
+      const n = zahl(s);
+      if (["neu", "in Bearbeitung", "eingeplant", "umgesetzt"].includes(s) || n || S.eStatus === s) items.push({ value: s, label: s, icon: WP.STATUS_ICON[s], count: n });
+    });
+    $("#e-tabs").innerHTML = String(WP.statusTabs(items, S.eStatus));
+    const mehr = WP.filterChips($("#e-chips"), [
+      { id: "e-fach", label: "Fachbereich", def: "" },
+      { id: "e-wm", label: "Werbemittel", def: "" },
+      { id: "e-suche", label: "Suche", def: "" },
+      { id: "e-prio", label: "Priorität", def: "" },
+      { id: "e-sem", label: "Semester", def: "std" },
+      { id: "e-von", label: "Kursbeginn ab", def: "", fmt: (el) => WP.fmtDate(el.value) },
+      { id: "e-bis", label: "Kursbeginn bis", def: "", fmt: (el) => WP.fmtDate(el.value) },
+      { id: "e-sonder", label: "Nur", def: "" },
+    ]);
+    // Anzahl aktiver Filter im eingeklappten Bereich am Knopf zeigen
+    const n = ["e-prio", "e-von", "e-bis"].filter((id) => $("#" + id).value).length + ($("#e-sem").value !== "std" ? 1 : 0) + ($("#e-sonder").value ? 1 : 0);
+    $("#e-mehr-zahl").textContent = n ? ` (${n} aktiv)` : "";
+    return mehr;
+  }
+  function renderEingang() {
+    const list = filteredAnfragen();
+    if (detailOffen()) setTimeout(detailPosition, 0);
+    keepFocus(() => {
+      renderEingangFilter();
+      $("#e-treffer").textContent = `${list.length} ${list.length === 1 ? "Anfrage" : "Anfragen"} angezeigt (von ${S.anfragen.length} geladenen). Sortiert nach ${SORT_LABEL[S.sort.key]}, ${S.sort.dir > 0 ? "aufsteigend" : "absteigend"}.`;
+      $("#e-tabelle").innerHTML = list.length ? String(html`
+      <table class="tabelle">
+        <caption class="sr">Werbeanfragen. Spaltenüberschriften sind Sortierknöpfe.</caption>
+        <thead><tr>
+          ${th("titel", "Anfrage")}${th("status", "Status")}${th("kursbeginn", "Kursbeginn")}
+          <th scope="col">Werbemittel</th>${th("prioritaet", "Priorität", "e-opt")}<th scope="col" class="e-opt"><span class="sr">Aktionen</span></th>
+        </tr></thead>
+        <tbody>${list.map((a) => {
+          const r = rueckOf(a), st = statusOf(a), neu = isNeu(a), ge = isGeaendert(a), n = postsOf(a).length;
+          const um = WP.wmUmsetzung(a, r), aktiv = S.detail && S.detail.id === a.id;
+          return html`<tr class="${neu || ge ? "hervor" : ""} ${aktiv ? "aktiv" : ""}">
+            <td class="fb fb-${WP.app.farbe(a.fachbereich)} e-anfrage">
+              <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" ${aktiv ? 'aria-current="true"' : ""}>${a.titel}</button>
+              <div class="e-meta">${a.fachbereich}${a.kursnummern && a.kursnummern.length ? ` · ${a.kursnummern.join(", ")}` : ""}${n ? ` · ${n} ${n === 1 ? "Post" : "Posts"}` : ""}</div>
+              ${(() => { const z = zuletzt(a); return z ? html`<div class="e-meta">zuletzt: ${z.von || "?"} · ${relZeit(z.am)}</div>` : ""; })()}
+              ${isDringend(a) || neu || ge ? html`<div class="e-marken">
+                ${isDringend(a) ? dringendMarke() : ""}
+                ${neu ? html`<span class="marke marke-neu"><span aria-hidden="true">★</span> Neu</span>` : ""}
+                ${ge ? html`<button type="button" class="marke marke-geaendert" data-a="diff" data-id="${a.id}" data-fokus="diff-${a.id}"><span aria-hidden="true">✎</span> nach Rückmeldung geändert<span class="sr">: ${a.titel} – Änderungen anzeigen</span></button>` : ""}
+              </div>` : ""}
+            </td>
+            <td>${a.zurueckgezogen
+              ? html`${WP.badge("zurückgezogen")}<div class="e-meta">vom Fachbereich</div>`
+              : html`<label class="sr" for="st-${a.id}">Status für ${a.titel}</label>
+                <select id="st-${a.id}" data-a="status" data-id="${a.id}" data-fokus="st-${a.id}">
+                  ${WP.ANFRAGE_STATUS.map((s) => html`<option ${s === st ? "selected" : ""}>${s}</option>`)}
+                </select>`}</td>
+            <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
+            <td>${WP.wmIcons(a.werbemittel, r && r.erledigt)}<div class="e-meta">${um.fertig}/${um.gesamt} erledigt</div></td>
+            <td class="e-opt">${a.prioritaet || "–"}</td>
+            <td class="e-aktionen e-opt">
+              <button type="button" class="btn-text" data-a="plan" data-id="${a.id}" data-fokus="plan-${a.id}">SM planen<span class="sr">: Social-Media-Post für ${a.titel}</span></button>
+            </td>
+          </tr>`;
+        })}</tbody>
+      </table>`) : String(html`<p class="info-box">Keine Anfragen für diese Filter gefunden.</p>`);
+    });
+  }
+
+  /* =============================================================
+     Tastaturkürzel – einzelne Buchstaben, daher abschaltbar (WCAG 2.1.4)
+     ============================================================= */
+  const KUERZEL_KEY = "wp_kuerzel_aus";
+  const kuerzelAn = () => WP.ls.get(KUERZEL_KEY) !== "1";
+  function zeigeKuerzelStatus() {
+    $("#info-kuerzel").textContent = kuerzelAn() ? "an" : "aus";
+    $("#btn-kuerzel").textContent = kuerzelAn() ? "Ausschalten" : "Einschalten";
+  }
+  function kuerzelListe() {
+    WP.ui.alert({ title: "Tastaturkürzel", text: [
+      "N – neuen Post anlegen",
+      "/ – zur Suche im Eingang springen",
+      "J – nächste Anfrage öffnen · K – vorherige Anfrage öffnen",
+      "Esc – Seitenbereich mit den Details schließen",
+      "? – diese Liste anzeigen",
+      `Die Kürzel wirken nicht, solange du in einem Eingabefeld tippst. Sie sind gerade ${kuerzelAn() ? "eingeschaltet" : "ausgeschaltet"} und lassen sich im Menü oben rechts (⚙ dein Name) ein- und ausschalten.`,
+    ] });
+  }
+  $("#btn-kuerzel").addEventListener("click", () => {
+    WP.ls.set(KUERZEL_KEY, kuerzelAn() ? "1" : "0"); zeigeKuerzelStatus();
+    WP.ui.success(`Tastaturkürzel sind jetzt ${kuerzelAn() ? "eingeschaltet" : "ausgeschaltet"}.`);
+  });
+  $("#btn-kuerzel-liste").addEventListener("click", () => {
+    $("#einstellungen").hidden = true; $("#btn-einstellungen").setAttribute("aria-expanded", "false"); $("#btn-einstellungen").focus();
+    kuerzelListe();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!kuerzelAn() || e.ctrlKey || e.metaKey || e.altKey || !S.sets) return;
+    if (WP.ui.anyDialogOpen() || $("#app").hidden) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    const k = e.key;
+    if (k === "n" || k === "N") { e.preventDefault(); openPost(null, {}); }
+    else if (k === "/") {
+      e.preventDefault();
+      if (S.view !== "eingang") navigiere("eingang");
+      $("#e-suche").focus();
+    }
+    else if (k === "j" || k === "J") { e.preventDefault(); blaettern(1); }
+    else if (k === "k" || k === "K") { e.preventDefault(); blaettern(-1); }
+    else if (k === "?") { e.preventDefault(); kuerzelListe(); }
+  });
+
+  /* =============================================================
+     Werbemittel-Arbeitsliste
+     ============================================================= */
+  /** Hinweise-Spalte der Arbeitsliste: nur, was für die Arbeit am Werbemittel zählt */
+  function wmHinweise(a) {
+    const um = WP.wmUmsetzung(a, rueckOf(a)), marken = [];
+    if (isDringend(a)) marken.push(dringendMarke());
+    if (statusOf(a) === "neu") marken.push(html`<span class="marke marke-neu"><span aria-hidden="true">●</span> noch nicht gesichtet</span>`);
+    if (isGeaendert(a)) marken.push(html`<span class="marke marke-geaendert"><span aria-hidden="true">✎</span> geändert</span>`);
+    return html`${marken.length ? html`<div class="e-marken">${marken}</div>` : ""}
+      <div class="e-meta">Anfrage gesamt: ${um.fertig} von ${um.gesamt} erledigt</div>
+      <div class="mini-balken" aria-hidden="true"><span style="width:${um.gesamt ? Math.round(100 * um.fertig / um.gesamt) : 0}%"></span></div>`;
+  }
+  /** Posts-Spalte (nur bei Werbemitteln, die über Posts geplant werden) */
+  function wmPostsZelle(a) {
+    const n = postsOf(a).length, nx = naechsterPost(a);
+    if (!n) return html`<span class="gedimmt">keine</span>
+      <div><button type="button" class="btn-text" data-w-sm="${a.id}" data-fokus="wsm-${a.id}">SM planen<span class="sr">: ${a.titel}</span></button></div>`;
+    return html`${n} ${n === 1 ? "Post" : "Posts"}
+      <div class="e-meta">${nx ? `nächster: ${WP.fmtDateWd(nx.datum)}${nx.uhrzeit ? `, ${nx.uhrzeit}` : ""}` : "alle vergangen"}</div>`;
+  }
+  function renderWerbemittel() {
+    const zeigeErledigte = $("#w-erledigte").checked;
+    const offen = offeneWerbemittel();
+    // alle Namen, die in aktiven Anfragen vorkommen (auch komplett erledigte)
+    const namen = new Map(offen);
+    for (const a of S.anfragen) if (isAktiv(a)) for (const x of WP.wmUmsetzung(a, rueckOf(a)).liste) if (!namen.has(x.name)) namen.set(x.name, 0);
+    if (!S.wmAuswahl || !namen.has(S.wmAuswahl)) S.wmAuswahl = offen.length ? offen[0][0] : ([...namen.keys()][0] || null);
+    const name = S.wmAuswahl;
+    const zeilen = [];
+    for (const a of S.anfragen) {
+      if (!isAktiv(a)) continue;
+      const x = WP.wmUmsetzung(a, rueckOf(a)).liste.find((e) => e.name === name);
+      if (x && (zeigeErledigte || !x.erledigt)) zeilen.push({ a, x });
+    }
+    const mitPosts = !!name && WP.wmPosts(name);
+    if (S.wmSort.key === "posts" && !mitPosts) S.wmSort = { key: "dringlichkeit", dir: 1 };
+    const wf = WM_SORT[S.wmSort.key] || WM_SORT.dringlichkeit, wd = S.wmSort.dir;
+    zeilen.sort((p, q) => { const u = wf(p), v = wf(q); return (u < v ? -1 : u > v ? 1 : 0) * wd || (p.a.titel || "").localeCompare(q.a.titel || ""); });
+    const offenZahl = zeilen.filter((z) => !z.x.erledigt).length;
+    // Auswahl auf sichtbare Zeilen begrenzen
+    const sichtbar = new Set(zeilen.map((z) => z.a.id));
+    [...S.wmSel].forEach((id) => { if (!sichtbar.has(id)) S.wmSel.delete(id); });
+    S.wmZeilen = zeilen;
+    keepFocus(() => {
+      $("#w-auswahl").innerHTML = String(html`${[...namen.entries()].map(([n, z]) => html`
+        <button type="button" class="w-knopf" aria-pressed="${n === name}" data-wm="${n}" data-fokus="wm-${n}">
+          ${WP.symbol(WP.wmSymbol(n), "sym-gross")}<span>${n}</span> <span class="st-zahl">${z}<span class="sr"> offen</span></span></button>`)}`);
+      $("#w-treffer").textContent = name ? `${name}: ${offenZahl} offen${zeigeErledigte ? `, ${zeilen.length - offenZahl} erledigt` : ""}. Sortiert nach ${WM_SORT_LABEL[S.wmSort.key]}, ${S.wmSort.dir > 0 ? "aufsteigend" : "absteigend"}.` : "Keine aktiven Anfragen.";
+      $("#w-aktionen").hidden = !zeilen.length;
+      $("#w-sort-reset").hidden = !zeilen.length || (S.wmSort.key === "dringlichkeit" && S.wmSort.dir > 0);
+      $("#w-liste").innerHTML = zeilen.length ? String(html`<table class="tabelle">
+        <caption class="sr">${name} – Anfragen auswählen und als erledigt markieren</caption>
+        <thead><tr>
+          <th scope="col" class="w-check"><input type="checkbox" id="w-alle" data-fokus="w-alle"><label for="w-alle" class="sr">Alle auswählen</label></th>
+          ${th("titel", "Anfrage", "", S.wmSort, "wsort")}${th("fachbereich", "Fachbereich", "", S.wmSort, "wsort")}${th("kursbeginn", "Kursbeginn", "", S.wmSort, "wsort")}${th("hinweise", "Hinweise", "", S.wmSort, "wsort")}${mitPosts ? th("posts", "Posts", "", S.wmSort, "wsort") : ""}${th("umsetzung", name, "", S.wmSort, "wsort")}</tr></thead>
+        <tbody>${zeilen.map(({ a, x }) => html`<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""}">
+          <td class="w-check"><input type="checkbox" id="w-cb-${a.id}" data-w-sel="${a.id}" data-fokus="wcb-${a.id}" ${S.wmSel.has(a.id) ? "checked" : ""}>
+            <label for="w-cb-${a.id}" class="sr">„${a.titel}“ auswählen</label></td>
+          <td class="fb fb-${WP.app.farbe(a.fachbereich)}">
+            <button type="button" class="titel-knopf" data-w-open="${a.id}" data-fokus="wo-${a.id}">${a.titel}</button>
+            ${a.kursnummern && a.kursnummern.length ? html`<div class="e-meta">${a.kursnummern.join(", ")}</div>` : ""}</td>
+          <td>${a.fachbereich}</td>
+          <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
+          <td>${wmHinweise(a)}</td>
+          ${mitPosts ? html`<td>${wmPostsZelle(a)}</td>` : ""}
+          <td>${x.erledigt
+            ? html`<span class="wm-chip erledigt"><span class="wm-ok" aria-hidden="true">✓</span>erledigt</span><div class="e-meta">${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}</div>`
+            : html`<span class="gedimmt">offen</span>`}
+            <div class="e-meta">${x.gewuenscht ? "gewünscht" : "Standardwerbung"}</div></td>
+        </tr>`)}</tbody></table>`)
+        : String(html`<div class="leer"><p class="leer-titel">${name ? `Alles erledigt: kein offenes „${name}“.` : "Keine aktiven Anfragen."}</p></div>`);
+    });
+    wAktionenAktualisieren();
+  }
+  /** Knopfleiste der Arbeitsliste an die Auswahl anpassen (ohne Neuaufbau der Tabelle) */
+  function wAktionenAktualisieren() {
+    const zeilen = S.wmZeilen || [];
+    const gew = zeilen.filter((z) => S.wmSel.has(z.a.id));
+    const nOffen = gew.filter((z) => !z.x.erledigt).length, nErl = gew.length - nOffen;
+    $("#w-sel-info").textContent = gew.length ? `${gew.length} ${gew.length === 1 ? "Anfrage" : "Anfragen"} ausgewählt.` : "Keine Anfrage ausgewählt.";
+    const be = $("#w-erledigt-btn"), bo = $("#w-offen-btn");
+    be.disabled = !nOffen;
+    be.textContent = nOffen ? `${nOffen} als erledigt markieren` : "Als erledigt markieren";
+    bo.hidden = !$("#w-erledigte").checked;
+    bo.disabled = !nErl;
+    bo.textContent = nErl ? `${nErl} als offen markieren` : "Als offen markieren";
+    const alle = $("#w-alle");
+    if (alle) { alle.checked = zeilen.length > 0 && gew.length === zeilen.length; alle.indeterminate = gew.length > 0 && gew.length < zeilen.length; }
+    $$("#w-liste tr[class]").forEach((tr) => { const cb = tr.querySelector("input[data-w-sel]"); if (cb) tr.classList.toggle("w-gewaehlt", cb.checked); });
+  }
+  /** Mehrere Anfragen auf einmal als erledigt (an=true) oder offen markieren – eine gesammelte Rückfrage am Ende */
+  async function markiereAuswahl(an) {
+    const name = S.wmAuswahl;
+    const ziel = (S.wmZeilen || []).filter((z) => S.wmSel.has(z.a.id) && !!z.x.erledigt !== an).map((z) => z.a);
+    if (!ziel.length) return;
+    const fertig = [], fehler = [];
+    WP.ui.loading(true, an ? "Wird als erledigt markiert …" : "Wird als offen markiert …");
+    for (const a of ziel) {
+      const r = rueckOf(a), erl = Object.assign({}, (r && r.erledigt) || {});
+      if (an) erl[name] = { am: new Date().toISOString(), von: WP.user.name() }; else delete erl[name];
+      try {
+        const saved = await saveRueck(a, { erledigt: erl });
+        const um = WP.wmUmsetzung(a, saved);
+        if (an && um.fertig === um.gesamt && !ERLEDIGT_STATUS.includes(statusOf(a))) fertig.push(a);
+      } catch (err) { fehler.push(a.titel); }
+    }
+    WP.ui.loading(false);
+    S.wmSel.clear();
+    if (detailOffen() && ziel.some((a) => a.id === S.detail.id) && !S.detailDirty) renderDetail(S.detail);
+    renderAll();
+    $("#h-werbemittel").focus();
+    const ok = ziel.length - fehler.length;
+    if (ok) WP.ui.success(`„${name}“ bei ${ok} ${ok === 1 ? "Anfrage" : "Anfragen"} als ${an ? "erledigt" : "offen"} markiert.`);
+    if (fehler.length) {
+      WP.ui.message({ type: "warn", text: `Bei ${fehler.length} ${fehler.length === 1 ? "Anfrage" : "Anfragen"} hat inzwischen jemand anderes die Rückmeldung geändert, daher wurde dort nichts gespeichert: ${fehler.join(", ")}. Die Daten werden neu geladen – bitte dort erneut markieren.` });
+      await WP.app.refresh();
+    }
+    if (fertig.length) {
+      const ja = await WP.ui.confirm({
+        title: "Alles erledigt",
+        text: [`Bei ${fertig.length === 1 ? "dieser Anfrage" : `diesen ${fertig.length} Anfragen`} sind jetzt alle Werbemittel abgehakt:`, fertig.map((a) => `„${a.titel}“`).join(", "), "Soll der Status auf „umgesetzt“ gesetzt werden?"],
+        ok: "Auf „umgesetzt“ setzen", cancel: "Status beibehalten",
+      });
+      if (ja) {
+        for (const a of fertig) { try { await saveRueck(a, { status: "umgesetzt" }); } catch (err) { /* Konflikt: beim nächsten Laden sichtbar */ } }
+        WP.ui.success(`${fertig.length === 1 ? "Die Anfrage ist" : `${fertig.length} Anfragen sind`} jetzt „umgesetzt“.`);
+        renderAll();
+      }
+    }
+  }
+  $("#w-auswahl").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-wm]"); if (!b) return;
+    if (b.dataset.wm !== S.wmAuswahl) S.wmSel.clear();
+    S.wmAuswahl = b.dataset.wm; renderWerbemittel();
+  });
+  $("#w-erledigte").addEventListener("change", renderWerbemittel);
+  $("#w-sort-reset").addEventListener("click", () => { S.wmSort = { key: "dringlichkeit", dir: 1 }; renderWerbemittel(); $("#w-treffer").focus(); });
+  $("#w-liste").addEventListener("click", (e) => {
+    const s = e.target.closest("[data-wsort]");
+    if (s) { const k = s.dataset.wsort; S.wmSort = { key: k, dir: S.wmSort.key === k ? -S.wmSort.dir : 1 }; renderWerbemittel(); return; }
+    const sm = e.target.closest("[data-w-sm]");
+    if (sm) { const a = S.anfragen.find((x) => x.id === sm.dataset.wSm); if (a) planFromAnfrage(a); return; }
+    const o = e.target.closest("[data-w-open]");
+    if (o) { const a = S.anfragen.find((x) => x.id === o.dataset.wOpen); if (a) openDetail(a); }
+  });
+  // Häkchen wählen nur aus – gespeichert wird erst mit dem Knopf
+  $("#w-liste").addEventListener("change", (e) => {
+    if (e.target.id === "w-alle") {
+      (S.wmZeilen || []).forEach((z) => { if (e.target.checked) S.wmSel.add(z.a.id); else S.wmSel.delete(z.a.id); });
+      $$("#w-liste input[data-w-sel]").forEach((cb) => { cb.checked = e.target.checked; });
+    }
+    const cb = e.target.closest("input[data-w-sel]");
+    if (cb) { if (cb.checked) S.wmSel.add(cb.dataset.wSel); else S.wmSel.delete(cb.dataset.wSel); }
+    wAktionenAktualisieren();
+  });
+  $("#w-erledigt-btn").addEventListener("click", () => markiereAuswahl(true));
+  $("#w-offen-btn").addEventListener("click", () => markiereAuswahl(false));
+
+  /* =============================================================
+     Übersicht
+     ============================================================= */
+  /** Offene Werbemittel über alle aktiven Anfragen: Map Name → Anzahl */
+  function offeneWerbemittel() {
+    const m = new Map();
+    for (const a of S.anfragen) {
+      if (!isAktiv(a)) continue;
+      for (const x of WP.wmUmsetzung(a, rueckOf(a)).liste) if (!x.erledigt) m.set(x.name, (m.get(x.name) || 0) + 1);
+    }
+    return [...m.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+  }
+  function postsNaechsteTage(n) {
+    const von = WP.today(), bis = WP.addDays(von, n - 1);
+    return S.posts.filter((p) => p.datum >= von && p.datum <= bis && p.status !== "entfällt").sort(byDatum);
+  }
+  /* ---------- Zeitangaben und „zuletzt bearbeitet“ ---------- */
+  function relZeit(ts) {
+    if (!ts) return "";
+    const d = new Date(ts), jetzt = new Date(), min = Math.round((jetzt - d) / 60000);
+    if (min < 1) return "gerade eben";
+    if (min < 60) return `vor ${min} Min.`;
+    const tag = WP.isoDate(d), heute = WP.today();
+    if (tag === heute) return `heute ${WP.fmtTime(d)}`;
+    if (tag === WP.addDays(heute, -1)) return `gestern ${WP.fmtTime(d)}`;
+    return WP.fmtTs(ts);
+  }
+  /** Letzte Änderung an einer Anfrage (Anfrage selbst, Rückmeldung oder verknüpfte Posts) */
+  function zuletzt(a) {
+    const kand = [{ am: a.geaendertAm, von: a.geaendertVon }];
+    const r = rueckOf(a); if (r) kand.push({ am: r.geaendertAm, von: r.geaendertVon });
+    postsOf(a).forEach((p) => kand.push({ am: p.geaendertAm, von: p.geaendertVon }));
+    return kand.filter((k) => k.am).sort((x, y) => y.am.localeCompare(x.am))[0] || null;
+  }
+  /** Die letzten Änderungen im Team, für die Übersicht */
+  function letzteAenderungen(n) {
+    const ev = [];
+    const anfrage = (id) => S.anfragen.find((x) => x.id === id);
+    for (const a of S.anfragen) ev.push({ am: a.geaendertAm, von: a.geaendertVon, ziel: { anfrage: a.id },
+      text: (a.version || 1) > 1 ? `Anfrage „${a.titel}“ geändert` : `neue Anfrage „${a.titel}“ gestellt` });
+    for (const r of S.rueck.values()) {
+      const a = anfrage(r.anfrageId || r.id); if (!a) continue;
+      const erl = Object.entries(r.erledigt || {}).sort((x, y) => (y[1].am || "").localeCompare(x[1].am || ""))[0];
+      const istHaken = erl && Math.abs(new Date(erl[1].am) - new Date(r.geaendertAm)) < 3000;
+      ev.push({ am: r.geaendertAm, von: r.geaendertVon, ziel: { anfrage: a.id },
+        text: istHaken ? `„${erl[0]}“ bei „${a.titel}“ erledigt` : `Rückmeldung zu „${a.titel}“ (${r.status || "neu"})` });
+    }
+    for (const p of S.posts) ev.push({ am: p.geaendertAm, von: p.geaendertVon, ziel: { post: p.id },
+      text: (p.version || 1) > 1 ? `Post „${p.thema}“ geändert (${p.status || "Idee"})` : `Post „${p.thema}“ für ${WP.fmtDate(p.datum)} angelegt` });
+    return ev.filter((e) => e.am).sort((x, y) => y.am.localeCompare(x.am)).slice(0, n);
+  }
+  /** Schritt ③: alles erledigt, aber noch nicht abgeschlossen */
+  const fertigNichtAbgeschlossen = () => S.anfragen.filter((a) => { if (!isAktiv(a) || isGeaendert(a)) return false; const um = WP.wmUmsetzung(a, rueckOf(a)); return um.gesamt > 0 && um.fertig === um.gesamt; });
+  const vergangenePosts = () => S.posts.filter((p) => p.datum < WP.today() && !["veröffentlicht", "entfällt"].includes(p.status)).sort(byDatum);
+
+  const HILFE_KEY = "wp_uebersicht_hilfe";
+  function hilfeZeigen(offen) {
+    $("#ue-hilfe").hidden = !offen; $("#ue-hilfe-btn").setAttribute("aria-expanded", offen);
+  }
+  $("#ue-hilfe-btn").addEventListener("click", () => {
+    const offen = $("#ue-hilfe").hidden; hilfeZeigen(offen); WP.ls.set(HILFE_KEY, offen ? "1" : "0");
+  });
+  // Beim ersten Besuch offen, danach geschlossen (bis jemand sie wieder aufklappt)
+  (function () { const z = WP.ls.get(HILFE_KEY); hilfeZeigen(z === null || z === "1"); if (z === null) WP.ls.set(HILFE_KEY, "0"); })();
+
+  function renderUebersicht() {
+    const heute = WP.today();
+    $("#ue-datum").textContent = `${WP.fmtDateLong(heute)} · Hallo ${WP.user.name()}!`;
+    const neu = S.anfragen.filter(isNeu), ge = S.anfragen.filter(isGeaendert), dr = S.anfragen.filter(isDringend);
+    const woche = postsNaechsteTage(7), fertig = fertigNichtAbgeschlossen(), alt = vergangenePosts(), wm = offeneWerbemittel();
+    const zahlKnopf = (key, zahl, text, extra) => html`<button type="button" class="ue-zahlknopf ${extra || ""}" data-ue="${key}" data-fokus="ue-${key}"><strong>${zahl}</strong> ${text}</button>`;
+    /** Schritt ohne Aufgaben: auf eine graue Kopfzeile einklappen (statt grüner Erfolgsbox) */
+    const ruhig = (nr, leer, text) => {
+      const sec = $(`#ue-s${nr}`).closest(".ue-schritt"), hinweis = $(`#ue-s${nr}-nichts`);
+      sec.classList.toggle("ruhig", leer);
+      hinweis.hidden = !leer;
+      hinweis.textContent = leer ? `Nichts zu tun – ${text}` : "";
+    };
+    keepFocus(() => {
+      // ① Sichten
+      $("#ue-sichten").disabled = !(neu.length + ge.length);
+      ruhig(1, !(neu.length + ge.length), "alles gesichtet.");
+      $("#ue-s1").innerHTML = String(neu.length + ge.length ? html`<div class="ue-zahlen">
+          ${neu.length ? zahlKnopf("neu", neu.length, neu.length === 1 ? "neue Anfrage" : "neue Anfragen") : ""}
+          ${ge.length ? zahlKnopf("geaendert", ge.length, "nach Rückmeldung geändert") : ""}</div>`
+        : "");
+      // ② Umsetzen
+      const drSort = dr.slice().sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
+      ruhig(2, !drSort.length && !wm.length, "alle Werbemittel sind erledigt.");
+      $("#ue-s2").innerHTML = String(html`
+        ${drSort.length ? html`<h4><span aria-hidden="true">⚠</span> Dringend (${drSort.length}) <span class="u-fortschritt">· Kursbeginn in ≤ ${dringendTage()} Tagen, noch nicht eingeplant</span>
+            <button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Im Eingang anzeigen <span aria-hidden="true">›</span><span class="sr"> (alle dringenden)</span></button></h4>
+          <ul class="ue-liste">${drSort.slice(0, 6).map((a) => html`
+          <li><button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ued-${a.id}">${a.titel}</button>
+            <span class="gedimmt klein">${a.fachbereich} · Kursbeginn ${WP.fmtDate(a.kursbeginnVon)} (${tageText(a)})</span> ${WP.badge(statusOf(a))}</li>`)}</ul>
+          ${drSort.length > 6 ? html`<p class="klein gedimmt">… und ${drSort.length - 6} weitere.</p>` : ""}` : ""}
+        ${wm.length ? html`<h4>Offene Werbemittel</h4><ul class="ue-wm-liste">${wm.map(([name, n]) => html`
+          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken</span></span></button></li>`)}</ul>`
+          : ""}`);
+      // ③ Abschließen
+      $("#ue-s3").innerHTML = String(fertig.length || alt.length ? html`
+        ${fertig.length ? html`<h4>Alle Werbemittel erledigt – noch nicht abgeschlossen (${fertig.length})</h4>
+          <ul class="ue-liste">${fertig.map((a) => html`<li>
+            <button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uef-${a.id}">${a.titel}</button>
+            <span class="gedimmt klein">${a.fachbereich} · Status „${statusOf(a)}“</span>
+            <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="uea-${a.id}">Als umgesetzt abschließen<span class="sr">: ${a.titel}</span></button></li>`)}</ul>` : ""}
+        ${alt.length ? html`<h4>Vergangene Posts, noch nicht abgehakt (${alt.length})</h4>
+          <ul class="ue-liste">${alt.map((p) => html`<li>
+            <strong>${WP.fmtDateWd(p.datum)}</strong>
+            <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uepa-${p.id}">${p.thema}</button>
+            ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>` : ""}`
+        : "");
+      ruhig(3, !fertig.length && !alt.length, "nichts liegen geblieben.");
+      // Posts der nächsten 7 Tage
+      $("#ue-posts").innerHTML = woche.length ? String(html`<ul class="ue-liste">${woche.map((p) => html`
+        <li><strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit}` : ""}</strong>
+          <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uep-${p.id}">${p.thema}</button>
+          <span class="gedimmt klein">${WP.joinList(p.kanaele)}</span> ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>`)
+        : String(html`<p class="gedimmt">In den nächsten 7 Tagen sind keine Posts geplant.</p>`);
+      // Zuletzt bearbeitet
+      const team = letzteAenderungen(6);
+      $("#ue-team").innerHTML = team.length ? String(html`<ul class="ue-liste">${team.map((ev, i) => html`<li>
+          <span class="ue-wer">${ev.von || "?"}</span>
+          <button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${i}">${ev.text}</button>
+          <span class="gedimmt klein">${relZeit(ev.am)}</span></li>`)}</ul>`)
+        : String(html`<p class="gedimmt">Noch keine Änderungen.</p>`);
+    });
+  }
+  /** Eingang mit bestimmter Auswahl öffnen (von der Übersicht aus) */
+  function gehZuEingang({ status = "", sonder = "" } = {}) {
+    ["#e-fach", "#e-wm", "#e-suche", "#e-prio", "#e-von", "#e-bis"].forEach((id) => { $(id).value = ""; });
+    // Die Übersicht zählt über alle geladenen Semester – der Eingang muss dieselbe Menge zeigen
+    $("#e-sem").value = "alle"; $("#e-sonder").value = sonder; S.eStatus = status;
+    navigiere("eingang");
+    renderEingang();
+  }
+  /** Schritt ①: Eingang auf „neue und geänderte“ filtern und die erste Anfrage öffnen */
+  async function sichtenStarten() {
+    gehZuEingang({ sonder: "markiert" });
+    const list = filteredAnfragen();
+    if (list.length) await openDetail(list[0]);
+    else WP.ui.success("Alles gesichtet – es gibt keine neuen oder geänderten Anfragen.");
+  }
+  async function abschliessen(a) {
+    try {
+      await saveRueck(a, { status: "umgesetzt" });
+      WP.ui.success(`„${a.titel}“ ist jetzt „umgesetzt“ – der Fachbereich sieht das sofort.`);
+      renderAll();
+      if (detailOffen() && S.detail.id === a.id && !S.detailDirty) renderDetail(a);
+      if (S.view === "uebersicht") $("#h-uebersicht").focus(); // der Knopf ist danach verschwunden
+    } catch (err) { await onConflict(err, Object.assign({}, rueckOf(a), { status: "umgesetzt" }), FELDER_RUECK, null, "Die Rückmeldung"); }
+  }
+  $("#ue-sichten").addEventListener("click", sichtenStarten);
+  $("#v-uebersicht").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-ue]");
+    if (k) {
+      const z = k.dataset.ue;
+      if (z === "neu") gehZuEingang({ sonder: "neu" });
+      if (z === "geaendert") gehZuEingang({ sonder: "geaendert" });
+      if (z === "dringend") gehZuEingang({ sonder: "dringend" });
+      if (z === "werbemittel") navigiere("werbemittel");
+      return;
+    }
+    const ab = e.target.closest("[data-ue-abschluss]");
+    if (ab) { const a = S.anfragen.find((x) => x.id === ab.dataset.ueAbschluss); if (a) abschliessen(a); return; }
+    const an = e.target.closest("[data-ue-anfrage]");
+    if (an) { const a = S.anfragen.find((x) => x.id === an.dataset.ueAnfrage); if (a) openDetail(a); return; }
+    const wmb = e.target.closest("[data-ue-wm]");
+    if (wmb) { S.wmAuswahl = wmb.dataset.ueWm; navigiere("werbemittel"); return; }
+    const sk = e.target.closest('[data-a="schnell"]');
+    if (sk) { const p = S.posts.find((x) => x.id === sk.dataset.id); if (p) openSchnell(p); return; }
+    const po = e.target.closest("[data-ue-post]");
+    if (po) { const p = S.posts.find((x) => x.id === po.dataset.uePost); if (p) openPost(p); }
+  });
+
+  $("#e-filter").addEventListener("change", async (e) => {
+    if (e.target.id === "e-sem" && e.target.value.startsWith("laden:")) {
+      const code = e.target.value.slice(6);
+      S.extraSems.add(code);
+      await WP.app.refresh();
+      $("#e-sem").value = code;
+    }
+    renderEingang();
+  });
+  $("#e-suche").addEventListener("input", renderEingang);
+  $("#e-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-status]"); if (!b) return;
+    S.eStatus = b.dataset.status; renderEingang();
+  });
+  $("#e-mehr-btn").addEventListener("click", () => {
+    const btn = $("#e-mehr-btn"), offen = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", offen); $("#e-mehr").hidden = !offen;
+    if (offen) $("#e-prio").focus();
+  });
+  $("#e-tabelle").addEventListener("click", (e) => {
+    const s = e.target.closest("[data-sort]");
+    if (s) { const k = s.dataset.sort; S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : 1 }; renderEingang(); return; }
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const a = S.anfragen.find((x) => x.id === b.dataset.id); if (!a) return;
+    if (b.dataset.a === "open") openDetail(a);
+    if (b.dataset.a === "diff") openDetail(a, true);
+    if (b.dataset.a === "plan") planFromAnfrage(a);
+  });
+  // Status direkt in der Tabelle setzen. Chrome meldet bei Pfeiltasten jede Zwischenauswahl als „change“ –
+  // daher erst nach kurzer Pause oder beim Verlassen des Feldes speichern.
+  const pendingStatus = new Map();
+  async function commitStatus(id, value) {
+    clearTimeout(pendingStatus.get(id)); pendingStatus.delete(id);
+    const a = S.anfragen.find((x) => x.id === id); if (!a || statusOf(a) === value) return;
+    try {
+      await saveRueck(a, { status: value });
+      WP.ui.success(`Status von „${a.titel}“ ist jetzt „${value}“.`);
+      renderAll();
+    } catch (err) { await onConflict(err, Object.assign({}, rueckOf(a), { status: value }), FELDER_RUECK, null, "Die Rückmeldung"); renderEingang(); }
+  }
+  $("#e-tabelle").addEventListener("change", (e) => {
+    const sel = e.target.closest('select[data-a="status"]'); if (!sel) return;
+    const id = sel.dataset.id, value = sel.value;
+    clearTimeout(pendingStatus.get(id));
+    pendingStatus.set(id, setTimeout(() => commitStatus(id, value), 1000));
+  });
+  $("#e-tabelle").addEventListener("focusout", (e) => {
+    const sel = e.target.closest && e.target.closest('select[data-a="status"]');
+    if (sel && pendingStatus.has(sel.dataset.id)) commitStatus(sel.dataset.id, sel.value);
+  });
+  $("#e-csv").addEventListener("click", () => exportAnfragen(filteredAnfragen(), "Anfragen_gefiltert"));
+
+  /* ---------- Detail-Seitenbereich ---------- */
+  const dDlg = $("#e-detail"), dForm = $("#f-rueck");
+  const detailOffen = () => !dDlg.hidden && !!S.detail;
+  /** Fragt nach, wenn im Seitenbereich ungespeicherte Eingaben stehen. true = weitermachen */
+  async function verwerfenOk() {
+    if (!S.detailDirty) return true;
+    const ok = await WP.ui.confirm({ title: "Ungespeicherte Rückmeldung", text: "Du hast Status, Verantwortlich oder Kommentar geändert, aber noch nicht gespeichert. Möchtest du die Änderungen verwerfen?", ok: "Verwerfen", cancel: "Zurück" });
+    if (ok) S.detailDirty = false;
+    return ok;
+  }
+  async function openDetail(a, zeigeDiff) {
+    if (detailOffen() && S.detail.id !== a.id && !(await verwerfenOk())) return;
+    if (S.view !== "eingang") navigiere("eingang");
+    S.detail = a; S.detailDirty = false; S.detailIdx = null;
+    renderDetail(a);
+    dDlg.hidden = false;
+    $("#e-split").classList.add("offen");
+    renderEingang();
+    detailPosition();
+    const ziel = zeigeDiff ? $("#d-diff-h") : $("#d-h");
+    if (ziel) { ziel.focus(); ziel.scrollIntoView({ block: "nearest" }); }
+  }
+  async function closeDetail() {
+    if (!(await verwerfenOk())) return;
+    const id = S.detail && S.detail.id;
+    S.detail = null; dDlg.hidden = true;
+    $("#e-split").classList.remove("offen");
+    renderEingang();
+    const t = id && document.querySelector(`[data-fokus="open-${CSS.escape(id)}"]`);
+    if (t) t.focus(); else $("#h-eingang").focus();
+  }
+  /** Position in der gefilterten Liste. Fällt die offene Anfrage heraus (z. B. nach „Gesehen“),
+      bleibt die letzte Position gemerkt (S.detailIdx): Dort steht jetzt die nächste Anfrage. */
+  function detailPosition() {
+    const list = filteredAnfragen(), i = S.detail ? list.findIndex((x) => x.id === S.detail.id) : -1;
+    if (i >= 0) S.detailIdx = i;
+    const k = S.detailIdx;
+    $("#d-pos").textContent = i >= 0 ? `${i + 1} von ${list.length}` : "nicht mehr in der gefilterten Liste";
+    $("#d-vor").disabled = i >= 0 ? i <= 0 : k == null || k - 1 < 0 || !list.length;
+    $("#d-nach").disabled = i >= 0 ? i >= list.length - 1 : !list.length || (k != null && k >= list.length);
+  }
+  /** Nächste (+1) oder vorherige (−1) Anfrage der gefilterten Liste öffnen */
+  async function blaettern(richtung) {
+    const list = filteredAnfragen();
+    if (!list.length) return;
+    let i = S.detail ? list.findIndex((x) => x.id === S.detail.id) : -1;
+    if (i >= 0) i += richtung;
+    else if (S.detailIdx != null) i = richtung > 0 ? S.detailIdx : S.detailIdx - 1; // Nachfolger rückt an die alte Position
+    else i = 0;
+    if (i < 0 || i >= list.length) { WP.ui.message({ type: "info", text: richtung > 0 ? "Das war die letzte Anfrage in dieser Liste." : "Das ist die erste Anfrage in dieser Liste." }); return; }
+    await openDetail(list[i]);
+  }
+  $("#d-vor").addEventListener("click", () => blaettern(-1));
+  $("#d-nach").addEventListener("click", () => blaettern(1));
+  $("#d-zu").addEventListener("click", () => closeDetail());
+  dDlg.addEventListener("keydown", (e) => { if (e.key === "Escape" && !WP.ui.anyDialogOpen()) { e.preventDefault(); closeDetail(); } });
+  // Eingaben in Status/Verantwortlich/Kommentar merken (die Abhak-Kacheln speichern sofort)
+  dDlg.addEventListener("input", (e) => { if (["d-status", "d-kommentar"].includes(e.target.id)) S.detailDirty = true; });
+  dDlg.addEventListener("change", (e) => { if (e.target.id === "d-status") S.detailDirty = true; });
+  function renderDetail(a) {
+    const r = rueckOf(a), st = statusOf(a), posts = postsOf(a), ge = isGeaendert(a);
+    const diffs = ge ? WP.diffFields(r.snapshot || {}, a, WP.ANFRAGE_FELDER) : [];
+    $("#d-h").textContent = a.titel;
+    const ns = naechsterSchritt(a);
+    $("#d-inhalt").innerHTML = String(html`
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div class="naechster ${ns.fertig ? "fertig" : ""}">
+        <span class="ns-label">${ns.fertig ? "Stand" : "Nächster Schritt"}</span>
+        <p>${ns.text}</p>
+        ${ns.knopf ? html`<button type="button" class="btn-prim btn-klein" data-ns="${ns.knopf[0]}">${ns.knopf[1]}</button>` : ""}
+      </div>
+      ${ge ? html`<div class="warn-box">
+        <h3 id="d-diff-h" tabindex="-1"><span aria-hidden="true">✎</span> Nach deiner Rückmeldung geändert</h3>
+        <p>${a.geaendertVon} hat die Anfrage am ${WP.fmtTs(a.geaendertAm)} geändert. Die letzte Rückmeldung stammt vom ${WP.fmtTs(r.geaendertAm)}.</p>
+        ${diffs.length ? WP.diffTable(diffs, "Stand deiner Rückmeldung", "Jetzt") : html`<p>Es wurden keine inhaltlichen Felder geändert.</p>`}
+        <p style="margin-top:.75rem"><button type="button" class="btn-sek btn-klein" id="d-gesehen">Gesehen</button>
+          <span class="klein gedimmt">Entfernt die Markierung, der Status bleibt unverändert.</span></p>
+      </div>` : ""}
+      ${a.zurueckgezogen ? html`<div class="warn-box"><p>${WP.badge("zurückgezogen")} Der Fachbereich hat diese Anfrage zurückgezogen.</p></div>` : ""}
+      <dl class="eckdaten">
+        <div><dt>Status</dt><dd>${WP.badge(st)}</dd></div>
+        <div><dt>Fachbereich</dt><dd class="fb-${WP.app.farbe(a.fachbereich)}"><span class="fb-punkt" aria-hidden="true"></span>${a.fachbereich}</dd></div>
+        <div><dt>Semester</dt><dd>${a.semester}</dd></div>
+        <div><dt>Kursnummer(n)</dt><dd>${WP.joinList(a.kursnummern) || "–"}</dd></div>
+        <div><dt>Kursbeginn</dt><dd>${terminText(a)}</dd></div>
+        <div><dt>Priorität</dt><dd>${a.prioritaet || "–"}</dd></div>
+        <div><dt>Werbemittel</dt><dd>${WP.wmChips(a.werbemittel, r && r.erledigt)}</dd></div>
+        <div><dt>Bild vorhanden</dt><dd>${a.bildVorhanden ? "ja" : "nein"}</dd></div>
+        <div><dt>Bildpfad</dt><dd>${a.bildpfad ? html`<code>${a.bildpfad}</code>` : "–"}</dd></div>
+        <div><dt>Angelegt</dt><dd>${a.erstelltVon}, ${WP.fmtTs(a.erstelltAm)}</dd></div>
+        <div><dt>Zuletzt geändert</dt><dd>${a.geaendertVon}, ${WP.fmtTs(a.geaendertAm)}</dd></div>
+      </dl>
+      ${a.textwunsch ? html`<p><strong>Textwunsch:</strong> ${a.textwunsch}</p>` : ""}
+      ${a.anmerkung ? html`<p><strong>Anmerkung:</strong> ${a.anmerkung}</p>` : ""}
+      ${(() => { const um = WP.wmUmsetzung(a, r); return html`
+      <h3 id="d-erl-h" tabindex="-1">Umsetzung der Werbemittel <span class="u-fortschritt" id="d-erl-fortschritt" aria-live="polite">${um.fertig} von ${um.gesamt} erledigt</span></h3>
+      <p class="hilfe">Abgehakte Werbemittel sieht der Fachbereich sofort grün markiert. Jeder Haken wird direkt gespeichert.</p>
+      <div class="erl-kacheln" role="group" aria-labelledby="d-erl-h">
+        ${um.liste.map((x) => html`<label class="erl-kachel">
+          <input type="checkbox" data-erl="${x.name}" ${x.erledigt ? "checked" : ""}>
+          <span class="erl-name">${WP.symbol(WP.wmSymbol(x.name))}${x.name}</span>
+          <span class="erl-info">${erlInfo(x)}</span>
+        </label>`)}
+      </div>`; })()}
+      <h3>Rückmeldung an den Fachbereich</h3>
+      <div class="raster">
+        <div class="feld"><label for="d-status">Status</label>
+          <select id="d-status">${WP.ANFRAGE_STATUS.map((s) => html`<option ${s === ((r && r.status) || "neu") ? "selected" : ""}>${s}</option>`)}</select></div>
+        <div class="feld breit"><label for="d-kommentar">Kommentar</label>
+          <span class="hilfe" id="d-kommentar-hilfe">Sieht der Fachbereich bei seiner Anfrage.</span>
+          ${(() => { const bs = WP.app.names("textbausteine", { aktiv: true }); return bs.length ? html`<div class="bausteine" role="group" aria-label="Textbaustein in den Kommentar einfügen">
+            ${bs.map((t) => html`<button type="button" class="baustein" data-baustein="${t}"><span aria-hidden="true">+</span> ${t}</button>`)}</div>` : ""; })()}
+          <textarea id="d-kommentar" rows="3" aria-describedby="d-kommentar-hilfe">${(r && r.kommentar) || ""}</textarea></div>
+      </div>
+      ${r ? html`<p class="klein gedimmt">Letzte Rückmeldung: ${r.geaendertVon}, ${WP.fmtTs(r.geaendertAm)}</p>` : ""}
+      <h3>Verknüpfte Posts (${posts.length})</h3>
+      ${posts.length ? html`<ul class="post-liste">${posts.map((p) => html`<li>
+          <strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""}</strong> ${p.thema}
+          <span class="klein gedimmt">${WP.joinList(p.kanaele)}</span> ${WP.badge(p.status || "Idee")}
+          <button type="button" class="btn-link" data-post="${p.id}">Öffnen<span class="sr">: Post ${p.thema}</span></button></li>`)}</ul>`
+        : html`<p class="gedimmt">Noch keine Posts geplant.</p>`}`);
+  }
+  /** Was steht bei dieser Anfrage als Nächstes an? (nur aus vorhandenen Daten abgeleitet) */
+  function naechsterSchritt(a) {
+    const st = statusOf(a), um = WP.wmUmsetzung(a, rueckOf(a)), offen = um.gesamt - um.fertig;
+    if (a.zurueckgezogen) return { text: "Zurückgezogen", fertig: true };
+    if (ERLEDIGT_STATUS.includes(st)) return { text: `Abgeschlossen – ${st}`, fertig: true };
+    if (isGeaendert(a)) return { text: "Änderungen prüfen", knopf: ["gesehen", "Gesehen"] };
+    if (st === "neu") return { text: "Sichten", knopf: ["bearbeitung", "In Bearbeitung nehmen"] };
+    if (um.gesamt && !offen) return { text: "Abschließen", knopf: ["umgesetzt", "Als umgesetzt abschließen"] };
+    if (st === "in Bearbeitung" && !um.fertig && !postsOf(a).length && um.liste.some((x) => !x.erledigt && WP.wmPosts(x.name))) return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen`, knopf: ["sm", "SM planen"] };
+    return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen`, knopf: ["wm", "Zu den Werbemitteln"] };
+  }
+
+  /* ---------- Werbemittel abhaken ---------- */
+  const erlInfo = (x) => (x.erledigt ? `erledigt am ${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}`
+    : x.gewuenscht ? "gewünscht · offen" : "Standardwerbung · offen");
+  // Speichervorgänge nacheinander ausführen: Schnelle Klicks würden sich sonst gegenseitig als Konflikt sehen
+  let erlQueue = Promise.resolve();
+  function toggleErledigt(a, name, an, input) {
+    erlQueue = erlQueue.then(async () => {
+      const r = rueckOf(a);
+      const erl = Object.assign({}, (r && r.erledigt) || {});
+      if (an) erl[name] = { am: new Date().toISOString(), von: WP.user.name() }; else delete erl[name];
+      try {
+        const saved = await saveRueck(a, { erledigt: erl });
+        // Nur die betroffene Kachel aktualisieren – ungespeicherte Eingaben im Seitenbereich bleiben erhalten
+        const um = WP.wmUmsetzung(a, saved);
+        const x = um.liste.find((e) => e.name === name);
+        const kachel = input.closest(".erl-kachel");
+        if (kachel && x) kachel.querySelector(".erl-info").textContent = erlInfo(x);
+        if (detailOffen() && S.detail.id === a.id) {
+          if (kachel) $("#d-erl-fortschritt").textContent = `${um.fertig} von ${um.gesamt} erledigt`;
+          else if (!S.detailDirty) renderDetail(a); // aus der Arbeitsliste abgehakt
+        }
+        renderAll();
+        if (an && um.fertig === um.gesamt && !ERLEDIGT_STATUS.includes(statusOf(a))) {
+          const ok = await WP.ui.confirm({ title: "Alles erledigt", text: `Alle Werbemittel für „${a.titel}“ sind abgehakt. Soll der Status auf „umgesetzt“ gesetzt werden?`, ok: "Auf „umgesetzt“ setzen", cancel: "Status beibehalten" });
+          if (ok) {
+            // Eigener try: Scheitert nur der Status (Konflikt), bleibt der bereits gespeicherte Haken sichtbar
+            try {
+              await saveRueck(a, { status: "umgesetzt" });
+              if ($("#d-status")) $("#d-status").value = "umgesetzt";
+              WP.ui.success(`„${a.titel}“ ist jetzt „umgesetzt“.`);
+              renderAll();
+            } catch (err) {
+              await onConflict(err, Object.assign({}, rueckOf(a), { status: "umgesetzt" }), FELDER_RUECK, null, "Die Rückmeldung");
+              if (detailOffen() && !S.detailDirty) renderDetail(S.detail);
+            }
+          }
+        }
+      } catch (err) {
+        input.checked = !an;
+        await onConflict(err, rueckOf(a), FELDER_RUECK, null, "Die Rückmeldung");
+        if (detailOffen()) renderDetail(S.detail);
+      }
+    });
+    return erlQueue;
+  }
+  dDlg.addEventListener("change", (e) => {
+    const cb = e.target.closest("input[data-erl]");
+    if (cb && S.detail) toggleErledigt(S.detail, cb.dataset.erl, cb.checked, cb);
+  });
+
+  /** Textbaustein an der Cursorposition einfügen; „…“ danach markieren */
+  function bausteinEinfuegen(text) {
+    const ta = $("#d-kommentar");
+    const s = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? ta.value.length, v = ta.value;
+    const davor = v.slice(0, s), trenner = davor && !/\s$/.test(davor) ? " " : "";
+    ta.value = davor + trenner + text + v.slice(en);
+    ta.focus();
+    const start = s + trenner.length, platzhalter = text.indexOf("…");
+    if (platzhalter >= 0) ta.setSelectionRange(start + platzhalter, start + platzhalter + 1);
+    else ta.setSelectionRange(start + text.length, start + text.length);
+    S.detailDirty = true;
+  }
+  dDlg.addEventListener("click", async (e) => {
+    const nsk = e.target.closest("[data-ns]");
+    if (nsk && S.detail) {
+      const w = nsk.dataset.ns;
+      if (w === "gesehen") $("#d-gesehen").click();
+      if (w === "sm") planFromAnfrage(S.detail);
+      if (w === "wm") { const h = $("#d-erl-h"); h.focus(); h.scrollIntoView({ block: "start" }); }
+      if (w === "bearbeitung" || w === "umgesetzt") {
+        const status = w === "bearbeitung" ? "in Bearbeitung" : "umgesetzt";
+        // Beim Sichten gleich zur nächsten Anfrage, sonst hier bleiben
+        if (w === "bearbeitung" && $("#e-sonder").value === "markiert") await speichernUndWeiter(status);
+        else { $("#d-status").value = status; if (await speichereDetail()) { renderDetail(S.detail); detailPosition(); $("#d-h").focus(); } }
+      }
+      return;
+    }
+    const bs = e.target.closest("[data-baustein]");
+    if (bs) { bausteinEinfuegen(bs.dataset.baustein); return; }
+    const a = S.detail; if (!a) return;
+    if (e.target.id === "d-gesehen") {
+      try { await saveRueck(a, {}); WP.ui.success(`Markierung bei „${a.titel}“ entfernt.`); renderDetail(a); renderAll(); $("#d-status").focus(); }
+      catch (err) { await onConflict(err, rueckOf(a), FELDER_RUECK, null, "Die Rückmeldung"); }
+    }
+    const pb = e.target.closest("[data-post]");
+    if (pb) { const p = S.posts.find((x) => x.id === pb.dataset.post); if (p) openPost(p); }
+  });
+  $("#d-plan").addEventListener("click", () => { if (S.detail) planFromAnfrage(S.detail); });
+  /** Rückmeldung speichern; liefert true bei Erfolg */
+  async function speichereDetail() {
+    const a = S.detail;
+    const fields = { status: $("#d-status").value, kommentar: $("#d-kommentar").value.trim() };
+    try {
+      await saveRueck(a, fields);
+      S.detailDirty = false;
+      WP.ui.success(`Rückmeldung zu „${a.titel}“ gespeichert.`);
+      renderAll();
+      return true;
+    } catch (err) {
+      await onConflict(err, Object.assign({}, rueckOf(a), fields), FELDER_RUECK, (fresh) => { S.rueck.set(a.id, fresh); S.detailDirty = false; renderDetail(a); $("#d-status").focus(); }, "Die Rückmeldung");
+      return false;
+    }
+  }
+  dForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (await speichereDetail()) { renderDetail(S.detail); detailPosition(); $("#d-h").focus(); }
+  });
+  /** Speichern und zur nächsten Anfrage. Die Reihenfolge wird VOR dem Speichern bestimmt,
+      weil eine gesichtete Anfrage aus der Liste „neue und geänderte“ herausfällt. */
+  async function speichernUndWeiter(status) {
+    const vorher = filteredAnfragen(), i = vorher.findIndex((x) => x.id === S.detail.id);
+    if (status) $("#d-status").value = status;
+    if (!(await speichereDetail())) return;
+    const rest = filteredAnfragen();
+    const naechste = vorher.slice(i + 1).find((x) => rest.some((y) => y.id === x.id)) || (i < 0 ? rest[0] : null);
+    if (naechste && naechste.id !== S.detail.id) { await openDetail(naechste); return; }
+    renderDetail(S.detail); detailPosition();
+    if ($("#e-sonder").value === "markiert" && !rest.length) WP.ui.success("Alles gesichtet – es gibt keine neuen oder geänderten Anfragen mehr.");
+    else WP.ui.message({ type: "info", text: "Gespeichert – das war die letzte Anfrage in dieser Liste." });
+    $("#d-h").focus();
+  }
+  $("#d-weiter").addEventListener("click", () => speichernUndWeiter());
+
+  /* =============================================================
+     Posts
+     ============================================================= */
+  const pDlg = $("#dlg-post"), pForm = $("#f-post");
+
+  function planFromAnfrage(a) {
+    const r = rueckOf(a);
+    let datum = WP.today();
+    if (a.kursbeginnVon) { const d = WP.addDays(a.kursbeginnVon, -14); if (d > datum) datum = d; }
+    const inhalt = [
+      a.kursnummern && a.kursnummern.length ? `Kurs: ${a.kursnummern.join(", ")}` : "",
+      a.kursbeginnVon || a.terminNotiz ? `Termin: ${terminText(a)}` : "",
+      a.textwunsch ? `Textwunsch: ${a.textwunsch}` : "",
+      a.bildpfad ? `Bild: ${a.bildpfad}` : "",
+    ].filter(Boolean).join("\n");
+    const kanaele = WP.app.names("kanaele", { aktiv: true }).filter((k) => k === "Facebook" || k === "Instagram");
+    openPost(null, { datum, thema: a.titel, inhalt, kanaele, anfrageId: a.id, status: "in Arbeit", verantwortlich: defaultPerson() });
+  }
+  function defaultPerson() { return WP.app.names("personen", { aktiv: true }).includes(WP.user.name()) ? WP.user.name() : ""; }
+
+  /** p: bestehender Post oder null; pre: Vorbelegung; ctx: {idee} */
+  function openPost(p, pre, ctx) {
+    S.postCtx = { base: p || null, idee: ctx && ctx.idee };
+    fillPost(p || Object.assign({ datum: WP.today(), status: "Idee", kanaele: [], verantwortlich: defaultPerson() }, pre));
+    WP.ui.open(pDlg, $("#po-datum"));
+  }
+  function fillPost(p) {
+    const base = S.postCtx.base;
+    WP.form.clear(pForm);
+    $("#po-h").textContent = base ? "Post bearbeiten" : "Neuer Post";
+    $("#po-datum").value = p.datum || "";
+    $("#po-zeit").value = p.uhrzeit || "";
+    $("#po-thema").value = p.thema || "";
+    $("#po-inhalt").value = p.inhalt || "";
+    $("#po-notiz").value = p.notiz || "";
+    $("#po-status").innerHTML = opts(WP.POST_STATUS, null, p.status || "Idee");
+    $("#po-verantw").innerHTML = String(html`<option value="">– niemand –</option>`) + opts(WP.app.names("personen", { aktiv: true, keep: p.verantwortlich }), null, p.verantwortlich);
+    const kan = WP.app.names("kanaele", { aktiv: true, keep: p.kanaele || [] });
+    $("#po-kanaele").innerHTML = String(html`${kan.map((k, i) => html`<label><input type="checkbox" name="po-kanal" value="${k}" ${(p.kanaele || []).includes(k) ? "checked" : ""}> ${k}</label>`)}`);
+    const anfr = S.anfragen.slice().sort((a, b) => b.semester.localeCompare(a.semester) || a.titel.localeCompare(b.titel));
+    $("#po-anfrage").innerHTML = String(html`<option value="">– keine –</option>${anfr.map((a) => html`<option value="${a.id}" ${a.id === p.anfrageId ? "selected" : ""}>${a.titel} – ${a.fachbereich}, ${a.semester}</option>`)}`);
+    if (p.anfrageId && !anfr.some((a) => a.id === p.anfrageId)) $("#po-anfrage").insertAdjacentHTML("beforeend", String(html`<option value="${p.anfrageId}" selected>(Anfrage aus nicht geladenem Semester)</option>`));
+    const a = p.anfrageId && S.anfragen.find((x) => x.id === p.anfrageId);
+    $("#po-herkunft").innerHTML = a && !base ? String(html`<div class="info-box"><p>Wird aus der Anfrage <strong>„${a.titel}“</strong> (${a.fachbereich}) geplant. Thema und Inhalt sind vorausgefüllt.</p></div>`)
+      : S.postCtx.idee ? String(html`<div class="info-box"><p>Wird aus der Idee <strong>„${S.postCtx.idee.titel}“</strong> übernommen.</p></div>`) : "";
+    $("#po-meta").textContent = base ? `Angelegt von ${base.erstelltVon}, ${WP.fmtTs(base.erstelltAm)} · zuletzt geändert von ${base.geaendertVon}, ${WP.fmtTs(base.geaendertAm)}` : "";
+    $("#po-loeschen").hidden = !base;
+    // Serie nur beim Anlegen
+    $("#po-serie-bereich").hidden = !!base;
+    $("#po-serie").checked = false;
+    $("#po-bezug").value = (a && a.kursbeginnVon) || p.datum || "";
+    serieUmschalten();
+  }
+  /* ---------- Post-Serie ---------- */
+  const istFerien = (iso) => S.termine.some((t) => t.art === "Ferien" && t.datumVon <= iso && iso <= (t.datumBis || t.datumVon));
+  const istWochenende = (iso) => [0, 6].includes(WP.parseDate(iso).getDay());
+  /** Datumsliste der Serie (aufsteigend, ohne Doppelte) */
+  function serieDaten() {
+    const bezug = $("#po-bezug").value; if (!bezug) return [];
+    const werktag = $("#po-werktag").checked;
+    const daten = $$('input[name="po-abstand"]:checked', pForm).map((c) => {
+      let d = WP.addDays(bezug, -parseInt(c.value, 10));
+      for (let n = 0; werktag && n < 30 && (istWochenende(d) || istFerien(d)); n++) d = WP.addDays(d, -1);
+      return d;
+    });
+    return [...new Set(daten)].sort();
+  }
+  function serieVorschau() {
+    const daten = serieDaten(), heute = WP.today();
+    $("#po-serie-vorschau").innerHTML = daten.length ? String(html`<p><strong>Es werden ${daten.length} Posts angelegt:</strong>
+      ${daten.map((d, i) => html`${i ? " · " : ""}${WP.fmtDateWd(d)}${d < heute ? html` <span class="f-warnung" style="margin:0">(liegt in der Vergangenheit)</span>` : ""}`)}</p>`)
+      : String(html`<p>Bitte Bezugsdatum und mindestens einen Zeitpunkt wählen.</p>`);
+  }
+  function serieUmschalten() {
+    const an = $("#po-serie").checked;
+    $("#po-serie-optionen").hidden = !an;
+    $("#po-datum-feld").hidden = an;
+    if (an) serieVorschau();
+  }
+  pForm.addEventListener("change", (e) => {
+    if (e.target.id === "po-serie") serieUmschalten();
+    else if (e.target.closest("#po-serie-optionen")) serieVorschau();
+  });
+  $("#po-bezug").addEventListener("input", serieVorschau);
+  function collectPost() {
+    return {
+      datum: $("#po-datum").value, uhrzeit: $("#po-zeit").value, thema: $("#po-thema").value.trim(), inhalt: $("#po-inhalt").value.trim(),
+      kanaele: $$('input[name="po-kanal"]:checked', pForm).map((c) => c.value), verantwortlich: $("#po-verantw").value,
+      status: $("#po-status").value, notiz: $("#po-notiz").value.trim(), anfrageId: $("#po-anfrage").value,
+    };
+  }
+  pForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(pForm);
+    const d = collectPost(), errs = [];
+    const serie = !S.postCtx.base && $("#po-serie").checked;
+    const daten = serie ? serieDaten() : [d.datum];
+    if (!serie && !d.datum) errs.push({ el: $("#po-datum"), msg: "Bitte wähle ein Datum." });
+    if (serie && !$("#po-bezug").value) errs.push({ el: $("#po-bezug"), msg: "Bitte gib ein Bezugsdatum an (z. B. den Kursbeginn)." });
+    if (serie && $("#po-bezug").value && !daten.length) errs.push({ el: $("#po-abstand-fs"), msg: "Bitte wähle mindestens einen Zeitpunkt für die Serie." });
+    if (!d.thema) errs.push({ el: $("#po-thema"), msg: "Bitte gib ein Thema ein." });
+    if (errs.length) { WP.form.show(pForm, errs); return; }
+    const base = S.postCtx.base, idee = S.postCtx.idee;
+    if (idee) d.ideeId = idee.id;
+    const neueVerknuepfung = d.anfrageId && d.anfrageId !== (base && base.anfrageId);
+    const a = neueVerknuepfung && S.anfragen.find((x) => x.id === d.anfrageId);
+    const ersterPost = a && postsOf(a).filter((x) => !base || x.id !== base.id).length === 0;
+    const gespeichert = [];
+    try {
+      for (let i = 0; i < daten.length; i++) {
+        const id = base ? base.id : WP.uid();
+        const daten_i = Object.assign({ id }, d, { datum: daten[i] });
+        if (serie) daten_i.notiz = (d.notiz ? d.notiz + "\n" : "") + `Serie ${i + 1}/${daten.length}`;
+        const saved = await WP.data.save({ path: `posts/${WP.year(daten[i])}/${id}.json`, data: daten_i, base });
+        syncPost(saved); gespeichert.push(saved);
+      }
+    } catch (err) {
+      if (gespeichert.length) WP.ui.message({ type: "warn", text: `${gespeichert.length} von ${daten.length} Posts wurden gespeichert, dann trat ein Fehler auf.` });
+      await onConflict(err, d, FELDER_POST, base ? (fresh) => { syncPost(fresh); S.postCtx.base = fresh; fillPost(fresh); $("#po-datum").focus(); } : null, "Der Post");
+      if (gespeichert.length) { pDlg.close(); renderAll(); }
+      return;
+    }
+    pDlg.close();
+    WP.ui.success(gespeichert.length > 1
+      ? `${gespeichert.length} Posts „${d.thema}“ gespeichert (${gespeichert.map((p) => WP.fmtDate(p.datum)).join(", ")}).`
+      : `Post „${gespeichert[0].thema}“ am ${WP.fmtDate(gespeichert[0].datum)} gespeichert.`);
+    if (idee && idee.status !== "übernommen") {
+      try { syncIdee(await WP.data.save({ path: idee._path, data: { status: "übernommen", postId: gespeichert[0].id }, base: idee })); }
+      catch (err) { WP.ui.message({ type: "warn", text: `Der Post wurde gespeichert, der Status der Idee „${idee.titel}“ konnte aber nicht auf „übernommen“ gesetzt werden. Bitte prüfe die Idee.` }); }
+    }
+    if (ersterPost && ["neu", "in Bearbeitung"].includes(statusOf(a))) {
+      const ok = await WP.ui.confirm({ title: "Status der Anfrage anpassen?", text: `Das ist der erste Post zur Anfrage „${a.titel}“. Soll ihr Status auf „eingeplant“ gesetzt werden? Der Fachbereich sieht das sofort.`, ok: "Auf „eingeplant“ setzen", cancel: "Status beibehalten" });
+      if (ok) {
+        try { await saveRueck(a, { status: "eingeplant" }); WP.ui.success(`Die Anfrage „${a.titel}“ ist jetzt „eingeplant“.`); }
+        catch (err) { await onConflict(err, Object.assign({}, rueckOf(a), { status: "eingeplant" }), FELDER_RUECK, null, "Die Rückmeldung"); }
+      }
+    }
+    if (detailOffen() && !S.detailDirty) renderDetail(S.detail);
+    renderAll();
+  });
+  $("#po-loeschen").addEventListener("click", async () => {
+    const p = S.postCtx.base; if (!p) return;
+    if (!(await WP.ui.confirm({ title: "Post löschen?", text: `Der Post „${p.thema}“ wird in den Papierkorb verschoben und kann dort wiederhergestellt werden.`, ok: "Löschen", danger: true }))) return;
+    try { syncPost(await WP.data.softDelete(p)); pDlg.close(); WP.ui.success(`Post „${p.thema}“ wurde in den Papierkorb verschoben.`); renderAll(); }
+    catch (err) { await onConflict(err, p, FELDER_POST, null, "Der Post"); }
+  });
+
+  /* =============================================================
+     Termine
+     ============================================================= */
+  const tDlg = $("#dlg-termin"), tForm = $("#f-termin");
+  function openTermin(t, datum) {
+    S.terminBase = t || null;
+    fillTermin(t || { datumVon: datum || WP.today(), art: "vhs-Termin" });
+    WP.ui.open(tDlg, $("#te-titel"));
+  }
+  function fillTermin(t) {
+    WP.form.clear(tForm);
+    $("#te-h").textContent = S.terminBase ? "Termin bearbeiten" : "Neuer Termin";
+    $("#te-titel").value = t.titel || ""; $("#te-von").value = t.datumVon || ""; $("#te-bis").value = t.datumBis || "";
+    $("#te-art").innerHTML = opts(WP.TERMIN_ARTEN, null, t.art || "vhs-Termin");
+    $("#te-meta").textContent = S.terminBase ? `Zuletzt geändert von ${S.terminBase.geaendertVon}, ${WP.fmtTs(S.terminBase.geaendertAm)}` : "";
+    $("#te-loeschen").hidden = !S.terminBase;
+  }
+  tForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(tForm);
+    const d = { titel: $("#te-titel").value.trim(), datumVon: $("#te-von").value, datumBis: $("#te-bis").value, art: $("#te-art").value };
+    const errs = [];
+    if (!d.titel) errs.push({ el: $("#te-titel"), msg: "Bitte gib eine Bezeichnung ein." });
+    if (!d.datumVon) errs.push({ el: $("#te-von"), msg: "Bitte wähle ein Startdatum." });
+    if (d.datumBis && d.datumVon && d.datumBis < d.datumVon) errs.push({ el: $("#te-bis"), msg: "Das Enddatum liegt vor dem Startdatum." });
+    if (errs.length) { WP.form.show(tForm, errs); return; }
+    const base = S.terminBase, id = base ? base.id : WP.uid();
+    try {
+      const saved = await WP.data.save({ path: `termine/${WP.year(d.datumVon)}/${id}.json`, data: Object.assign({ id }, d), base });
+      syncTermin(saved); tDlg.close(); WP.ui.success(`Termin „${saved.titel}“ gespeichert.`); renderAll();
+    } catch (err) {
+      await onConflict(err, d, FELDER_TERMIN, (fresh) => { syncTermin(fresh); S.terminBase = fresh; fillTermin(fresh); $("#te-titel").focus(); }, "Der Termin");
+    }
+  });
+  $("#te-loeschen").addEventListener("click", async () => {
+    const t = S.terminBase; if (!t) return;
+    if (!(await WP.ui.confirm({ title: "Termin löschen?", text: `Der Termin „${t.titel}“ wird in den Papierkorb verschoben.`, ok: "Löschen", danger: true }))) return;
+    try { syncTermin(await WP.data.softDelete(t)); tDlg.close(); WP.ui.success(`Termin „${t.titel}“ wurde in den Papierkorb verschoben.`); renderAll(); }
+    catch (err) { await onConflict(err, t, FELDER_TERMIN, null, "Der Termin"); }
+  });
+
+  /* =============================================================
+     Redaktionskalender
+     ============================================================= */
+  function postFilter(p) {
+    const k = $("#k-kanal").value, v = $("#k-verantw").value, s = $("#k-status").value;
+    return (!k || (p.kanaele || []).includes(k)) && (!v || p.verantwortlich === v) && (!s || p.status === s);
+  }
+  const termineAm = (iso) => WP.kal.termineAm(S.termine, iso);
+  const schnellKnopf = (p) => html`<button type="button" class="k-schnell" data-a="schnell" data-id="${p.id}" data-fokus="ks-${p.id}"><span aria-hidden="true">▾</span><span class="sr">Status oder Datum ändern: ${p.thema}</span></button>`;
+  function postKnopf(p) {
+    const kan = (p.kanaele || []);
+    return html`<div class="k-post-wrap"><button type="button" class="k-post st-${WP.slug(p.status || "Idee")}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
+      ${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
+      <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}</span>
+    </button>${schnellKnopf(p)}</div>`;
+  }
+  /* ---------- Post schnell ändern (Status mit einem Klick, verschieben) ---------- */
+  const scDlg = $("#dlg-schnell");
+  function openSchnell(p) {
+    S.schnellPost = p;
+    $("#sc-info").innerHTML = String(html`<strong>${p.thema}</strong><br>${WP.fmtDateLong(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""} · jetzt: ${WP.badge(p.status || "Idee")}`);
+    $("#sc-status").innerHTML = String(html`${WP.POST_STATUS.map((s) => html`<button type="button" class="st-tab st-${WP.slug(s)}" data-sc-status="${s}" aria-pressed="${s === (p.status || "Idee")}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[s]}</span>${s}</button>`)}`);
+    $("#sc-datum").value = p.datum;
+    WP.ui.open(scDlg, scDlg.querySelector('[data-sc-status="veröffentlicht"]'));
+  }
+  async function schnellSpeichern(felder, meldung) {
+    const p = S.schnellPost; if (!p) return;
+    try {
+      const saved = await WP.data.save({ path: `posts/${WP.year(felder.datum || p.datum)}/${p.id}.json`, data: felder, base: p });
+      syncPost(saved); scDlg.close(); WP.ui.success(meldung(saved)); renderAll();
+    } catch (err) { scDlg.close(); await onConflict(err, Object.assign({}, p, felder), FELDER_POST, null, "Der Post"); }
+  }
+  scDlg.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-sc-status]");
+    if (b) schnellSpeichern({ status: b.dataset.scStatus }, (s) => `„${s.thema}“ ist jetzt „${s.status}“.`);
+  });
+  $("#sc-verschieben").addEventListener("click", () => {
+    const d = $("#sc-datum").value;
+    if (!d) { WP.ui.message({ type: "warn", text: "Bitte wähle ein Datum." }); $("#sc-datum").focus(); return; }
+    schnellSpeichern({ datum: d }, (s) => `„${s.thema}“ wurde auf ${WP.fmtDateWd(s.datum)} verschoben.`);
+  });
+  $("#sc-oeffnen").addEventListener("click", () => { const p = S.schnellPost; scDlg.close(); if (p) openPost(p); });
+  function renderKalender() {
+    const { y, m, ansicht } = S.kal;
+    $("#k-titel").textContent = `${WP.MONATE[m]} ${y}`;
+    $("#k-monat").setAttribute("aria-pressed", ansicht === "monat");
+    $("#k-liste").setAttribute("aria-pressed", ansicht === "liste");
+    keepFocus(() => { $("#k-inhalt").innerHTML = String(ansicht === "monat" ? monatHtml(y, m) : listeHtml(y, m)); });
+  }
+  function monatHtml(y, m) {
+    return WP.kal.monat({
+      y, m, schreiben: true, posts: S.posts.filter(postFilter), termine: S.termine, postKnopf,
+      terminKnopf: (t, iso) => html`<button type="button" class="k-termin art-${WP.slug(t.art)}" data-a="termin" data-id="${t.id}" data-fokus="kt-${t.id}-${iso}"><span class="sr">${t.art}: </span>${t.titel}</button>`,
+    });
+  }
+  function monatsPosts(y, m) {
+    const pre = `${y}-${String(m + 1).padStart(2, "0")}`;
+    return S.posts.filter((p) => p.datum.startsWith(pre) && postFilter(p)).sort(byDatum);
+  }
+  function listeHtml(y, m) {
+    const list = monatsPosts(y, m);
+    const pre = `${y}-${String(m + 1).padStart(2, "0")}`;
+    const ende = WP.isoDate(new Date(y, m + 1, 0));
+    const termine = S.termine.filter((t) => t.datumVon <= ende && (t.datumBis || t.datumVon) >= `${pre}-01`).sort((a, b) => a.datumVon.localeCompare(b.datumVon));
+    const anfrage = (id) => S.anfragen.find((a) => a.id === id);
+    return html`
+      <div class="leiste" style="justify-content:flex-end;margin-bottom:.5rem"><button type="button" class="btn-text" data-a="csv-monat">Liste als CSV</button></div>
+      <h3>Posts im ${WP.MONATE[m]} ${y} (${list.length})</h3>
+      ${list.length ? html`<div class="tabelle-wrap"><table class="tabelle">
+        <thead><tr><th scope="col">Datum</th><th scope="col">Uhrzeit</th><th scope="col">Thema</th><th scope="col">Kanäle</th><th scope="col">Verantwortlich</th><th scope="col">Status</th><th scope="col">Anfrage</th><th scope="col">Notiz</th></tr></thead>
+        <tbody>${list.map((p) => { const a = p.anfrageId && anfrage(p.anfrageId); return html`<tr>
+          <td>${WP.fmtDateWd(p.datum)}</td><td>${p.uhrzeit || "–"}</td>
+          <td><button type="button" class="titel-knopf" data-a="post" data-id="${p.id}" data-fokus="lp-${p.id}">${p.thema}</button></td>
+          <td>${WP.joinList(p.kanaele) || "–"}</td><td>${p.verantwortlich || "–"}</td><td class="e-nowrap">${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</td>
+          <td>${a ? a.titel : "–"}</td><td>${p.notiz || ""}</td></tr>`; })}</tbody></table></div>`
+        : html`<p class="info-box">In diesem Monat sind (mit diesen Filtern) keine Posts geplant.</p>`}
+      <h3 style="margin-top:1.25rem">Termine im ${WP.MONATE[m]} ${y} (${termine.length})</h3>
+      ${termine.length ? html`<div class="tabelle-wrap"><table class="tabelle">
+        <thead><tr><th scope="col">Zeitraum</th><th scope="col">Bezeichnung</th><th scope="col">Art</th></tr></thead>
+        <tbody>${termine.map((t) => html`<tr><td>${WP.fmtDateWd(t.datumVon)}${t.datumBis && t.datumBis !== t.datumVon ? ` – ${WP.fmtDateWd(t.datumBis)}` : ""}</td>
+          <td><button type="button" class="titel-knopf" data-a="termin" data-id="${t.id}" data-fokus="lt-${t.id}">${t.titel}</button></td><td>${t.art}</td></tr>`)}</tbody></table></div>`
+        : html`<p class="gedimmt">Keine Termine.</p>`}`;
+  }
+  async function gotoMonth(y, m) {
+    const d = new Date(y, m, 1);
+    S.kal.y = d.getFullYear(); S.kal.m = d.getMonth();
+    await ensureYear(S.kal.y);
+    renderKalender();
+  }
+  $("#k-zurueck").addEventListener("click", () => gotoMonth(S.kal.y, S.kal.m - 1));
+  $("#k-vor").addEventListener("click", () => gotoMonth(S.kal.y, S.kal.m + 1));
+  $("#k-heute").addEventListener("click", () => { const d = new Date(); gotoMonth(d.getFullYear(), d.getMonth()); });
+  $("#k-monat").addEventListener("click", () => { S.kal.ansicht = "monat"; renderKalender(); });
+  $("#k-liste").addEventListener("click", () => { S.kal.ansicht = "liste"; renderKalender(); });
+  $("#k-filter").addEventListener("change", renderKalender);
+  $("#k-neu-post").addEventListener("click", () => openPost(null, {}));
+  $("#k-neu-termin").addEventListener("click", () => openTermin(null));
+  $("#k-inhalt").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-a]");
+    if (b) {
+      if (b.dataset.a === "neu") openPost(null, { datum: b.dataset.datum });
+      if (b.dataset.a === "post") { const p = S.posts.find((x) => x.id === b.dataset.id); if (p) openPost(p); }
+      if (b.dataset.a === "schnell") { const p = S.posts.find((x) => x.id === b.dataset.id); if (p) openSchnell(p); }
+      if (b.dataset.a === "termin") { const t = S.termine.find((x) => x.id === b.dataset.id); if (t) openTermin(t); }
+      if (b.dataset.a === "csv-monat") exportPosts(monatsPosts(S.kal.y, S.kal.m), `Posts_${S.kal.y}-${String(S.kal.m + 1).padStart(2, "0")}`);
+      return;
+    }
+    // Klick auf die freie Fläche eines Tages legt einen neuen Post an (Tastatur: Plus-Knopf)
+    const td = e.target.closest("td[data-datum]");
+    if (td) { td.querySelector(".tag-neu").focus(); openPost(null, { datum: td.dataset.datum }); }
+  });
+
+  /* =============================================================
+     Ideenspeicher
+     ============================================================= */
+  const iDlg = $("#dlg-idee"), iForm = $("#f-idee");
+  function renderIdeen() {
+    const f = $("#i-filter").value;
+    const list = S.ideen.filter((i) => !f || i.status === f).sort((a, b) => (b.erstelltAm || "").localeCompare(a.erstelltAm || ""));
+    $("#i-treffer").textContent = `${list.length} ${list.length === 1 ? "Idee" : "Ideen"} angezeigt.`;
+    keepFocus(() => {
+      $("#i-liste").innerHTML = list.length ? String(html`${list.map((i) => html`
+        <article class="karte" aria-labelledby="idee-${i.id}">
+          <div class="karte-kopf"><h3 id="idee-${i.id}">${i.titel}</h3>${WP.badge(i.status || "offen")}</div>
+          ${i.beschreibung ? html`<p>${i.beschreibung}</p>` : ""}
+          <dl class="eckdaten">
+            ${i.link ? html`<div><dt>Link</dt><dd><a href="${i.link}" target="_blank" rel="noopener noreferrer">${i.link}<span class="sr"> (öffnet in neuem Tab)</span></a></dd></div>` : ""}
+            <div><dt>Kanäle</dt><dd>${WP.joinList(i.kanaele) || "–"}</dd></div>
+            <div><dt>Verantwortlich</dt><dd>${i.verantwortlich || "–"}</dd></div>
+            <div><dt>Erfasst</dt><dd>${i.erstelltVon}, ${WP.fmtDate(WP.isoDate(new Date(i.erstelltAm)))}</dd></div>
+          </dl>
+          <div class="aktionen">
+            <button type="button" class="btn-sek btn-klein" data-a="post" data-id="${i.id}" data-fokus="ip-${i.id}">In Post übernehmen<span class="sr">: ${i.titel}</span></button>
+            <button type="button" class="btn-text" data-a="edit" data-id="${i.id}" data-fokus="ie-${i.id}">Bearbeiten<span class="sr">: ${i.titel}</span></button>
+          </div>
+        </article>`)}`) : String(html`<p class="info-box">Keine Ideen mit diesem Status.</p>`);
+    });
+  }
+  function openIdee(i) {
+    S.ideeBase = i || null;
+    fillIdee(i || { status: "offen", kanaele: [], verantwortlich: defaultPerson() });
+    WP.ui.open(iDlg, $("#id-titel"));
+  }
+  function fillIdee(i) {
+    WP.form.clear(iForm);
+    $("#id-h").textContent = S.ideeBase ? "Idee bearbeiten" : "Neue Idee";
+    $("#id-titel").value = i.titel || ""; $("#id-beschr").value = i.beschreibung || ""; $("#id-link").value = i.link || "";
+    const kan = WP.app.names("kanaele", { aktiv: true, keep: i.kanaele || [] });
+    $("#id-kanaele").innerHTML = String(html`${kan.map((k) => html`<label><input type="checkbox" name="id-kanal" value="${k}" ${(i.kanaele || []).includes(k) ? "checked" : ""}> ${k}</label>`)}`);
+    $("#id-verantw").innerHTML = String(html`<option value="">– niemand –</option>`) + opts(WP.app.names("personen", { aktiv: true, keep: i.verantwortlich }), null, i.verantwortlich);
+    $("#id-status").innerHTML = opts(WP.IDEE_STATUS, null, i.status || "offen");
+    $("#id-meta").textContent = S.ideeBase ? `Zuletzt geändert von ${S.ideeBase.geaendertVon}, ${WP.fmtTs(S.ideeBase.geaendertAm)}` : "";
+    $("#id-loeschen").hidden = !S.ideeBase;
+  }
+  iForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(iForm);
+    const d = { titel: $("#id-titel").value.trim(), beschreibung: $("#id-beschr").value.trim(), link: $("#id-link").value.trim(),
+      kanaele: $$('input[name="id-kanal"]:checked', iForm).map((c) => c.value), verantwortlich: $("#id-verantw").value, status: $("#id-status").value };
+    const errs = [];
+    if (!d.titel) errs.push({ el: $("#id-titel"), msg: "Bitte gib einen Titel ein." });
+    if (d.link && !/^https?:\/\//i.test(d.link)) errs.push({ el: $("#id-link"), msg: "Der Link muss mit http:// oder https:// beginnen." });
+    if (errs.length) { WP.form.show(iForm, errs); return; }
+    const base = S.ideeBase, id = base ? base.id : WP.uid();
+    try {
+      const saved = await WP.data.save({ path: `ideen/${id}.json`, data: Object.assign({ id }, d), base });
+      syncIdee(saved); iDlg.close(); WP.ui.success(`Idee „${saved.titel}“ gespeichert.`); renderAll();
+    } catch (err) {
+      await onConflict(err, d, FELDER_IDEE, (fresh) => { syncIdee(fresh); S.ideeBase = fresh; fillIdee(fresh); $("#id-titel").focus(); }, "Die Idee");
+    }
+  });
+  $("#id-loeschen").addEventListener("click", async () => {
+    const i = S.ideeBase; if (!i) return;
+    if (!(await WP.ui.confirm({ title: "Idee löschen?", text: `Die Idee „${i.titel}“ wird in den Papierkorb verschoben.`, ok: "Löschen", danger: true }))) return;
+    try { syncIdee(await WP.data.softDelete(i)); iDlg.close(); WP.ui.success(`Idee „${i.titel}“ wurde in den Papierkorb verschoben.`); renderAll(); }
+    catch (err) { await onConflict(err, i, FELDER_IDEE, null, "Die Idee"); }
+  });
+  $("#i-neu").addEventListener("click", () => openIdee(null));
+  $("#i-filter").addEventListener("change", renderIdeen);
+  $("#i-csv").addEventListener("click", () => exportIdeen());
+  $("#i-liste").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const i = S.ideen.find((x) => x.id === b.dataset.id); if (!i) return;
+    if (b.dataset.a === "edit") openIdee(i);
+    if (b.dataset.a === "post") {
+      const inhalt = [i.beschreibung, i.link].filter(Boolean).join("\n");
+      openPost(null, { thema: i.titel, inhalt, kanaele: i.kanaele || [], verantwortlich: i.verantwortlich || defaultPerson(), status: "in Arbeit" }, { idee: i });
+    }
+  });
+
+  /* =============================================================
+     Stammdaten
+     ============================================================= */
+  const SD_LISTEN = [
+    ["fachbereiche", "Fachbereiche", "Mit Farbe nach Styleguide. Die Farbe erscheint als Streifen an Anfragen."],
+    ["werbemittel", "Werbemittel (wählbar)", "Diese Werbemittel können Fachbereiche anfragen."],
+    ["werbemittelMarketing", "Standardwerbung", "Erstellt das Marketing bei jeder Anfrage. Im Anfrageformular nur als Info sichtbar, im Detaildialog abhakbar."],
+    ["werbemittelGesondert", "Gesondert abgefragte Werbemittel", "Wird im Anfrageformular nur als Info angezeigt."],
+    ["kanaele", "Kanäle", "Für Posts und Ideen."],
+    ["prioritaeten", "Prioritäten", "Reihenfolge = Sortierung im Eingang."],
+    ["personen", "Marketing-Personen", "Für das Feld „Verantwortlich“."],
+    ["textbausteine", "Textbausteine für Rückmeldungen", "Erscheinen als Knöpfe über dem Kommentarfeld. „…“ wird nach dem Einfügen markiert, damit du es gleich überschreiben kannst."],
+  ];
+  function resetDraft() {
+    S.sdBase = WP.app.sd;
+    S.sdDraft = JSON.parse(JSON.stringify(WP.app.sd));
+    setDirty(false);
+  }
+  function setDirty(v) { S.sdDirty = v; $("#sd-leiste").hidden = !v; }
+  function isUsed(key, name) {
+    switch (key) {
+      case "fachbereiche": return S.anfragen.some((a) => a.fachbereich === name);
+      case "werbemittel": return S.anfragen.some((a) => (a.werbemittel || []).includes(name));
+      case "prioritaeten": return S.anfragen.some((a) => a.prioritaet === name);
+      case "kanaele": return S.postsAll.some((p) => (p.kanaele || []).includes(name)) || S.ideenAll.some((i) => (i.kanaele || []).includes(name));
+      case "personen": return [...S.rueck.values()].some((r) => r.verantwortlich === name) || S.postsAll.some((p) => p.verantwortlich === name) || S.ideenAll.some((i) => i.verantwortlich === name);
+      case "semester": return S.semFolders.includes(name) || S.anfragen.some((a) => a.semester === name);
+      default: return false;
+    }
+  }
+  // Auf-/zugeklappte Abschnitte merken (pro Browser)
+  const SD_OFFEN_KEY = "wp_stammdaten_offen";
+  S.sdOffen = new Set((() => { try { return JSON.parse(WP.ls.get(SD_OFFEN_KEY) || "[]"); } catch (e) { return []; } })());
+  const sdOffenSpeichern = () => WP.ls.set(SD_OFFEN_KEY, JSON.stringify([...S.sdOffen]));
+
+  /** Einklappbarer Abschnitt nach dem Disclosure-Muster: Überschrift mit Knopf + aria-expanded */
+  function sdAbschnitt(key, label, info, inhalt) {
+    const offen = S.sdOffen.has(key);
+    return html`
+      <section class="panel" aria-labelledby="sd-h-${key}">
+        <h3 class="aufklapp-h" id="sd-h-${key}">
+          <button type="button" class="aufklapp" aria-expanded="${offen}" aria-controls="sd-body-${key}" data-a="aufklappen" data-key="${key}" data-fokus="auf-${key}">
+            <span class="pfeil" aria-hidden="true">▶</span> ${label} <span class="aufklapp-info">${info}</span>
+          </button>
+        </h3>
+        <div class="aufklapp-inhalt" id="sd-body-${key}" ${offen ? "" : "hidden"}>${inhalt}</div>
+      </section>`;
+  }
+  const sdInfo = (list) => { const inakt = list.filter((x) => x.aktiv === false).length; return `${list.length} ${list.length === 1 ? "Eintrag" : "Einträge"}${inakt ? `, davon ${inakt} inaktiv` : ""}`; };
+
+  function renderStammdaten() {
+    const d = S.sdDraft; if (!d) return;
+    const alleKeys = ["semester", ...SD_LISTEN.map(([k]) => k)];
+    keepFocus(() => {
+      $("#sd-inhalt").innerHTML = String(html`
+      <div class="leiste" style="margin-bottom:.75rem">
+        <button type="button" class="btn-text" data-a="alle-auf" data-fokus="sd-alle-auf">Alle aufklappen</button>
+        <button type="button" class="btn-text" data-a="alle-zu" data-fokus="sd-alle-zu">Alle zuklappen</button>
+      </div>
+      <div class="sd-stapel">
+      ${sdAbschnitt("semester", "Semester", `${d.semester.length} Semester · aktuell ${S.sets.cur}`, html`
+        <p class="hilfe">Bezeichnung: Jahr zweistellig + 1 (Frühjahr/Sommer) oder 2 (Herbst/Winter), z. B. 271. Das aktuelle Semester ergibt sich aus dem heutigen Datum.</p>
+        <div class="tabelle-wrap"><table class="tabelle">
+          <thead><tr><th scope="col">Semester</th><th scope="col">Beginn</th><th scope="col">Ende</th><th scope="col">Zustand</th><th scope="col">Aktionen</th></tr></thead>
+          <tbody>${WP.sem.list(d).map((s) => { const i = d.semester.indexOf(s); const used = isUsed("semester", s.code); return html`<tr>
+            <th scope="row">${s.code}${s.code === S.sets.cur ? html` <small>(aktuell)</small>` : ""}</th>
+            <td><label class="sr" for="sd-sb-${i}">Beginn ${s.code}</label><input type="date" id="sd-sb-${i}" value="${s.beginn}" data-a="sem-beginn" data-i="${i}"></td>
+            <td><label class="sr" for="sd-se-${i}">Ende ${s.code}</label><input type="date" id="sd-se-${i}" value="${s.ende}" data-a="sem-ende" data-i="${i}"></td>
+            <td>${s.aktiv === false ? "inaktiv" : "aktiv"}</td>
+            <td class="aktionen">
+              <button type="button" class="btn-text" data-a="sem-toggle" data-i="${i}" data-fokus="sem-t-${s.code}">${s.aktiv === false ? "Aktivieren" : "Deaktivieren"}<span class="sr"> ${s.code}</span></button>
+              ${used ? html`<small class="gedimmt">wird verwendet</small>` : html`<button type="button" class="btn-text" data-a="sem-entf" data-i="${i}">Entfernen<span class="sr"> ${s.code}</span></button>`}
+            </td></tr>`; })}</tbody>
+        </table></div>
+        <div class="sd-neu" style="margin-top:.75rem">
+          <div class="feld"><label for="sd-sem-code">Neues Semester</label><input type="text" id="sd-sem-code" inputmode="numeric" maxlength="3" placeholder="z. B. 282"></div>
+          <div class="feld"><label for="sd-sem-beginn">Beginn</label><input type="date" id="sd-sem-beginn"></div>
+          <div class="feld"><label for="sd-sem-ende">Ende</label><input type="date" id="sd-sem-ende"></div>
+          <button type="button" class="btn-sek" data-a="sem-neu" data-fokus="sem-neu">Semester hinzufügen</button>
+        </div>`)}
+        ${sdAbschnitt("einstellungen", "Einstellungen", `„dringend“ ab ${d.einstellungen.dringendTage} Tagen vor Kursbeginn`, html`
+          <div class="feld" style="max-width:26rem">
+            <label for="sd-dringend">„Dringend“ ab wie vielen Tagen vor Kursbeginn?</label>
+            <span class="hilfe" id="sd-dringend-hilfe">Anfragen, die noch „neu“ oder „in Bearbeitung“ sind und deren Kurs innerhalb dieser Frist beginnt, werden in Übersicht und Eingang als dringend markiert.</span>
+            <input type="number" id="sd-dringend" min="1" max="90" style="max-width:8rem" value="${d.einstellungen.dringendTage}" aria-describedby="sd-dringend-hilfe" data-a="dringend">
+          </div>`)}
+        ${SD_LISTEN.map(([key, label, hint]) => sdAbschnitt(key, label, sdInfo(d[key]), html`
+          <p class="hilfe">${hint}</p>
+          <ul class="sd-liste" aria-label="${label}">
+            ${d[key].map((x, i) => { const used = isUsed(key, x.name); const istWm = WP.WM_LISTEN.includes(key); return html`<li class="${x.aktiv === false ? "inaktiv" : ""}">
+              <span class="sd-name">${key === "fachbereiche" ? html`<span class="fb-${x.farbe || "blau"}"><span class="fb-punkt" aria-hidden="true"></span></span>` : ""}${istWm ? html`${WP.symbol(x.symbol, "sym-gross")} ` : ""}${x.name}${x.aktiv === false ? html` <small>(inaktiv)</small>` : ""}</span>
+              ${istWm ? html`<label class="check sd-posts"><input type="checkbox" data-a="posts" data-key="${key}" data-i="${i}" data-fokus="sd-posts-${key}-${x.name}" ${WP.wmPostsVon(x) ? "checked" : ""}> über Posts geplant<span class="sr">: ${x.name}</span></label>` : ""}
+              ${istWm ? html`<button type="button" class="btn-text" data-a="symbol" data-key="${key}" data-i="${i}" data-fokus="sd-sym-${key}-${x.name}">Symbol ändern<span class="sr">: ${x.name}, aktuell ${WP.symbolLabel(x.symbol)}</span></button>` : ""}
+              ${key === "fachbereiche" ? html`<label class="sr" for="sd-farbe-${i}">Farbe für ${x.name}</label>
+                <select id="sd-farbe-${i}" data-a="farbe" data-key="${key}" data-i="${i}">${Object.entries(WP.FARBEN).map(([k, v]) => html`<option value="${k}" ${k === (x.farbe || "blau") ? "selected" : ""}>${v}</option>`)}</select>` : ""}
+              ${key === "prioritaeten" ? html`<button type="button" class="btn-text" data-a="hoch" data-key="${key}" data-i="${i}" data-fokus="sd-hoch-${key}-${x.name}" ${i === 0 ? "disabled" : ""}><span aria-hidden="true">↑</span><span class="sr">${x.name} nach oben</span></button>` : ""}
+              <button type="button" class="btn-text" data-a="toggle" data-key="${key}" data-i="${i}" data-fokus="sd-t-${key}-${x.name}">${x.aktiv === false ? "Aktivieren" : "Deaktivieren"}<span class="sr">: ${x.name}</span></button>
+              ${used ? html`<small class="gedimmt">wird verwendet</small>` : html`<button type="button" class="btn-text" data-a="entf" data-key="${key}" data-i="${i}">Entfernen<span class="sr">: ${x.name}</span></button>`}
+            </li>`; })}
+          </ul>
+          <div class="sd-neu">
+            <div class="feld"><label for="sd-neu-${key}">Neuer Eintrag</label><input type="text" id="sd-neu-${key}" data-neu="${key}"></div>
+            <button type="button" class="btn-sek" data-a="neu" data-key="${key}" data-fokus="sd-neu-btn-${key}">Hinzufügen<span class="sr">: ${label}</span></button>
+          </div>`))}
+      </div>`);
+    });
+  }
+  $("#sd-inhalt").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const d = S.sdDraft, key = b.dataset.key, i = +b.dataset.i, a = b.dataset.a;
+    // Auf-/Zuklappen ändert keine Daten
+    if (a === "aufklappen" || a === "alle-auf" || a === "alle-zu") {
+      if (a === "aufklappen") { if (S.sdOffen.has(key)) S.sdOffen.delete(key); else S.sdOffen.add(key); }
+      if (a === "alle-auf") ["semester", "einstellungen", ...SD_LISTEN.map(([k]) => k)].forEach((k) => S.sdOffen.add(k));
+      if (a === "alle-zu") S.sdOffen.clear();
+      sdOffenSpeichern(); renderStammdaten(); return;
+    }
+    if (a === "symbol") {
+      const x = d[key][i];
+      const neu = await WP.ui.pickSymbol({ titel: `Symbol für „${x.name}“`, aktuell: x.symbol });
+      if (!neu || neu === x.symbol) return;
+      x.symbol = neu;
+    }
+    else if (a === "toggle") { d[key][i].aktiv = d[key][i].aktiv === false; }
+    else if (a === "entf") { const n = d[key][i].name; d[key].splice(i, 1); WP.ui.message({ type: "info", text: `„${n}“ wird beim Speichern entfernt.` }); $("#sd-neu-" + key)?.focus(); }
+    else if (a === "hoch" && i > 0) { const t = d[key][i - 1]; d[key][i - 1] = d[key][i]; d[key][i] = t; }
+    else if (a === "neu") {
+      const inp = $("#sd-neu-" + key), name = inp.value.trim();
+      WP.form.clear(b.closest(".panel"));
+      if (!name) { WP.form.show(b.closest(".panel"), [{ el: inp, msg: "Bitte gib einen Namen ein." }]); return; }
+      if (d[key].some((x) => x.name.toLowerCase() === name.toLowerCase())) { WP.form.show(b.closest(".panel"), [{ el: inp, msg: `„${name}“ ist bereits vorhanden.` }]); return; }
+      d[key].push(key === "fachbereiche" ? { name, farbe: "blau", aktiv: true }
+        : WP.WM_LISTEN.includes(key) ? { name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), aktiv: true }
+        : { name, aktiv: true });
+      if (WP.WM_LISTEN.includes(key)) WP.ui.message({ type: "info", text: `„${name}“ wurde hinzugefügt. Über „Symbol ändern“ kannst du ein passendes Symbol wählen.` });
+    }
+    else if (a === "sem-toggle") { d.semester[i].aktiv = d.semester[i].aktiv === false; }
+    else if (a === "sem-entf") { d.semester.splice(i, 1); }
+    else if (a === "sem-neu") {
+      const panel = b.closest(".panel"); WP.form.clear(panel);
+      const code = $("#sd-sem-code").value.trim(), beginn = $("#sd-sem-beginn").value, ende = $("#sd-sem-ende").value, errs = [];
+      if (!WP.sem.valid(code)) errs.push({ el: $("#sd-sem-code"), msg: "Bitte gib eine dreistellige Semesterbezeichnung ein, die auf 1 oder 2 endet (z. B. 282)." });
+      else if (d.semester.some((s) => s.code === code)) errs.push({ el: $("#sd-sem-code"), msg: `Semester ${code} ist bereits vorhanden.` });
+      if (!beginn) errs.push({ el: $("#sd-sem-beginn"), msg: "Bitte gib den Beginn an." });
+      if (!ende) errs.push({ el: $("#sd-sem-ende"), msg: "Bitte gib das Ende an." });
+      if (beginn && ende && ende < beginn) errs.push({ el: $("#sd-sem-ende"), msg: "Das Ende liegt vor dem Beginn." });
+      if (errs.length) { WP.form.show(panel, errs); return; }
+      d.semester.push({ code, beginn, ende, aktiv: true });
+    } else return;
+    setDirty(true);
+    renderStammdaten();
+  });
+  $("#sd-inhalt").addEventListener("change", (e) => {
+    const t = e.target, d = S.sdDraft, i = +t.dataset.i;
+    if (t.dataset.a === "farbe") { d[t.dataset.key][i].farbe = t.value; setDirty(true); renderStammdaten(); }
+    if (t.dataset.a === "posts") { d[t.dataset.key][i].posts = t.checked; setDirty(true); }
+    if (t.dataset.a === "sem-beginn") { d.semester[i].beginn = t.value; setDirty(true); }
+    if (t.dataset.a === "sem-ende") { d.semester[i].ende = t.value; setDirty(true); }
+    if (t.dataset.a === "dringend") {
+      const v = parseInt(t.value, 10);
+      if (v >= 1 && v <= 90) { d.einstellungen.dringendTage = v; setDirty(true); }
+      else { WP.ui.message({ type: "warn", text: "Bitte gib eine Zahl zwischen 1 und 90 ein." }); t.value = d.einstellungen.dringendTage; }
+    }
+  });
+  $("#sd-inhalt").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.dataset.neu) { e.preventDefault(); e.target.closest(".sd-neu").querySelector("button").click(); }
+  });
+  $("#sd-verwerfen").addEventListener("click", () => { resetDraft(); renderStammdaten(); WP.ui.message({ type: "info", text: "Die Änderungen an den Stammdaten wurden verworfen." }); $("#h-stammdaten").focus(); });
+  $("#sd-speichern").addEventListener("click", async () => {
+    const d = S.sdDraft;
+    const bad = d.semester.find((s) => !s.beginn || !s.ende || s.ende < s.beginn);
+    if (bad) { WP.ui.message({ type: "error", text: `Beim Semester ${bad.code} fehlt ein Datum oder das Ende liegt vor dem Beginn. Bitte korrigiere das vor dem Speichern.` }); return; }
+    const sorted = WP.sem.list(d);
+    for (let k = 1; k < sorted.length; k++) if (sorted[k].beginn <= sorted[k - 1].ende) {
+      WP.ui.message({ type: "warn", text: `Die Semester ${sorted[k - 1].code} und ${sorted[k].code} überschneiden sich. Bitte prüfe die Daten.` }); return;
+    }
+    try {
+      const saved = await WP.data.save({ path: "stammdaten.json", data: d, base: S.sdBase });
+      WP.app.sd = saved;
+      resetDraft(); buildFilters(); renderAll();
+      WP.ui.success("Die Stammdaten wurden gespeichert. Beide Tools verwenden sie ab dem nächsten Aktualisieren.");
+    } catch (err) {
+      if (err instanceof WP.ConflictError) {
+        const r = await WP.ui.conflict({ err, mine: d, fields: [["semester", "Semester"], ...SD_LISTEN.map(([k, l]) => [k, l])].map(([k, l]) => [k, l]) });
+        if (r === "reload") { setDirty(false); await WP.app.refresh(); resetDraft(); renderStammdaten(); }
+      } else WP.ui.error("Die Stammdaten konnten nicht gespeichert werden.", err);
+    }
+  });
+
+  /* =============================================================
+     Export
+     ============================================================= */
+  function exportAnfragen(list, name) {
+    const rows = list.map((a) => {
+      const r = rueckOf(a) || {};
+      return [a.semester, a.fachbereich, WP.joinList(a.kursnummern), a.titel, WP.fmtDate(a.kursbeginnVon), WP.fmtDate(a.kursbeginnBis), a.terminNotiz,
+        WP.joinList(a.werbemittel), a.textwunsch, a.bildVorhanden ? "ja" : "nein", a.bildpfad, a.prioritaet, a.anmerkung,
+        statusOf(a), Object.keys(r.erledigt || {}).join(", "), r.kommentar || "", postsOf(a).length, a.erstelltVon, WP.fmtTs(a.erstelltAm), a.geaendertVon, WP.fmtTs(a.geaendertAm)];
+    });
+    WP.download(`${name}_${WP.stamp()}.csv`, WP.csv(["Semester", "Fachbereich", "Kursnummern", "Titel", "Kursbeginn", "Kursbeginn bis", "Hinweis zum Termin",
+      "Werbemittel", "Textwunsch", "Bild vorhanden", "Bildpfad", "Priorität", "Anmerkung", "Status", "Erledigte Werbemittel", "Kommentar Marketing", "Anzahl Posts",
+      "Angelegt von", "Angelegt am", "Geändert von", "Geändert am"], rows));
+  }
+  function exportPosts(list, name) {
+    const rows = list.map((p) => {
+      const a = p.anfrageId && S.anfragen.find((x) => x.id === p.anfrageId);
+      return [WP.fmtDate(p.datum), WP.WOCHENTAGE[WP.parseDate(p.datum).getDay()], p.uhrzeit, p.thema, p.inhalt, WP.joinList(p.kanaele), p.verantwortlich, p.status, p.notiz, a ? a.titel : "", a ? a.fachbereich : ""];
+    });
+    WP.download(`${name}_${WP.stamp()}.csv`, WP.csv(["Datum", "Wochentag", "Uhrzeit", "Thema", "Inhalt", "Kanäle", "Verantwortlich", "Status", "Notiz", "Anfrage", "Fachbereich"], rows));
+  }
+  function exportIdeen() {
+    const f = $("#i-filter").value;
+    const rows = S.ideen.filter((i) => !f || i.status === f).map((i) => [i.titel, i.beschreibung, i.link, WP.joinList(i.kanaele), i.verantwortlich, i.status, i.erstelltVon, WP.fmtTs(i.erstelltAm)]);
+    WP.download(`Ideen_${WP.stamp()}.csv`, WP.csv(["Titel", "Beschreibung", "Link", "Kanäle", "Verantwortlich", "Status", "Erfasst von", "Erfasst am"], rows));
+  }
+  function exportTermine() {
+    const rows = S.termine.slice().sort((a, b) => a.datumVon.localeCompare(b.datumVon)).map((t) => [WP.fmtDate(t.datumVon), WP.fmtDate(t.datumBis), t.titel, t.art]);
+    WP.download(`Termine_${WP.stamp()}.csv`, WP.csv(["Von", "Bis", "Bezeichnung", "Art"], rows));
+  }
+  function renderExport() {
+    const s = S.stats || {};
+    $("#x-info").innerHTML = String(html`<ul>
+      <li>Semester: ${S.sets.sems.join(", ")} (aktuell: ${S.sets.cur})</li>
+      <li>Jahre (Posts): ${S.sets.years.join(", ")}</li>
+      <li>${S.anfragen.length} Anfragen, ${S.rueck.size} Rückmeldungen, ${S.posts.length} Posts, ${S.termine.length} Termine, ${S.ideen.length} Ideen</li>
+      <li>Letzter Ladevorgang: ${s.dateien || 0} Dateien in ${((s.ms || 0) / 1000).toFixed(1).replace(".", ",")} Sekunden${s.fehler ? `, ${s.fehler} übersprungen` : ""}</li>
+    </ul>`);
+  }
+  $("#v-export").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-export]"); if (!b) return;
+    ({
+      "anfragen-filter": () => exportAnfragen(filteredAnfragen(), "Anfragen_gefiltert"),
+      "anfragen-alle": () => exportAnfragen(S.anfragen, "Anfragen_alle"),
+      "posts-monat": () => exportPosts(monatsPosts(S.kal.y, S.kal.m), `Posts_${S.kal.y}-${String(S.kal.m + 1).padStart(2, "0")}`),
+      "posts-alle": () => exportPosts(S.posts.slice().sort(byDatum), "Posts_alle"),
+      "termine": exportTermine,
+      "ideen": exportIdeen,
+    })[b.dataset.export]();
+  });
+  $("#x-sicherung").addEventListener("click", async () => {
+    WP.ui.loading(true, "Gesamtsicherung wird erstellt …");
+    try {
+      const dirs = async (p, f) => (await WP.fs.listDirs(p)).filter(f);
+      const sems = [...new Set([...(await dirs("anfragen", WP.sem.valid)), ...(await dirs("rueckmeldungen", WP.sem.valid))])];
+      const yearOk = (y) => /^\d{4}$/.test(y);
+      const b = await WP.data.loadBundle({ semesters: sems, years: await dirs("posts", yearOk), termineYears: await dirs("termine", yearOk), ideen: true, onProgress: WP.ui.progress });
+      const sd = await WP.fs.tryReadJSON("stammdaten.json");
+      const mit = (l) => l.map((r) => ({ pfad: r._path, daten: r }));
+      const out = {
+        art: "vhs Fürth – Werbeplanung: Gesamtsicherung", erstelltAm: new Date().toISOString(), erstelltVon: WP.user.name(), datenordner: WP.fs.name,
+        stammdaten: sd ? sd.data : null, anfragen: mit(b.anfragen), rueckmeldungen: mit(b.rueckmeldungen), posts: mit(b.posts), termine: mit(b.termine), ideen: mit(b.ideen),
+        uebersprungeneDateien: b.errors,
+      };
+      WP.download(`Werbeplanung_Gesamtsicherung_${WP.stamp()}.json`, JSON.stringify(out, null, 2), "application/json");
+      WP.ui.success(`Gesamtsicherung mit ${b.dateien} Dateien erstellt.${b.errors.length ? ` ${b.errors.length} beschädigte Dateien konnten nicht aufgenommen werden.` : ""}`);
+    } catch (e) { WP.ui.error("Die Gesamtsicherung konnte nicht erstellt werden.", e); }
+    finally { WP.ui.loading(false); }
+  });
+
+  /* =============================================================
+     Papierkorb
+     ============================================================= */
+  function renderPapierkorb() {
+    const items = [
+      ...S.postsAll.filter((x) => x.geloescht).map((x) => ({ art: "Post", rec: x, titel: x.thema, datum: WP.fmtDateWd(x.datum) })),
+      ...S.termineAll.filter((x) => x.geloescht).map((x) => ({ art: "Termin", rec: x, titel: x.titel, datum: WP.fmtDateWd(x.datumVon) })),
+      ...S.ideenAll.filter((x) => x.geloescht).map((x) => ({ art: "Idee", rec: x, titel: x.titel, datum: "–" })),
+    ].sort((a, b) => (b.rec.geaendertAm || "").localeCompare(a.rec.geaendertAm || ""));
+    keepFocus(() => {
+      $("#p-tabelle").innerHTML = items.length ? String(html`<table class="tabelle">
+        <thead><tr><th scope="col">Art</th><th scope="col">Bezeichnung</th><th scope="col">Datum</th><th scope="col">Gelöscht von</th><th scope="col">Gelöscht am</th><th scope="col">Aktion</th></tr></thead>
+        <tbody>${items.map((it) => html`<tr><td>${it.art}</td><td>${it.titel}</td><td>${it.datum}</td><td>${it.rec.geaendertVon}</td><td>${WP.fmtTs(it.rec.geaendertAm)}</td>
+          <td><button type="button" class="btn-text" data-id="${it.rec.id}" data-art="${it.art}" data-fokus="pk-${it.rec.id}">Wiederherstellen<span class="sr">: ${it.titel}</span></button></td></tr>`)}</tbody>
+      </table>`) : String(html`<p class="info-box">Der Papierkorb ist leer.</p>`);
+    });
+  }
+  $("#p-tabelle").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    const map = { Post: [S.postsAll, syncPost, FELDER_POST], Termin: [S.termineAll, syncTermin, FELDER_TERMIN], Idee: [S.ideenAll, syncIdee, FELDER_IDEE] };
+    const [list, sync, fields] = map[b.dataset.art];
+    const rec = list.find((x) => x.id === b.dataset.id); if (!rec) return;
+    try { sync(await WP.data.softDelete(rec, false)); WP.ui.success(`${b.dataset.art} „${rec.thema || rec.titel}“ wurde wiederhergestellt.`); renderAll(); $("#h-papierkorb").focus(); }
+    catch (err) { await onConflict(err, rec, fields, null, "Der Eintrag"); }
+  });
+
+  /* =============================================================
+     Allgemein
+     ============================================================= */
+  document.addEventListener("click", (e) => {
+    const x = e.target.closest("[data-schliessen]");
+    if (x) { const d = x.closest("dialog"); if (d) d.close(); }
+  });
+
+  WP.app.start({
+    withFach: false,
+    load,
+    isEditing: () => S.sdDirty || S.detailDirty,
+    onConnected() { zeigeKuerzelStatus(); showView(location.hash.slice(1) || "uebersicht", false); },
+    onNameChange() { renderAll(); },
+  });
+})();
+</script>
+</body>
+</html>

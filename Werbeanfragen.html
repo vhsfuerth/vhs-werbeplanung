@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Tobias Götz">
+<meta name="version" content="0.2">
+<meta name="license" content="MIT">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
+<meta name="theme-color" content="#00285A">
+<meta name="wp-manifest" content="werbeanfragen.webmanifest">
+<link rel="icon" href="app/icons/anfragen.ico" sizes="any">
+<link rel="icon" href="app/icons/anfragen.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="app/icons/anfragen-192.png">
+<link rel="stylesheet" href="app/style.css">
+<script src="app/symbole.js"></script>
+<script src="app/core.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="kopf">
+  <div class="kopf-innen">
+    <div class="logo-wrap"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH"></div>
+    <div class="kopf-titel">
+      <p class="rolle">Für die Fachbereiche</p>
+      <h1>Werbeanfragen – Fachbereiche</h1>
+    </div>
+  </div>
+  <div class="band">
+    <div class="band-innen">
+      <nav class="hauptnav" id="hauptnav" aria-label="Bereiche" hidden>
+        <ul>
+          <li><a href="#anfragen" data-view="anfragen">Anfragen</a></li>
+          <li><a href="#kalender" data-view="kalender">SM-Planungskalender</a></li>
+        </ul>
+      </nav>
+      <div class="kopf-info" id="kopf-info" hidden>
+        <button type="button" class="btn-hell btn-klein" id="btn-dateifehler" hidden></button>
+        <span id="info-stand">Stand: –</span>
+        <button type="button" class="btn-hell btn-klein" id="btn-refresh">Aktualisieren</button>
+        <div class="menue">
+          <button type="button" class="btn-hell btn-klein" id="btn-einstellungen" aria-expanded="false" aria-controls="einstellungen">
+            <span aria-hidden="true">⚙</span> <span id="info-name-kurz"></span><span class="sr"> – Einstellungen: Name und Datenordner</span> <span aria-hidden="true">▾</span>
+          </button>
+          <div class="menue-panel" id="einstellungen" hidden>
+            <p class="menue-zeile"><span class="klein gedimmt">Du arbeitest als</span><strong id="info-name"></strong><button type="button" class="btn-sek btn-klein" id="btn-name">Ändern<span class="sr"> (Name)</span></button></p>
+            <p class="menue-zeile"><span class="klein gedimmt">Datenordner</span><strong id="info-ordner"></strong><button type="button" class="btn-sek btn-klein" id="btn-ordner">Wechseln<span class="sr"> (Datenordner)</span></button></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="ladehinweis" role="status" hidden><span class="spinner" aria-hidden="true"></span><span class="lade-text">Daten werden geladen …</span> <span class="lade-fortschritt" aria-hidden="true"></span></div>
+<div id="meldungen" aria-live="polite"></div>
+
+<main id="main" tabindex="-1">
+
+  <!-- ================= Startseite ================= -->
+  <section id="startseite" aria-labelledby="start-h" hidden>
+    <div class="start">
+      <svg class="start-kreise" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
+        <circle cx="250" cy="200" r="150" fill="#375578" opacity=".55"/>
+        <circle cx="130" cy="305" r="105" fill="#69829B" opacity=".5"/>
+        <circle cx="352" cy="330" r="60" fill="#FAB90F" opacity=".9"/>
+      </svg>
+      <div class="start-text">
+        <h2 id="start-h">Willkommen bei den Werbeanfragen</h2>
+        <p>Hier meldest du Kurse und Veranstaltungen an, die das Marketing bewerben soll. Du siehst jederzeit, wie weit deine Anfrage ist und welche Posts geplant sind.</p>
+        <div id="start-unsupported" hidden>
+          <p><strong>Dieses Tool funktioniert nur in Google Chrome.</strong> Bitte öffne die Datei „Werbeanfragen.html“ in Chrome.</p>
+        </div>
+        <div id="start-aktionen">
+          <p>Damit das Tool arbeiten kann, braucht es einmalig Zugriff auf den gemeinsamen Datenordner auf dem Laufwerk:</p>
+          <ol>
+            <li>Klicke auf „Datenordner verbinden“.</li>
+            <li>Wähle den Ordner <strong>„daten“</strong> im Werbeplanungs-Ordner auf dem Laufwerk.</li>
+            <li>Chrome fragt, ob die Seite Dateien bearbeiten darf. Wähle <strong>„Dateien bearbeiten“</strong> bzw. <strong>„Bei jedem Besuch zulassen“</strong>.</li>
+          </ol>
+          <div class="leiste">
+            <button type="button" class="btn-hell" id="btn-resume" hidden>Weiter</button>
+            <button type="button" class="btn-prim" id="btn-verbinden">Datenordner verbinden</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Anwendung ================= -->
+  <div id="app" hidden>
+    <section class="panel ansicht" id="v-anfragen" aria-labelledby="h-anfragen">
+      <div class="abschnitt-kopf">
+        <h2 id="h-anfragen" tabindex="-1">Anfragen</h2>
+        <button type="button" class="btn-prim" id="btn-neu"><span aria-hidden="true">+</span> Neue Anfrage</button>
+      </div>
+
+      <div id="neu-seit"></div>
+
+      <form class="filter" id="filter" role="search" aria-label="Anfragen filtern" onsubmit="return false">
+        <div class="feld">
+          <label for="f-fach">Fachbereich</label>
+          <select id="f-fach"></select>
+        </div>
+        <div class="feld">
+          <label for="f-sem">Semester</label>
+          <select id="f-sem"></select>
+        </div>
+        <div class="feld">
+          <label for="f-wm">Werbemittel</label>
+          <select id="f-wm"></select>
+        </div>
+        <div class="feld">
+          <label for="f-suche">Suche</label>
+          <input type="search" id="f-suche" placeholder="Titel oder Kursnummer">
+        </div>
+      </form>
+      <div class="chips" id="f-chips"></div>
+      <div class="st-tabs" id="f-tabs" role="group" aria-label="Nach Status filtern"></div>
+      <p class="treffer" id="treffer" role="status"></p>
+      <div id="liste"></div>
+    </section>
+
+    <section class="panel ansicht" id="v-kalender" aria-labelledby="h-kalender" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-kalender" tabindex="-1">SM-Planungskalender</h2>
+        <span class="marke marke-lesend">Nur Ansicht</span>
+      </div>
+      <p class="hilfe">Hier siehst du, welche Social-Media-Posts das Marketing plant. Ändern kann sie nur das Marketing – wende dich bei Fragen dorthin oder schreib es in die Anmerkung deiner Anfrage.</p>
+      <div class="kal-kopf">
+        <button type="button" class="btn-text" id="k-zurueck"><span aria-hidden="true">‹</span> Vorheriger Monat</button>
+        <h3 id="k-titel" aria-live="polite"></h3>
+        <button type="button" class="btn-text" id="k-vor">Nächster Monat <span aria-hidden="true">›</span></button>
+        <button type="button" class="btn-text" id="k-heute">Heute</button>
+        <div class="ansicht-wahl" role="group" aria-label="Darstellung">
+          <button type="button" id="k-monat" aria-pressed="true">Monat</button>
+          <button type="button" id="k-liste" aria-pressed="false">Liste</button>
+        </div>
+      </div>
+      <form class="filter" id="k-filter" aria-label="Posts filtern" onsubmit="return false">
+        <div class="feld"><label for="k-fach">Fachbereich</label><select id="k-fach"></select></div>
+        <div class="feld"><label for="k-kanal">Kanal</label><select id="k-kanal"></select></div>
+        <div class="feld"><label for="k-status">Status</label><select id="k-status"></select></div>
+      </form>
+      <div id="k-inhalt"></div>
+    </section>
+  </div>
+</main>
+<footer class="fuss"><p id="fusszeile"></p></footer>
+
+<!-- ================= Dialog: Post ansehen (nur lesen) ================= -->
+<dialog class="dlg dlg-klein" id="dlg-post" aria-labelledby="pi-h">
+  <div class="dlg-kopf">
+    <h2 id="pi-h">Post</h2>
+    <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Schließen</span></button>
+  </div>
+  <div class="dlg-inhalt" id="pi-inhalt"></div>
+  <div class="dlg-fuss">
+    <button type="button" class="btn-prim" id="pi-anfrage" hidden>Zur Anfrage</button>
+    <button type="button" class="btn-sek" data-schliessen>Schließen</button>
+  </div>
+</dialog>
+
+<!-- ================= Dialog: Anfrage ================= -->
+<dialog class="dlg dlg-formular" id="dlg-anfrage" aria-labelledby="dlg-anfrage-h">
+  <form id="f-anfrage" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="dlg-anfrage-h">Neue Anfrage</h2>
+      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div id="a-statusinfo"></div>
+      <div id="a-vorlageinfo"></div>
+      <p class="hilfe">Pflicht sind nur Titel, Fachbereich und mindestens ein Werbemittel.</p>
+
+      <!-- 1 · Was -->
+      <section class="f-schritt" aria-labelledby="a-s1">
+        <h3 id="a-s1"><span class="f-nr" aria-hidden="true">1</span> Was soll beworben werden?</h3>
+        <div class="feld">
+          <label for="a-titel">Titel</label>
+          <input type="text" id="a-titel" required autocomplete="off">
+        </div>
+        <div class="feld">
+          <label for="a-kursnr">Kursnummer(n) <span class="pflicht">(optional)</span></label>
+          <span class="hilfe" id="a-kursnr-hilfe">Mehrere mit Komma oder Schrägstrich trennen, z. B. 271-10017, 10018</span>
+          <input type="text" id="a-kursnr" aria-describedby="a-kursnr-hilfe" autocomplete="off">
+        </div>
+        <p class="f-sem-zeile">
+          <span>Semester <strong id="a-sem-text">–</strong> <span class="gedimmt" id="a-sem-herkunft"></span></span>
+          <button type="button" class="btn-link" id="a-sem-aendern" aria-expanded="false" aria-controls="a-sem-feld">ändern<span class="sr"> (Semester)</span></button>
+        </p>
+        <p class="f-warnung" id="a-sem-hinweis" aria-live="polite"></p>
+        <div class="feld" id="a-sem-feld" hidden>
+          <label for="a-sem">Semester</label>
+          <select id="a-sem" required></select>
+        </div>
+        <div class="feld">
+          <label for="a-fach">Fachbereich</label>
+          <select id="a-fach" required></select>
+        </div>
+      </section>
+
+      <!-- 2 · Wann -->
+      <section class="f-schritt" aria-labelledby="a-s2">
+        <h3 id="a-s2"><span class="f-nr" aria-hidden="true">2</span> Wann findet es statt?</h3>
+        <fieldset class="f-optionen" id="a-terminart-fs">
+          <legend class="sr">Art des Termins</legend>
+          <div class="segment">
+            <label><input type="radio" name="a-terminart" value="einzel"> Einzeltermin</label>
+            <label><input type="radio" name="a-terminart" value="zeitraum"> Zeitraum</label>
+            <label><input type="radio" name="a-terminart" value="offen"> Ohne festes Datum</label>
+          </div>
+        </fieldset>
+        <div class="f-zeile">
+          <div class="feld" id="a-von-feld">
+            <label for="a-von" id="a-von-label">Kursbeginn <span class="pflicht">(optional)</span></label>
+            <input type="date" id="a-von">
+          </div>
+          <div class="feld" id="a-bis-feld" hidden>
+            <label for="a-bis">bis</label>
+            <input type="date" id="a-bis">
+          </div>
+        </div>
+        <div class="feld" id="a-notiz-feld" hidden>
+          <label for="a-notiz">Wann ungefähr? <span class="pflicht">(optional)</span></label>
+          <input type="text" id="a-notiz" placeholder="z. B. ganzes Semester, ab Januar">
+        </div>
+      </section>
+
+      <!-- 3 · Welche Werbung -->
+      <section class="f-schritt" aria-labelledby="a-s3">
+        <h3 id="a-s3"><span class="f-nr" aria-hidden="true">3</span> Welche Werbung wünschst du?</h3>
+        <fieldset id="a-wm-fs" class="f-optionen">
+          <legend>Werbemittel <span class="pflicht">(mindestens eines)</span></legend>
+          <div class="wm-kacheln" id="a-wm"></div>
+        </fieldset>
+        <p class="hilfe" id="a-wm-info"></p>
+        <fieldset class="f-optionen">
+          <legend>Priorität</legend>
+          <div class="segment" id="a-prio"></div>
+        </fieldset>
+      </section>
+
+      <!-- 4 · Text & Bild -->
+      <section class="f-schritt" aria-labelledby="a-s4">
+        <h3 id="a-s4"><span class="f-nr" aria-hidden="true">4</span> Text und Bild</h3>
+        <div class="feld">
+          <label for="a-text">Textwunsch <span class="pflicht">(optional)</span></label>
+          <textarea id="a-text" rows="2" placeholder="z. B. siehe Kurstext"></textarea>
+        </div>
+        <fieldset class="f-optionen">
+          <legend>Gibt es schon ein Bild?</legend>
+          <div class="segment">
+            <label><input type="radio" name="a-bild" value="ja"> ja</label>
+            <label><input type="radio" name="a-bild" value="nein" checked> nein</label>
+          </div>
+        </fieldset>
+        <div class="feld" id="a-bildpfad-feld" hidden>
+          <label for="a-bildpfad">Wo liegt das Bild? <span class="pflicht">(optional)</span></label>
+          <span class="hilfe" id="a-bildpfad-hilfe">Ordner auf dem Laufwerk, z. B. O:\Fachbereiche\…</span>
+          <input type="text" id="a-bildpfad" aria-describedby="a-bildpfad-hilfe">
+        </div>
+        <button type="button" class="btn-link f-mehr" id="a-mehr-btn" aria-expanded="false" aria-controls="a-mehr"><span class="pfeil" aria-hidden="true">▶</span> Weitere Angaben</button>
+        <div id="a-mehr" hidden>
+          <div class="feld">
+            <label for="a-anm">Anmerkung ans Marketing <span class="pflicht">(optional)</span></label>
+            <textarea id="a-anm" rows="3"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim" id="a-submit">Anfrage absenden</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+(function () {
+  const { html, $, $$ } = WP;
+  const BESUCH_KEY = "wp_letzter_besuch_fachbereich";
+  const S = {
+    anfragen: [], rueck: new Map(), postsBy: new Map(), sets: null, extraSems: new Set(),
+    prevVisit: WP.ls.get(BESUCH_KEY), visitSaved: false, nurNeu: false,
+    edit: null, filterInit: false,
+    status: "", offen: new Set(), // Status-Reiter und aufgeklappte Zeilen
+    view: "anfragen", posts: [], termine: [], extraYears: new Set(),
+    kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
+    kalFilterInit: false, postAnsicht: null,
+  };
+
+  // ---------------------------------------------------------- Daten
+  async function load() {
+    const sets = await WP.app.startSets([...S.extraSems], [...S.extraYears]);
+    S.sets = sets;
+    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, onProgress: WP.ui.progress });
+    S.posts = b.posts.filter((p) => !p.geloescht);
+    S.termine = b.termine.filter((t) => !t.geloescht);
+    S.anfragen = b.anfragen.filter((a) => !a.geloescht);
+    S.rueck = new Map(b.rueckmeldungen.filter((r) => !r.geloescht).map((r) => [r.anfrageId || r.id, r]));
+    S.postsBy = new Map();
+    for (const p of S.posts) {
+      if (!p.anfrageId) continue;
+      if (!S.postsBy.has(p.anfrageId)) S.postsBy.set(p.anfrageId, []);
+      S.postsBy.get(p.anfrageId).push(p);
+    }
+    S.postsBy.forEach((l) => l.sort((a, b) => (a.datum + (a.uhrzeit || "")).localeCompare(b.datum + (b.uhrzeit || ""))));
+    WP.ui.fileErrors(b.errors);
+    if (!S.visitSaved) { WP.ls.set(BESUCH_KEY, new Date().toISOString()); S.visitSaved = true; }
+    buildFilters();
+    buildKalFilter();
+    renderView();
+  }
+
+  const statusOf = (a) => (a.zurueckgezogen ? "zurückgezogen" : (S.rueck.get(a.id) || {}).status || "neu");
+  function isNeuSeit(a) {
+    if (!S.prevVisit) return false;
+    const r = S.rueck.get(a.id);
+    if (r && r.geaendertAm > S.prevVisit && r.geaendertVon !== WP.user.name()) return true;
+    return (S.postsBy.get(a.id) || []).some((p) => p.geaendertAm > S.prevVisit && p.geaendertVon !== WP.user.name());
+  }
+
+  // ---------------------------------------------------------- Filter
+  function buildFilters() {
+    const sd = WP.app.sd, sets = S.sets;
+    const fach = $("#f-fach"), sem = $("#f-sem");
+    const keep = { fach: fach.value, sem: sem.value };
+    if (!S.filterInit) { keep.fach = WP.user.fach(); keep.sem = "std"; S.filterInit = true; }
+    fach.innerHTML = String(html`<option value="">Alle Fachbereiche</option>
+      ${WP.app.names("fachbereiche").map((f) => html`<option>${f}</option>`)}`);
+    fach.value = keep.fach;
+    sem.innerHTML = String(html`
+      <option value="std">Aktuelles und nächstes (${sets.cur} und ${sets.nxt})</option>
+      ${sets.sems.map((s) => html`<option value="${s}">${WP.sem.label(sd, s)}</option>`)}
+      <option value="alle">Alle geladenen Semester</option>
+      ${sets.aeltere.length ? html`<optgroup label="Ältere Semester (werden nachgeladen)">
+        ${sets.aeltere.map((s) => html`<option value="laden:${s}">${s}</option>`)}</optgroup>` : ""}`);
+    sem.value = [...sem.options].some((o) => o.value === keep.sem) ? keep.sem : "std";
+    const wm = $("#f-wm"), keepWm = wm.value;
+    wm.innerHTML = String(html`<option value="">Alle Werbemittel</option>${WP.app.wmFilterNamen(S.anfragen).map((w) => html`<option>${w}</option>`)}`);
+    wm.value = [...wm.options].some((o) => o.value === keepWm) ? keepWm : "";
+  }
+
+  /** Alle Filter außer Status (Grundlage für die Zahlen an den Status-Reitern) */
+  function filteredOhneStatus() {
+    const fach = $("#f-fach").value, sem = $("#f-sem").value, wm = $("#f-wm").value;
+    const q = $("#f-suche").value.trim().toLowerCase();
+    return S.anfragen.filter((a) => {
+      if (fach && a.fachbereich !== fach) return false;
+      if (wm && !(a.werbemittel || []).includes(wm)) return false;
+      if (sem === "std" && a.semester !== S.sets.cur && a.semester !== S.sets.nxt) return false;
+      if (sem !== "std" && sem !== "alle" && a.semester !== sem) return false;
+      if (S.nurNeu && !isNeuSeit(a)) return false;
+      if (q && !(`${a.titel} ${(a.kursnummern || []).join(" ")}`.toLowerCase().includes(q))) return false;
+      return true;
+    });
+  }
+  function filtered(basis) {
+    return (basis || filteredOhneStatus()).filter((a) => !S.status || statusOf(a) === S.status)
+      .sort((a, b) => (a.kursbeginnVon || "9999").localeCompare(b.kursbeginnVon || "9999") || (a.titel || "").localeCompare(b.titel || ""));
+  }
+  const HAUPT_STATUS = ["neu", "in Bearbeitung", "eingeplant", "umgesetzt"];
+  function renderTabs(basis) {
+    const zahl = (s) => basis.filter((a) => statusOf(a) === s).length;
+    const items = [{ value: "", label: "Alle", count: basis.length }];
+    WP.ANFRAGE_STATUS.forEach((s) => {
+      const n = zahl(s);
+      if (HAUPT_STATUS.includes(s) || n || S.status === s) items.push({ value: s, label: s, icon: WP.STATUS_ICON[s], count: n });
+    });
+    $("#f-tabs").innerHTML = String(WP.statusTabs(items, S.status));
+  }
+  function renderChips() {
+    WP.filterChips($("#f-chips"), [
+      { id: "f-fach", label: "Fachbereich", def: "" },
+      { id: "f-sem", label: "Semester", def: "std" },
+      { id: "f-wm", label: "Werbemittel", def: "" },
+      { id: "f-suche", label: "Suche", def: "" },
+    ]);
+  }
+
+  // ---------------------------------------------------------- Darstellung
+  function terminText(a) {
+    let t = a.kursbeginnVon ? WP.fmtDate(a.kursbeginnVon) : "";
+    if (a.kursbeginnBis) t = (t ? `zwischen ${t} und ` : "bis ") + WP.fmtDate(a.kursbeginnBis);
+    if (a.terminNotiz) t += (t ? " · " : "") + a.terminNotiz;
+    return t || "–";
+  }
+
+  /** Eine Anfrage als kompakte Zeile; Details klappen per Klick auf den Titel auf */
+  function zeile(a) {
+    const st = statusOf(a), r = S.rueck.get(a.id), posts = S.postsBy.get(a.id) || [];
+    const neu = isNeuSeit(a), offen = S.offen.has(a.id);
+    const erl = (r && r.erledigt) || {}, um = WP.wmUmsetzung(a, r);
+    return html`
+    <li class="zeile fb-${WP.app.farbe(a.fachbereich)} ${neu ? "hervor" : ""}">
+      <div class="zeile-kopf">
+        <h3 class="zeile-h">
+          <button type="button" class="zeile-auf" aria-expanded="${offen}" aria-controls="z-${a.id}" data-a="auf" data-id="${a.id}" data-fokus="auf-${a.id}">
+            <span class="pfeil" aria-hidden="true">▶</span><span class="zeile-titel">${a.titel}</span>
+          </button>
+        </h3>
+        <span class="zeile-status">${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span aria-hidden="true">★</span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
+        <span class="zeile-termin"><span class="sr">Kursbeginn: </span>${terminText(a)}</span>
+        <span class="zeile-fb"><span class="fb-punkt" aria-hidden="true"></span>${a.fachbereich}</span>
+        ${WP.wmIcons(a.werbemittel, erl)}
+        <span class="zeile-posts">${posts.length ? `${posts.length} ${posts.length === 1 ? "Post" : "Posts"}` : html`<span aria-hidden="true">–</span><span class="sr">keine Posts</span>`}</span>
+        <button type="button" class="btn-sek btn-klein zeile-aktion" data-a="edit" data-id="${a.id}" data-fokus="edit-${a.id}">Bearbeiten<span class="sr">: ${a.titel}</span></button>
+      </div>
+      <div class="zeile-details" id="z-${a.id}" ${offen ? "" : "hidden"}>
+      <div class="d-raster">
+        <section class="d-karte" aria-labelledby="dk-${a.id}">
+          <h4 id="dk-${a.id}">Kursdaten</h4>
+          <dl class="kv">
+            <dt>Kursbeginn</dt><dd>${terminText(a)}</dd>
+            <dt>Kursnummer(n)</dt><dd>${WP.joinList(a.kursnummern) || "–"}</dd>
+            <dt>Semester</dt><dd>${a.semester}</dd>
+            <dt>Fachbereich</dt><dd><span class="fb-punkt" aria-hidden="true"></span>${a.fachbereich}</dd>
+            <dt>Priorität</dt><dd>${a.prioritaet || "–"}</dd>
+            <dt>Angelegt</dt><dd>${a.erstelltVon}, ${WP.fmtDate(WP.isoDate(new Date(a.erstelltAm)))}</dd>
+          </dl>
+        </section>
+        <section class="d-karte" aria-labelledby="dw-${a.id}">
+          <h4 id="dw-${a.id}">Wünsche und Material</h4>
+          <dl class="kv">
+            <dt>Textwunsch</dt><dd>${a.textwunsch || html`<span class="gedimmt">–</span>`}</dd>
+            <dt>Bild</dt><dd>${a.bildVorhanden ? "vorhanden" : "nicht vorhanden"}${a.bildpfad ? html`<code class="pfad">${a.bildpfad}</code>` : ""}</dd>
+            <dt>Anmerkung</dt><dd>${a.anmerkung || html`<span class="gedimmt">–</span>`}</dd>
+          </dl>
+        </section>
+      </div>
+      <section class="d-karte" aria-labelledby="du-${a.id}">
+        <h4 id="du-${a.id}">Umsetzung der Werbemittel <span class="u-fortschritt">· ${um.fertig} von ${um.gesamt} erledigt</span></h4>
+        <div class="u-balken" aria-hidden="true"><span style="width:${um.gesamt ? Math.round(100 * um.fertig / um.gesamt) : 0}%"></span></div>
+        <ul class="umsetzung">${um.liste.map((x) => html`
+          <li class="${x.erledigt ? "erledigt" : ""}">
+            ${x.erledigt ? html`<span class="wm-ok" aria-hidden="true">✓</span>` : WP.symbol(WP.wmSymbol(x.name))}
+            <span class="u-text">
+              <span class="u-name">${x.name}${x.gewuenscht ? "" : html` <small class="gedimmt">(Standard)</small>`}</span>
+              <span class="u-status">${x.erledigt ? `erledigt am ${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}` : "offen"}</span>
+            </span>
+          </li>`)}
+        </ul>
+      </section>
+      <section class="d-karte rueckmeldung-karte" aria-labelledby="dr-${a.id}">
+        <h4 id="dr-${a.id}">Rückmeldung des Marketings</h4>
+        ${r ? html`
+          ${r.kommentar ? html`<p>${r.kommentar}</p>` : html`<p class="gedimmt">Kein Kommentar.</p>`}
+          <p class="klein gedimmt">zuletzt geändert von ${r.geaendertVon}, ${WP.fmtTs(r.geaendertAm)}</p>`
+        : html`<p class="gedimmt">Noch keine Rückmeldung. Das Marketing sichtet deine Anfrage.</p>`}
+      </section>
+      ${posts.length ? html`
+        <section class="d-karte" aria-labelledby="dp-${a.id}">
+          <h4 id="dp-${a.id}">Geplante Posts (${posts.length})</h4>
+          <ul class="post-liste">${posts.map((p) => html`
+            <li><strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""}</strong>
+              <span>${p.thema}</span>
+              <span class="gedimmt klein">${WP.joinList(p.kanaele)}</span>
+              ${WP.badge(p.status || "Idee")}</li>`)}
+          </ul>
+        </section>` : ""}
+      <div class="aktionen">
+        <button type="button" class="btn-sek btn-klein" data-a="vorlage" data-id="${a.id}" data-fokus="vl-${a.id}">Als Vorlage kopieren<span class="sr">: ${a.titel}</span></button>
+        ${a.zurueckgezogen
+          ? html`<button type="button" class="btn-sek btn-klein" data-a="reaktivieren" data-id="${a.id}" data-fokus="rz-${a.id}">Wieder aktivieren<span class="sr">: ${a.titel}</span></button>`
+          : html`<button type="button" class="btn-sek btn-klein" data-a="zurueckziehen" data-id="${a.id}" data-fokus="rz-${a.id}">Zurückziehen<span class="sr">: ${a.titel}</span></button>`}
+      </div>
+      </div>
+    </li>`;
+  }
+
+  function render() {
+    const basis = filteredOhneStatus();
+    const list = filtered(basis);
+    const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
+    renderTabs(basis);
+    renderChips();
+    $("#liste").innerHTML = list.length ? String(html`
+      <div class="zeilen-kopf" aria-hidden="true"><span>Titel</span><span>Status</span><span>Kursbeginn</span><span>Fachbereich</span><span>Werbemittel</span><span>Posts</span><span></span></div>
+      <ul class="zeilen" aria-label="Anfragen">${list.map(zeile)}</ul>`)
+      : String(S.anfragen.length === 0
+        ? html`<div class="leer">
+            <p class="leer-titel">Es gibt noch keine Anfragen.</p>
+            <p>Melde hier Kurse und Veranstaltungen an, die das Marketing bewerben soll. Das dauert etwa zwei Minuten.</p>
+            <button type="button" class="btn-prim" data-leer="neu"><span aria-hidden="true">+</span> Erste Anfrage anlegen</button>
+          </div>`
+        : html`<div class="leer">
+            <p class="leer-titel">Keine Anfragen für diese Auswahl.</p>
+            <p>Mit anderen Filtern siehst du weitere Anfragen – oder du legst eine neue an.</p>
+            <div class="leiste" style="justify-content:center">
+              <button type="button" class="btn-sek" data-leer="filter">Alle Filter zurücksetzen</button>
+              <button type="button" class="btn-prim" data-leer="neu"><span aria-hidden="true">+</span> Neue Anfrage</button>
+            </div>
+          </div>`);
+    $("#treffer").textContent = `${list.length} ${list.length === 1 ? "Anfrage" : "Anfragen"} angezeigt (von ${S.anfragen.length} geladenen). Titel anklicken für Details.`;
+    if (fokus) { const el = document.querySelector(`[data-fokus="${CSS.escape(fokus)}"]`); if (el) el.focus(); }
+
+    const neuAlle = S.anfragen.filter(isNeuSeit);
+    $("#neu-seit").innerHTML = neuAlle.length || S.nurNeu ? String(html`
+      <div class="warn-box leiste" style="background:#FFF8E8">
+        <span><span aria-hidden="true">★</span> <strong>${neuAlle.length} ${neuAlle.length === 1 ? "Anfrage hat" : "Anfragen haben"} Neuigkeiten</strong>
+          seit deinem letzten Besuch am ${WP.fmtTs(S.prevVisit)}.</span>
+        <button type="button" class="btn-sek btn-klein" id="btn-nurneu" aria-pressed="${S.nurNeu}">${S.nurNeu ? "Wieder alle anzeigen" : "Nur diese anzeigen"}</button>
+        <button type="button" class="btn-sek btn-klein" id="btn-gesehen">Als gesehen markieren</button>
+      </div>`) : "";
+  }
+
+  // ---------------------------------------------------------- Formular
+  const dlg = $("#dlg-anfrage"), form = $("#f-anfrage");
+
+  /**
+   * Formular befüllen. modus: "neu" | "bearbeiten" | "vorlage"
+   * a: Anfrage (bei "neu" null). Bei "vorlage" werden Kursnummer und Termin nicht übernommen.
+   */
+  function fillForm(a, modus) {
+    const sd = WP.app.sd, edit = modus === "bearbeiten";
+    const v = a ? Object.assign({}, a) : {};
+    if (modus === "vorlage") { v.kursnummern = []; v.kursbeginnVon = ""; v.kursbeginnBis = ""; v.terminNotiz = ""; }
+    WP.form.clear(form);
+    $("#dlg-anfrage-h").textContent = edit ? "Anfrage bearbeiten" : "Neue Anfrage";
+    $("#a-submit").textContent = edit ? "Änderungen speichern" : "Anfrage absenden";
+    $("#a-vorlageinfo").innerHTML = modus === "vorlage" ? String(html`<div class="info-box"><p>Werte aus <strong>„${a.titel}“</strong> übernommen. Bitte Titel, Kursnummer und Termin anpassen.</p></div>`) : "";
+
+    // 1 · Was
+    $("#a-titel").value = v.titel || "";
+    $("#a-kursnr").value = (v.kursnummern || []).join(", ");
+    $("#a-fach").innerHTML = String(html`<option value="">Bitte wählen</option>
+      ${WP.app.names("fachbereiche", { aktiv: true, keep: v.fachbereich }).map((f) => html`<option>${f}</option>`)}`);
+    $("#a-fach").value = v.fachbereich || WP.user.fach();
+    const semCodes = WP.sem.list(sd).filter((s) => s.aktiv !== false || v.semester === s.code).map((s) => s.code);
+    if (v.semester && !semCodes.includes(v.semester)) semCodes.push(v.semester);
+    $("#a-sem").innerHTML = String(html`${semCodes.map((c) => html`<option value="${c}">${WP.sem.label(sd, c)}</option>`)}`);
+    $("#a-sem").value = v.semester || (semCodes.includes(S.sets.cur) ? S.sets.cur : semCodes[0]);
+    S.semHerkunft = edit ? "gespeichert" : modus === "vorlage" ? "aus der Vorlage" : "aktuelles Semester";
+    S.semManuell = edit;
+    setSemFeld(false);
+    $("#a-sem-hinweis").textContent = "";
+    semAnzeige();
+
+    // 2 · Wann – Art aus den vorhandenen Werten ableiten
+    $("#a-von").value = v.kursbeginnVon || "";
+    $("#a-bis").value = v.kursbeginnBis || "";
+    $("#a-notiz").value = v.terminNotiz || "";
+    const art = v.kursbeginnBis ? "zeitraum" : (!v.kursbeginnVon && v.terminNotiz) ? "offen" : "einzel";
+    form.querySelector(`input[name="a-terminart"][value="${art}"]`).checked = true;
+    terminFelder();
+
+    // 3 · Werbung
+    const wm = WP.app.names("werbemittel", { aktiv: true, keep: v.werbemittel || [] });
+    $("#a-wm").innerHTML = String(html`${wm.map((w, i) => html`
+      <label class="wm-kachel"><input type="checkbox" name="wm" value="${w}" id="a-wm-${i}" ${(v.werbemittel || []).includes(w) ? "checked" : ""}>
+        ${WP.symbol(WP.wmSymbol(w), "sym-gross")}<span>${w}</span><span class="wm-haken" aria-hidden="true">✓</span></label>`)}`);
+    const nm = (k) => WP.app.names(k, { aktiv: true }).join(", ");
+    $("#a-wm-info").innerHTML = String(html`<span aria-hidden="true">ⓘ</span> Standardwerbung: ${nm("werbemittelMarketing")}. Gesondert abgefragt: ${nm("werbemittelGesondert")}.`);
+    const prios = WP.app.names("prioritaeten", { aktiv: true, keep: v.prioritaet });
+    const prio = v.prioritaet || (prios.includes("Mittel") ? "Mittel" : prios[0]);
+    $("#a-prio").innerHTML = String(html`${prios.map((p) => html`<label><input type="radio" name="a-prio" value="${p}" ${p === prio ? "checked" : ""}> ${p}</label>`)}`);
+
+    // 4 · Text & Bild
+    $("#a-text").value = v.textwunsch || "";
+    form.querySelector(`input[name="a-bild"][value="${v.bildVorhanden ? "ja" : "nein"}"]`).checked = true;
+    $("#a-bildpfad").value = v.bildpfad || "";
+    bildFeld();
+    $("#a-anm").value = v.anmerkung || "";
+    setMehr(!!v.anmerkung);
+
+    const st = edit ? statusOf(a) : "neu";
+    $("#a-statusinfo").innerHTML = edit && st !== "neu" ? String(html`<div class="warn-box"><p>Aktueller Status: ${WP.badge(st)}</p>
+      <p>${warnText(st)}</p></div>`) : "";
+  }
+
+  // ---------- Bedingte Felder ----------
+  const terminArt = () => (form.querySelector('input[name="a-terminart"]:checked') || {}).value || "einzel";
+  function terminFelder() {
+    const art = terminArt();
+    $("#a-von-feld").hidden = art === "offen";
+    $("#a-bis-feld").hidden = art !== "zeitraum";
+    $("#a-von-label").innerHTML = String(art === "zeitraum" ? html`Von <span class="pflicht">(optional)</span>` : html`Kursbeginn <span class="pflicht">(optional)</span>`);
+    // Hinweisfeld bei „ohne festes Datum“ – oder wenn eine ältere Anfrage dort schon etwas stehen hat
+    $("#a-notiz-feld").hidden = art !== "offen" && !$("#a-notiz").value;
+  }
+  function bildFeld() { $("#a-bildpfad-feld").hidden = (form.querySelector('input[name="a-bild"]:checked') || {}).value !== "ja"; }
+  function setMehr(offen) { $("#a-mehr-btn").setAttribute("aria-expanded", offen); $("#a-mehr").hidden = !offen; }
+  function setSemFeld(offen) { $("#a-sem-aendern").setAttribute("aria-expanded", offen); $("#a-sem-feld").hidden = !offen; }
+  function semAnzeige() {
+    $("#a-sem-text").textContent = $("#a-sem").value || "–";
+    $("#a-sem-herkunft").textContent = S.semHerkunft ? `(${S.semHerkunft})` : "";
+  }
+
+  function warnText(st) {
+    if (st === "eingeplant") return "Das Marketing hat diese Anfrage bereits eingeplant. Deine Änderung wird dort markiert. Bei dringenden Änderungen bitte zusätzlich kurz Bescheid geben.";
+    return `Das Marketing hat diese Anfrage bereits bearbeitet (Status „${st}“). Deine Änderung wird dort markiert. Bei dringenden Änderungen bitte zusätzlich kurz Bescheid geben.`;
+  }
+
+  function collect() {
+    const art = terminArt();
+    return {
+      semester: $("#a-sem").value,
+      fachbereich: $("#a-fach").value,
+      kursnummern: WP.parseKursnummern($("#a-kursnr").value),
+      titel: $("#a-titel").value.trim(),
+      kursbeginnVon: art === "offen" ? "" : $("#a-von").value,
+      kursbeginnBis: art === "zeitraum" ? $("#a-bis").value : "",
+      terminNotiz: $("#a-notiz-feld").hidden ? "" : $("#a-notiz").value.trim(),
+      werbemittel: $$('input[name="wm"]:checked', form).map((c) => c.value),
+      textwunsch: $("#a-text").value.trim(),
+      bildVorhanden: form.querySelector('input[name="a-bild"]:checked').value === "ja",
+      bildpfad: $("#a-bildpfad-feld").hidden ? "" : $("#a-bildpfad").value.trim(),
+      prioritaet: (form.querySelector('input[name="a-prio"]:checked') || {}).value || "",
+      anmerkung: $("#a-anm").value.trim(),
+    };
+  }
+
+  function validate(d) {
+    const errs = [];
+    if (!d.titel) errs.push({ el: $("#a-titel"), msg: "Bitte gib einen Titel ein." });
+    if (!d.semester) { setSemFeld(true); errs.push({ el: $("#a-sem"), msg: "Bitte wähle ein Semester." }); }
+    if (!d.fachbereich) errs.push({ el: $("#a-fach"), msg: "Bitte wähle einen Fachbereich." });
+    if (d.kursbeginnBis && d.kursbeginnVon && d.kursbeginnBis < d.kursbeginnVon) errs.push({ el: $("#a-bis"), msg: "Das Ende des Zeitraums liegt vor dem Beginn. Bitte prüfe die Daten." });
+    if (!d.werbemittel.length) errs.push({ el: $("#a-wm-fs"), msg: "Bitte wähle mindestens ein Werbemittel." });
+    return errs;
+  }
+
+  /** a: Anfrage oder null; modus: "neu" | "bearbeiten" | "vorlage" */
+  function openForm(a, modus) {
+    modus = modus || (a ? "bearbeiten" : "neu");
+    S.edit = { base: modus === "bearbeiten" ? a : null };
+    fillForm(a, modus);
+    WP.ui.open(dlg, $("#a-titel"));
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(form);
+    const d = collect();
+    const errs = validate(d);
+    if (errs.length) { WP.form.show(form, errs); return; }
+    const base = S.edit.base;
+    // Ohne inhaltliche Änderung nicht speichern – sonst würde das Marketing grundlos „geändert“ sehen
+    if (base && !WP.diffFields(base, d, WP.ANFRAGE_FELDER.filter(([k]) => k !== "zurueckgezogen")).length) {
+      dlg.close();
+      WP.ui.message({ type: "info", text: "Du hast nichts geändert. Die Anfrage bleibt unverändert." });
+      return;
+    }
+    if (base) {
+      const st = statusOf(base);
+      if (st !== "neu" && st !== "zurückgezogen") {
+        const ok = await WP.ui.confirm({ title: "Anfrage wurde bereits bearbeitet", text: warnText(st), ok: "Änderung speichern", cancel: "Zurück zum Formular" });
+        if (!ok) return;
+      }
+    }
+    const id = base ? base.id : WP.uid();
+    try {
+      const saved = await WP.data.save({ path: `anfragen/${d.semester}/${id}.json`, data: Object.assign({ id }, d), base });
+      replace(saved);
+      dlg.close();
+      WP.ui.success(base ? `Die Änderungen an „${saved.titel}“ wurden gespeichert.` : `Die Anfrage „${saved.titel}“ wurde an das Marketing gesendet.`);
+      render();
+    } catch (err) {
+      await handleSaveError(err, d, true);
+    }
+  });
+
+  async function handleSaveError(err, mine, inForm) {
+    if (!(err instanceof WP.ConflictError)) { WP.ui.error("Die Anfrage konnte nicht gespeichert werden.", err); return; }
+    const res = await WP.ui.conflict({ err, mine, fields: WP.ANFRAGE_FELDER });
+    if (res !== "reload") return;
+    if (err.current && inForm) {
+      const fresh = WP.attach(err.current, err.path, err.current.version);
+      replace(fresh);
+      S.edit = { base: fresh };
+      fillForm(fresh, "bearbeiten");
+      WP.ui.message({ type: "info", text: "Die Anfrage wurde neu geladen. Bitte trage deine Änderungen bei Bedarf erneut ein und speichere dann." });
+      $("#a-titel").focus();
+    } else {
+      if (dlg.open) dlg.close();
+      await WP.app.refresh();
+    }
+  }
+
+  function replace(rec) {
+    const i = S.anfragen.findIndex((x) => x.id === rec.id);
+    if (i >= 0) S.anfragen[i] = rec; else S.anfragen.push(rec);
+  }
+
+  async function setZurueckgezogen(a, val) {
+    const st = statusOf(a);
+    const text = val
+      ? [`Möchtest du die Anfrage „${a.titel}“ zurückziehen? Das Marketing sieht dann den Status „zurückgezogen“. Du kannst das jederzeit rückgängig machen.`]
+        .concat(st !== "neu" ? [warnText(st)] : [])
+      : [`Möchtest du die Anfrage „${a.titel}“ wieder aktivieren?`];
+    const ok = await WP.ui.confirm({ title: val ? "Anfrage zurückziehen" : "Anfrage wieder aktivieren", text, ok: val ? "Zurückziehen" : "Wieder aktivieren" });
+    if (!ok) return;
+    try {
+      const saved = await WP.data.save({ path: a._path, data: { zurueckgezogen: val }, base: a });
+      replace(saved); render();
+      WP.ui.success(val ? `Die Anfrage „${a.titel}“ wurde zurückgezogen.` : `Die Anfrage „${a.titel}“ ist wieder aktiv.`);
+    } catch (err) { await handleSaveError(err, Object.assign({}, a, { zurueckgezogen: val }), false); }
+  }
+
+  // ---------------------------------------------------------- Ansichten (Reiter)
+  const VIEWS = ["anfragen", "kalender"];
+  function renderView() { if (!S.sets) return; if (S.view === "kalender") renderKalender(); else render(); }
+  function showView(v, focus) {
+    if (!VIEWS.includes(v)) v = "anfragen";
+    S.view = v;
+    VIEWS.forEach((x) => { $(`#v-${x}`).hidden = x !== v; });
+    $$(".hauptnav a").forEach((a) => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    renderView();
+    if (focus) $(`#h-${v}`).focus();
+  }
+  function navigiere(v) {
+    if (location.hash !== "#" + v) history.pushState(null, "", "#" + v);
+    showView(v, true);
+  }
+  window.addEventListener("hashchange", () => {
+    const v = location.hash.slice(1);
+    if (VIEWS.includes(v)) showView(v, true); // andere Sprungmarken (z. B. „#main“) ignorieren
+  });
+  showView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "anfragen");
+
+  // ---------------------------------------------------------- SM-Planungskalender (nur lesen)
+  const anfrageVon = (p) => (p.anfrageId ? S.anfragen.find((a) => a.id === p.anfrageId) : null);
+  function buildKalFilter() {
+    const opt = (werte, alle, keep) => String(html`<option value="">${alle}</option>${werte.map((v) => html`<option ${v === keep ? "selected" : ""}>${v}</option>`)}`);
+    const keep = { fach: $("#k-fach").value, kanal: $("#k-kanal").value, status: $("#k-status").value };
+    $("#k-fach").innerHTML = opt(WP.app.names("fachbereiche"), "Alle Posts", keep.fach);
+    $("#k-kanal").innerHTML = opt(WP.app.names("kanaele"), "Alle Kanäle", keep.kanal);
+    $("#k-status").innerHTML = opt(WP.POST_STATUS, "Alle Status", keep.status);
+    S.kalFilterInit = true;
+  }
+  function postFilter(p) {
+    const f = $("#k-fach").value, k = $("#k-kanal").value, s = $("#k-status").value;
+    if (f) { const a = anfrageVon(p); if (!a || a.fachbereich !== f) return false; }
+    return (!k || (p.kanaele || []).includes(k)) && (!s || (p.status || "Idee") === s);
+  }
+  function postKnopf(p) {
+    const kan = p.kanaele || [], a = anfrageVon(p);
+    return html`<button type="button" class="k-post st-${WP.slug(p.status || "Idee")}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
+      ${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
+      <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}${a ? html`<span class="sr">, zur Anfrage „${a.titel}“</span>` : ""}</span>
+    </button>`;
+  }
+  function renderKalender() {
+    const { y, m, ansicht } = S.kal;
+    $("#k-titel").textContent = `${WP.MONATE[m]} ${y}`;
+    $("#k-monat").setAttribute("aria-pressed", ansicht === "monat");
+    $("#k-liste").setAttribute("aria-pressed", ansicht === "liste");
+    const posts = S.posts.filter(postFilter);
+    const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
+    $("#k-inhalt").innerHTML = String(ansicht === "monat"
+      ? WP.kal.monat({ y, m, posts, termine: S.termine, postKnopf })
+      : listeHtml(posts, y, m));
+    if (fokus) { const el = document.querySelector(`[data-fokus="${CSS.escape(fokus)}"]`); if (el) el.focus(); }
+  }
+  function listeHtml(posts, y, m) {
+    const list = WP.kal.monatsPosts(posts, y, m), termine = WP.kal.monatsTermine(S.termine, y, m);
+    return html`
+      <h3>Posts im ${WP.MONATE[m]} ${y} (${list.length})</h3>
+      ${list.length ? html`<div class="tabelle-wrap"><table class="tabelle">
+        <thead><tr><th scope="col">Datum</th><th scope="col">Uhrzeit</th><th scope="col">Thema</th><th scope="col">Kanäle</th><th scope="col">Status</th><th scope="col">Anfrage</th></tr></thead>
+        <tbody>${list.map((p) => { const a = anfrageVon(p); return html`<tr>
+          <td class="e-nowrap">${WP.fmtDateWd(p.datum)}</td><td>${p.uhrzeit || "–"}</td>
+          <td><button type="button" class="titel-knopf" data-a="post" data-id="${p.id}" data-fokus="lp-${p.id}">${p.thema}</button></td>
+          <td>${WP.joinList(p.kanaele) || "–"}</td><td class="e-nowrap">${WP.badge(p.status || "Idee")}</td>
+          <td>${a ? html`${a.titel}<div class="klein gedimmt">${a.fachbereich}</div>` : html`<span class="gedimmt">–</span>`}</td></tr>`; })}</tbody></table></div>`
+        : html`<p class="info-box">In diesem Monat sind (mit diesen Filtern) keine Posts geplant.</p>`}
+      <h3 style="margin-top:1.25rem">Termine im ${WP.MONATE[m]} ${y} (${termine.length})</h3>
+      ${termine.length ? html`<div class="tabelle-wrap"><table class="tabelle">
+        <thead><tr><th scope="col">Zeitraum</th><th scope="col">Bezeichnung</th><th scope="col">Art</th></tr></thead>
+        <tbody>${termine.map((t) => html`<tr><td>${WP.fmtDateWd(t.datumVon)}${t.datumBis && t.datumBis !== t.datumVon ? ` – ${WP.fmtDateWd(t.datumBis)}` : ""}</td>
+          <td>${t.titel}</td><td>${t.art}</td></tr>`)}</tbody></table></div>`
+        : html`<p class="gedimmt">Keine Termine.</p>`}`;
+  }
+  async function gotoMonth(y, m) {
+    const d = new Date(y, m, 1);
+    S.kal.y = d.getFullYear(); S.kal.m = d.getMonth();
+    const jahr = String(S.kal.y);
+    if (S.sets && !S.sets.years.includes(jahr)) { S.extraYears.add(jahr); await WP.app.refresh(); }
+    renderKalender();
+  }
+  /** Post im Dialog anzeigen – ohne Bearbeitungsmöglichkeit */
+  const pDlg = $("#dlg-post");
+  function zeigePost(p) {
+    const a = anfrageVon(p);
+    S.postAnsicht = p;
+    $("#pi-h").textContent = p.thema || "Post";
+    $("#pi-inhalt").innerHTML = String(html`
+      <dl class="kv">
+        <dt>Datum</dt><dd>${WP.fmtDateLong(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""}</dd>
+        <dt>Status</dt><dd>${WP.badge(p.status || "Idee")}</dd>
+        <dt>Kanäle</dt><dd>${WP.joinList(p.kanaele) || "–"}</dd>
+        <dt>Anfrage</dt><dd>${a ? html`${a.titel} <span class="gedimmt">(${a.fachbereich})</span>` : html`<span class="gedimmt">keine – allgemeiner Post des Marketings</span>`}</dd>
+        ${p.inhalt ? html`<dt>Text</dt><dd class="pi-text">${p.inhalt}</dd>` : ""}
+      </dl>`);
+    $("#pi-anfrage").hidden = !a;
+    WP.ui.open(pDlg, $("#pi-h").nextElementSibling);
+  }
+  pDlg.addEventListener("click", (e) => { if (e.target.closest("[data-schliessen]")) pDlg.close(); });
+  $("#pi-anfrage").addEventListener("click", () => {
+    const a = S.postAnsicht && anfrageVon(S.postAnsicht); pDlg.close(); if (!a) return;
+    zeigeAnfrage(a);
+  });
+  /** Zur Anfrage springen: Filter so setzen, dass sie sichtbar ist, und aufklappen */
+  function zeigeAnfrage(a) {
+    $("#f-fach").value = ""; $("#f-wm").value = ""; $("#f-suche").value = "";
+    $("#f-sem").value = [...$("#f-sem").options].some((o) => o.value === a.semester) ? a.semester : "alle";
+    S.status = ""; S.nurNeu = false; S.offen.add(a.id);
+    navigiere("anfragen");
+    const b = document.querySelector(`[data-a="auf"][data-id="${CSS.escape(a.id)}"]`);
+    if (b) { b.focus(); b.scrollIntoView({ block: "center" }); }
+  }
+  $("#k-zurueck").addEventListener("click", () => gotoMonth(S.kal.y, S.kal.m - 1));
+  $("#k-vor").addEventListener("click", () => gotoMonth(S.kal.y, S.kal.m + 1));
+  $("#k-heute").addEventListener("click", () => { const d = new Date(); gotoMonth(d.getFullYear(), d.getMonth()); });
+  $("#k-monat").addEventListener("click", () => { S.kal.ansicht = "monat"; renderKalender(); });
+  $("#k-liste").addEventListener("click", () => { S.kal.ansicht = "liste"; renderKalender(); });
+  $("#k-filter").addEventListener("change", renderKalender);
+  $("#k-inhalt").addEventListener("click", (e) => {
+    const b = e.target.closest('button[data-a="post"]'); if (!b) return;
+    const p = S.posts.find((x) => x.id === b.dataset.id); if (p) zeigePost(p);
+  });
+
+  // ---------------------------------------------------------- Ereignisse
+  $("#btn-neu").addEventListener("click", () => openForm(null));
+  dlg.addEventListener("click", (e) => { if (e.target.closest("[data-schliessen]")) dlg.close(); });
+  $("#liste").addEventListener("click", (e) => {
+    const leer = e.target.closest("[data-leer]");
+    if (leer) {
+      if (leer.dataset.leer === "neu") openForm(null);
+      if (leer.dataset.leer === "filter") {
+        $("#f-fach").value = ""; $("#f-sem").value = "std"; $("#f-wm").value = ""; $("#f-suche").value = "";
+        S.status = ""; S.nurNeu = false; render(); $("#f-fach").focus();
+      }
+      return;
+    }
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const a = S.anfragen.find((x) => x.id === b.dataset.id); if (!a) return;
+    if (b.dataset.a === "auf") {
+      // Nur diese Zeile umschalten – kein Neuaufbau der Liste nötig
+      const offen = b.getAttribute("aria-expanded") !== "true";
+      if (offen) S.offen.add(a.id); else S.offen.delete(a.id);
+      b.setAttribute("aria-expanded", offen);
+      document.getElementById("z-" + a.id).hidden = !offen;
+      return;
+    }
+    if (b.dataset.a === "edit") openForm(a);
+    if (b.dataset.a === "vorlage") openForm(a, "vorlage");
+    if (b.dataset.a === "zurueckziehen") setZurueckgezogen(a, true);
+    if (b.dataset.a === "reaktivieren") setZurueckgezogen(a, false);
+  });
+  $("#neu-seit").addEventListener("click", (e) => {
+    if (e.target.id === "btn-nurneu") { S.nurNeu = !S.nurNeu; render(); $("#btn-nurneu")?.focus(); }
+    if (e.target.id === "btn-gesehen") { S.prevVisit = new Date().toISOString(); S.nurNeu = false; render(); $("#btn-neu").focus(); }
+  });
+  // ---------- Formular: Semester aus Kursnummer, bedingte Felder ----------
+  $("#a-kursnr").addEventListener("input", () => {
+    const code = WP.sem.fromKursnummer(WP.parseKursnummern($("#a-kursnr").value)[0]);
+    const hinweis = $("#a-sem-hinweis");
+    if (!code) { hinweis.textContent = ""; return; }
+    const sel = $("#a-sem");
+    if ([...sel.options].some((o) => o.value === code)) {
+      hinweis.textContent = "";
+      if (!S.semManuell && sel.value !== code) { sel.value = code; S.semHerkunft = "aus Kursnummer"; semAnzeige(); }
+    } else hinweis.textContent = `Semester ${code} ist noch nicht in den Stammdaten angelegt. Bitte wende dich ans Marketing.`;
+  });
+  $("#a-sem").addEventListener("change", () => { S.semManuell = true; S.semHerkunft = "selbst gewählt"; semAnzeige(); });
+  $("#a-sem-aendern").addEventListener("click", () => {
+    const offen = $("#a-sem-feld").hidden;
+    setSemFeld(offen);
+    if (offen) $("#a-sem").focus();
+  });
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "a-terminart") terminFelder();
+    if (e.target.name === "a-bild") bildFeld();
+  });
+  $("#a-mehr-btn").addEventListener("click", () => {
+    const offen = $("#a-mehr").hidden;
+    setMehr(offen);
+    if (offen) $("#a-anm").focus();
+  });
+
+  $("#filter").addEventListener("change", async (e) => {
+    if (e.target.id === "f-sem" && e.target.value.startsWith("laden:")) {
+      const code = e.target.value.slice(6);
+      S.extraSems.add(code);
+      await WP.app.refresh();
+      $("#f-sem").value = code;
+    }
+    render();
+  });
+  $("#f-suche").addEventListener("input", render);
+  $("#f-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-status]"); if (!b) return;
+    S.status = b.dataset.status; render();
+  });
+
+  WP.app.start({
+    withFach: true,
+    load,
+    onNameChange() { $("#f-fach").value = WP.user.fach(); render(); },
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1209 @@
+/* =====================================================================
+   vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
+   Autor:   Tobias Götz
+   Version: 0.2
+   Lizenz:  MIT (siehe LICENSE)
+   Entwickelt mit Unterstützung von Claude Code (Anthropic)
+   ---------------------------------------------------------------------
+   Klassisches Skript (kein ES-Modul), weil Chrome Module über file://
+   nicht lädt. Stellt das globale Objekt WP bereit.
+   Inhalt:
+     1. Konstanten und Startwerte der Stammdaten
+     2. Hilfsfunktionen (HTML, Datum, Text)
+     3. Semesterlogik
+     4. Nutzer*in (localStorage)
+     5. Gemerkter Ordner (IndexedDB)
+     6. Dateizugriff (File System Access API)
+     7. Datensätze laden/speichern mit Versionsprüfung
+     8. Oberflächen-Bausteine (Meldungen, Dialoge, Formularfehler)
+     9. Export (CSV, Download)
+    10. Anwendungsrahmen (Start, Verbinden, Aktualisieren)
+   ===================================================================== */
+"use strict";
+(function () {
+  const WP = (window.WP = {});
+  WP.META = { name: "vhs Werbeplanung", version: "0.2", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
+
+  // Installierbare Web-App: Manifest und Service Worker gehen nur über http(s)
+  // (z. B. Intranet-Server oder localhost). Über file:// würde Chrome das
+  // Manifest wegen CORS ablehnen – dort helfen App-Verknüpfungen (siehe LIESMICH).
+  if (/^https?:$/.test(location.protocol) && window.isSecureContext) { // nur https oder localhost
+    const meta = document.querySelector('meta[name="wp-manifest"]');
+    if (meta) {
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = meta.content;
+      document.head.appendChild(link);
+    }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  // Fußzeile mit Meta-Angaben in beide Tools einsetzen
+  document.addEventListener("DOMContentLoaded", () => {
+    const f = document.getElementById("fusszeile");
+    if (f) f.textContent = `${WP.META.name} · Version ${WP.META.version} · © ${WP.META.jahr} ${WP.META.autor} · ${WP.META.lizenz}-Lizenz`;
+  });
+
+  /* ================================================================
+     1. Konstanten
+     ================================================================ */
+  WP.ANFRAGE_STATUS = ["neu", "in Bearbeitung", "eingeplant", "umgesetzt", "keine Kapazität", "Kurs ausgefallen", "zurückgezogen"];
+  WP.POST_STATUS = ["Idee", "in Arbeit", "fertig/geplant", "veröffentlicht", "entfällt"];
+  WP.IDEE_STATUS = ["offen", "übernommen", "verworfen"];
+  WP.TERMIN_ARTEN = ["Ferien", "vhs-Termin", "Sonstiges"];
+
+  // Symbole ergänzen die Farbe, damit der Status nie nur über Farbe erkennbar ist.
+  WP.STATUS_ICON = {
+    "neu": "●", "in Bearbeitung": "◐", "eingeplant": "◆", "umgesetzt": "✓",
+    "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "zurückgezogen": "↩",
+    "Idee": "○", "in Arbeit": "◐", "fertig/geplant": "◆", "veröffentlicht": "✓", "entfällt": "⊘",
+    "offen": "○", "übernommen": "✓", "verworfen": "⊘",
+  };
+
+  WP.FARBEN = {
+    "blau": "vhs Blau", "gelb": "vhs Gelb", "orange-hell": "vhs Orange hell", "rot": "vhs Rot",
+    "gruen": "vhs Grün", "violett": "vhs Violett", "hellblau": "vhs Hellblau", "orange": "vhs Orange",
+  };
+
+  WP.KANAL_KURZ = { "Facebook": "FB", "Instagram": "IG", "WhatsApp": "WA", "Newsletter": "NL" };
+
+  // Felder einer Anfrage, die in der Momentaufnahme der Rückmeldung landen.
+  WP.ANFRAGE_FELDER = [
+    ["semester", "Semester"], ["fachbereich", "Fachbereich"], ["kursnummern", "Kursnummer(n)"],
+    ["titel", "Titel"], ["kursbeginnVon", "Kursbeginn"], ["kursbeginnBis", "Kursbeginn bis"],
+    ["terminNotiz", "Hinweis zum Termin"], ["werbemittel", "Werbemittel"], ["textwunsch", "Textwunsch"],
+    ["bildVorhanden", "Bild vorhanden"], ["bildpfad", "Bildpfad"], ["prioritaet", "Priorität"],
+    ["anmerkung", "Anmerkung"], ["zurueckgezogen", "Zurückgezogen"],
+  ];
+
+  // Standardsymbole der Werbemittel (Namen aus app/symbole.js)
+  WP.WM_LISTEN = ["werbemittel", "werbemittelMarketing", "werbemittelGesondert"];
+  WP.SYMBOL_STANDARD = {
+    "Social Media": "share-2", "Social Media (bezahlt)": "badge-euro", "Kachel": "layout-grid", "Flyer": "file-text",
+    "Plakat": "image", "Presse": "newspaper", "Verteiler": "mails", "VA-Kalender": "calendar-days",
+    "Bezahlwerbung": "megaphone", "Monitor Servicebüro": "monitor", "InFü": "book-open", "Newsletter": "send",
+  };
+  WP.SYMBOL_FALLBACK = "tag";
+  // Werbemittel, die über Social-Media-Posts im Kalender geplant werden (Startwert; in den Stammdaten änderbar)
+  WP.POSTS_STANDARD = ["Social Media", "Social Media (bezahlt)"];
+
+  WP.defaultStammdaten = function () {
+    const liste = (namen) => namen.map((name) => ({ name, aktiv: true }));
+    const wm = (namen) => namen.map((name) => ({ name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), aktiv: true }));
+    return {
+      id: "stammdaten",
+      semester: [
+        { code: "262", beginn: "2026-09-01", ende: "2027-01-31", aktiv: true },
+        { code: "271", beginn: "2027-02-01", ende: "2027-08-31", aktiv: true },
+        { code: "272", beginn: "2027-09-01", ende: "2028-01-31", aktiv: true },
+        { code: "281", beginn: "2028-02-01", ende: "2028-08-31", aktiv: true },
+      ],
+      fachbereiche: [
+        { name: "Gesellschaft", farbe: "orange", aktiv: true },
+        { name: "Kultur", farbe: "rot", aktiv: true },
+        { name: "Beruf", farbe: "hellblau", aktiv: true },
+        { name: "Gesundheit", farbe: "gruen", aktiv: true },
+        { name: "Sprachen", farbe: "violett", aktiv: true },
+        { name: "Grundbildung", farbe: "gelb", aktiv: true },
+        { name: "Sonstiges", farbe: "blau", aktiv: true },
+      ],
+      werbemittel: wm(["Social Media", "Social Media (bezahlt)", "Kachel", "Flyer", "Plakat", "Verteiler"]),
+      werbemittelMarketing: wm(["VA-Kalender", "Bezahlwerbung", "Monitor Servicebüro"]),
+      werbemittelGesondert: wm(["InFü", "Newsletter", "Presse"]),
+      kanaele: liste(["Facebook", "Instagram", "WhatsApp", "Newsletter"]),
+      prioritaeten: liste(["Hoch", "Mittel", "Niedrig"]),
+      personen: [],
+      // Textbausteine für Rückmeldungen an die Fachbereiche („…“ wird nach dem Einfügen markiert)
+      textbausteine: liste(["Kachel ist online.", "Post ist geplant für den …", "Flyer ist in Druck.", "Bild bitte bis … nachliefern.", "Kurs ist bereits voll – keine weitere Werbung nötig."]),
+      // Einstellungen, die das Marketing in den Stammdaten pflegt
+      einstellungen: { dringendTage: 14 },
+    };
+  };
+  WP.STAMMDATEN_LISTEN = ["fachbereiche", "werbemittel", "werbemittelMarketing", "werbemittelGesondert", "kanaele", "prioritaeten", "personen", "textbausteine"];
+
+  /* ================================================================
+     2. Hilfsfunktionen
+     ================================================================ */
+  class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
+  WP.raw = (s) => new Raw(String(s));
+  WP.esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function htmlVal(v) {
+    if (v == null || v === false) return "";
+    if (v instanceof Raw) return v.s;
+    if (Array.isArray(v)) return v.map(htmlVal).join("");
+    return WP.esc(v);
+  }
+  /** Tagged Template: alle eingesetzten Werte werden escaped, außer WP.raw/WP.html. */
+  WP.html = (strings, ...vals) => {
+    let out = strings[0];
+    for (let i = 0; i < vals.length; i++) out += htmlVal(vals[i]) + strings[i + 1];
+    return new Raw(out);
+  };
+  WP.$ = (sel, ctx) => (ctx || document).querySelector(sel);
+  WP.$$ = (sel, ctx) => Array.from((ctx || document).querySelectorAll(sel));
+  WP.slug = (s) => String(s || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  WP.uid = () => crypto.randomUUID();
+  WP.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // ---------- Datum ----------
+  const pad = (n) => String(n).padStart(2, "0");
+  WP.WOCHENTAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  WP.WT_KURZ = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  WP.MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  WP.isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  WP.today = () => WP.isoDate(new Date());
+  WP.parseDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  WP.addDays = (iso, n) => { const d = WP.parseDate(iso); d.setDate(d.getDate() + n); return WP.isoDate(d); };
+  WP.fmtDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
+  WP.fmtDateWd = (iso) => { const d = WP.parseDate(iso); return d ? `${WP.WT_KURZ[d.getDay()]}, ${WP.fmtDate(iso)}` : ""; };
+  WP.fmtDateLong = (iso) => { const d = WP.parseDate(iso); return d ? `${WP.WOCHENTAGE[d.getDay()]}, ${WP.fmtDate(iso)}` : ""; };
+  WP.fmtTime = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  WP.fmtTs = (ts) => { if (!ts) return ""; const d = new Date(ts); return isNaN(d) ? "" : `${WP.fmtDate(WP.isoDate(d))}, ${WP.fmtTime(d)} Uhr`; };
+  WP.year = (iso) => (iso || "").slice(0, 4);
+
+  // ---------- Text ----------
+  WP.kanalKurz = (k) => WP.KANAL_KURZ[k] || String(k).slice(0, 3);
+  WP.joinList = (arr) => (Array.isArray(arr) ? arr.filter(Boolean).join(", ") : arr || "");
+  /** Kursnummern-Text in Liste zerlegen. "262-10019/10025" → ["262-10019","262-10025"] */
+  WP.parseKursnummern = function (text) {
+    const out = []; let prefix = "";
+    for (let t of String(text || "").split(/[,;\n\/]+/)) {
+      t = t.trim(); if (!t) continue;
+      const m = /^(\d{3})-/.exec(t);
+      if (m) prefix = m[1];
+      else if (prefix && /^\d{5}$/.test(t)) t = `${prefix}-${t}`;
+      out.push(t);
+    }
+    return out;
+  };
+  // ---------- Symbole (Lucide, lokal in app/symbole.js) ----------
+  const SYMBOLE = new Map((window.WP_SYMBOLE || []).map(([id, label, svg]) => [id, { id, label, svg }]));
+  WP.symbolListe = () => [...SYMBOLE.values()];
+  WP.symbolLabel = (id) => (SYMBOLE.get(id) || {}).label || id;
+  /** Inline-SVG, dekorativ (aria-hidden) – der Text steht immer daneben. */
+  WP.symbol = (id, cls) => {
+    const s = SYMBOLE.get(id) || SYMBOLE.get(WP.SYMBOL_FALLBACK);
+    if (!s) return WP.raw("");
+    return WP.raw(`<svg class="sym ${cls || ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${s.svg}</svg>`);
+  };
+  /** Symbol eines Werbemittels aus den Stammdaten */
+  WP.wmSymbol = (name) => {
+    const sd = WP.app && WP.app.sd;
+    for (const k of WP.WM_LISTEN) {
+      const x = ((sd && sd[k]) || []).find((e) => e.name === name);
+      if (x && x.symbol) return x.symbol;
+    }
+    return WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK;
+  };
+  /** Posts-Merkmal eines einzelnen Stammdaten-Eintrags */
+  WP.wmPostsVon = (x) => (typeof x.posts === "boolean" ? x.posts : WP.POSTS_STANDARD.includes(x.name));
+  /** Wird dieses Werbemittel über Posts geplant? (Stammdaten-Feld „posts“, sonst Startwert) */
+  WP.wmPosts = (name) => {
+    const sd = WP.app && WP.app.sd;
+    for (const k of WP.WM_LISTEN) {
+      const x = ((sd && sd[k]) || []).find((e) => e.name === name);
+      if (x) return WP.wmPostsVon(x);
+    }
+    return WP.POSTS_STANDARD.includes(name);
+  };
+  /* ---------- Redaktionskalender (gemeinsam für beide Tools) ----------
+     Die Marketing-Planung nutzt ihn mit Schreibrechten (Plus-Knöpfe, Termine bearbeiten),
+     die Werbeanfragen nur lesend. Die Apps liefern die Knöpfe für Posts/Termine selbst. */
+  WP.kal = {
+    termineAm: (termine, iso) => termine.filter((t) => t.datumVon <= iso && iso <= (t.datumBis || t.datumVon)),
+    byDatum: (a, b) => (a.datum + (a.uhrzeit || "99")).localeCompare(b.datum + (b.uhrzeit || "99")),
+    monatsPosts(posts, y, m) {
+      const pre = `${y}-${String(m + 1).padStart(2, "0")}`;
+      return posts.filter((p) => p.datum.startsWith(pre)).sort(WP.kal.byDatum);
+    },
+    monatsTermine(termine, y, m) {
+      const pre = `${y}-${String(m + 1).padStart(2, "0")}`, ende = WP.isoDate(new Date(y, m + 1, 0));
+      return termine.filter((t) => t.datumVon <= ende && (t.datumBis || t.datumVon) >= `${pre}-01`).sort((a, b) => a.datumVon.localeCompare(b.datumVon));
+    },
+    /** Termin ohne Bearbeitung (Leseansicht) */
+    terminText: (t) => WP.html`<span class="k-termin art-${WP.slug(t.art)}"><span class="sr">${t.art}: </span>${t.titel}</span>`,
+    /**
+     * Monatsraster. o: { y, m, posts (bereits gefiltert), termine, postKnopf(p), terminKnopf(t, iso), schreiben }
+     * schreiben = true: Plus-Knopf je Tag zum Anlegen eines Posts.
+     */
+    monat(o) {
+      const html = WP.html, { y, m } = o;
+      const first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7;
+      const start = new Date(y, m, 1 - offset);
+      const weeks = Math.ceil((offset + new Date(y, m + 1, 0).getDate()) / 7);
+      const today = WP.today();
+      const proTag = new Map();
+      o.posts.forEach((p) => { if (!proTag.has(p.datum)) proTag.set(p.datum, []); proTag.get(p.datum).push(p); });
+      proTag.forEach((l) => l.sort(WP.kal.byDatum));
+      const terminKnopf = o.terminKnopf || WP.kal.terminText;
+      const rows = [];
+      for (let w = 0; w < weeks; w++) {
+        const cells = [];
+        for (let d = 0; d < 7; d++) {
+          const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
+          const iso = WP.isoDate(date), tm = WP.kal.termineAm(o.termine, iso), ps = proTag.get(iso) || [];
+          const cls = [date.getMonth() !== m ? "andere" : "", d >= 5 ? "we" : "", tm.some((t) => t.art === "Ferien") ? "ferien" : "", iso === today ? "heute" : ""].join(" ");
+          cells.push(html`<td class="${cls}" data-datum="${iso}">
+            <div class="tag-kopf">
+              <span class="tag-nr">${date.getDate()}<span class="sr">. ${WP.MONATE[date.getMonth()]}, ${WP.WOCHENTAGE[date.getDay()]}</span></span>
+              ${iso === today ? html`<span class="heute-text">Heute</span>` : ""}
+              ${o.schreiben ? html`<button type="button" class="tag-neu" data-a="neu" data-datum="${iso}" data-fokus="neu-${iso}"><span aria-hidden="true">+</span><span class="sr">Neuer Post am ${WP.fmtDateLong(iso)}</span></button>` : ""}
+            </div>
+            <div class="tag-eintraege">
+              ${tm.map((t) => terminKnopf(t, iso))}
+              ${ps.map(o.postKnopf)}
+            </div>
+          </td>`);
+        }
+        rows.push(html`<tr>${cells}</tr>`);
+      }
+      return html`
+        <table class="kalender ${o.schreiben ? "" : "lesend"}">
+          <caption class="sr">Monatsansicht ${WP.MONATE[m]} ${y}. ${o.schreiben ? "Klicke auf einen Tag oder das Plus, um einen Post anzulegen." : "Nur Ansicht. Wähle einen Post, um die Details zu sehen."}</caption>
+          <thead><tr>${[1, 2, 3, 4, 5, 6, 0].map((i) => html`<th scope="col"><abbr title="${WP.WOCHENTAGE[i]}">${WP.WT_KURZ[i]}</abbr></th>`)}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        ${WP.kal.legende()}`;
+    },
+    legende: () => WP.html`<div class="legende" aria-label="Legende">
+        <span><span class="legende-feld" style="background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(155,170,190,.4) 5px 10px)"></span>Ferien</span>
+        <span><span class="legende-feld" style="background:#FAB90F"></span>vhs-Termin</span>
+        <span><span class="legende-feld" style="background:#E9EDF2"></span>Wochenende</span>
+        ${WP.POST_STATUS.map((s) => WP.html`<span><span aria-hidden="true">${WP.STATUS_ICON[s]}</span> ${s}</span>`)}
+      </div>`,
+  };
+  /** erl: Eintrag aus rueckmeldung.erledigt ({am, von}) – dann grün mit Haken */
+  const erlTitel = (name, erl) => (erl ? `${name}: erledigt am ${WP.fmtTs(erl.am)}${erl.von ? ` (${erl.von})` : ""}` : name);
+  WP.wmChip = (name, erl) => WP.html`<span class="wm-chip ${erl ? "erledigt" : ""}" title="${erlTitel(name, erl)}">${erl ? WP.html`<span class="wm-ok" aria-hidden="true">✓</span>` : WP.symbol(WP.wmSymbol(name))}${name}${erl ? WP.html`<span class="sr"> (erledigt)</span>` : ""}</span>`;
+  /** erledigtMap: rueckmeldung.erledigt (optional) */
+  WP.wmChips = (arr, erledigtMap) => (arr && arr.length ? WP.html`<span class="wm-chips">${arr.map((n) => WP.wmChip(n, erledigtMap && erledigtMap[n]))}</span>` : "–");
+  /** Nur Symbole (kompakt) – Name als Tooltip und für Screenreader; erledigte grün mit Haken */
+  WP.wmIcons = (arr, erledigtMap) => (arr && arr.length ? WP.html`<span class="wm-icons"><span class="sr">Werbemittel: </span>${arr.map((n, i) => {
+    const erl = erledigtMap && erledigtMap[n];
+    return WP.html`<span class="wm-icon ${erl ? "erledigt" : ""}" title="${erlTitel(n, erl)}">${WP.symbol(WP.wmSymbol(n))}${erl ? WP.html`<span class="wm-icon-ok" aria-hidden="true">✓</span>` : ""}<span class="sr">${n}${erl ? " (erledigt)" : ""}${i < arr.length - 1 ? ", " : ""}</span></span>`;
+  })}</span>` : "");
+
+  /**
+   * Umsetzungsliste einer Anfrage: gewünschte Werbemittel + Standardwerbung (Stammdaten-Liste werbemittelMarketing)
+   * + alles, was bereits abgehakt wurde. r = Rückmeldung (oder null).
+   */
+  WP.wmUmsetzung = (a, r) => {
+    const erl = (r && r.erledigt) || {};
+    const gew = a.werbemittel || [];
+    const namen = gew.slice();
+    const add = (n) => { if (!namen.includes(n)) namen.push(n); };
+    WP.app.names("werbemittelMarketing", { aktiv: true }).forEach(add);
+    Object.keys(erl).forEach(add);
+    const liste = namen.map((name) => ({ name, gewuenscht: gew.includes(name), erledigt: erl[name] || null }));
+    return { liste, fertig: liste.filter((x) => x.erledigt).length, gesamt: liste.length };
+  };
+
+  /** Status-Reiter: Umschaltknöpfe mit Anzahl (aria-pressed) */
+  WP.statusTabs = (items, current) => WP.html`${items.map((it) => WP.html`
+    <button type="button" class="st-tab ${it.value && it.value !== "_offen" ? "st-" + WP.slug(it.value) : ""}" aria-pressed="${it.value === current}" data-status="${it.value}" data-fokus="tab-${it.value || "alle"}">
+      ${it.icon ? WP.html`<span class="badge-icon" aria-hidden="true">${it.icon}</span>` : ""}${it.label} <span class="st-zahl">${it.count}<span class="sr"> ${it.count === 1 ? "Anfrage" : "Anfragen"}</span></span>
+    </button>`)}`;
+
+  /**
+   * Chips für aktive Filter. defs: [{id, label, def, fmt}] – def = Standardwert des Feldes.
+   * Ein Klick auf einen Chip setzt das Feld zurück (Ereignis "change" wird ausgelöst).
+   */
+  WP.filterChips = function (box, defs) {
+    const wert = (el) => (el.type === "checkbox" ? el.checked : el.value);
+    const aktiv = defs.filter((d) => { const el = document.getElementById(d.id); return el && wert(el) !== (d.def == null ? (el.type === "checkbox" ? false : "") : d.def); });
+    box.innerHTML = aktiv.length ? String(WP.html`<span class="chips-label">Aktive Filter:</span>
+      ${aktiv.map((d) => {
+        const el = document.getElementById(d.id);
+        const text = d.fmt ? d.fmt(el) : el.type === "checkbox" ? "ja" : el.tagName === "SELECT" ? el.selectedOptions[0].textContent : el.value;
+        return WP.html`<button type="button" class="chip" data-chip="${d.id}" data-fokus="chip-${d.id}">${d.label}: <strong>${text}</strong><span aria-hidden="true" class="chip-x">×</span><span class="sr"> – Filter entfernen</span></button>`;
+      })}
+      <button type="button" class="btn-link klein" data-chip="__alle">Alle zurücksetzen</button>`) : "";
+    if (!box._wpBound) {
+      box._wpBound = true;
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-chip]"); if (!b) return;
+        const ids = b.dataset.chip === "__alle" ? box._defs.map((d) => d.id) : [b.dataset.chip];
+        ids.forEach((id) => {
+          const d = box._defs.find((x) => x.id === id), el = document.getElementById(id); if (!el) return;
+          if (el.type === "checkbox") el.checked = !!d.def; else el.value = d.def == null ? "" : d.def;
+          el.dispatchEvent(new Event(el.type === "search" ? "input" : "change", { bubbles: true }));
+        });
+        // Fokus nicht verlieren: auf nächsten Chip oder das Feld selbst
+        const next = box.querySelector(".chip") || document.getElementById(ids[0]);
+        if (next) next.focus();
+      });
+    }
+    box._defs = defs;
+    return aktiv.length;
+  };
+
+  WP.badge = (status, extraClass) =>
+    WP.html`<span class="badge st-${WP.slug(status)} ${extraClass || ""}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[status] || "•"}</span> ${status}</span>`;
+
+  /* ================================================================
+     3. Semesterlogik
+     ================================================================ */
+  WP.sem = {
+    /** Semester aus Datum rechnerisch: Feb–Aug = yy1, Sep–Dez = yy2, Jan = (yy-1)2 */
+    computeCode(iso) {
+      const d = WP.parseDate(iso) || new Date();
+      const yy = d.getFullYear() % 100, m = d.getMonth() + 1;
+      if (m >= 9) return `${pad(yy)}2`;
+      if (m === 1) return `${pad((yy + 99) % 100)}2`;
+      return `${pad(yy)}1`;
+    },
+    list(sd) { return ((sd && sd.semester) || []).slice().sort((a, b) => a.code.localeCompare(b.code)); },
+    forDate(sd, iso) {
+      const s = WP.sem.list(sd).find((x) => x.beginn <= iso && iso <= x.ende);
+      return s ? s.code : WP.sem.computeCode(iso);
+    },
+    current(sd) { return WP.sem.forDate(sd, WP.today()); },
+    next(code) {
+      const yy = +code.slice(0, 2), n = code.slice(2);
+      return n === "1" ? `${pad(yy)}2` : `${pad((yy + 1) % 100)}1`;
+    },
+    prev(code) {
+      const yy = +code.slice(0, 2), n = code.slice(2);
+      return n === "2" ? `${pad(yy)}1` : `${pad((yy + 99) % 100)}2`;
+    },
+    fromKursnummer(text) { const m = /^\s*(\d{2}[12])-/.exec(String(text || "")); return m ? m[1] : null; },
+    range(sd, code) {
+      const s = WP.sem.list(sd).find((x) => x.code === code);
+      if (s) return { beginn: s.beginn, ende: s.ende };
+      const yyyy = 2000 + +code.slice(0, 2);
+      return code.endsWith("1") ? { beginn: `${yyyy}-02-01`, ende: `${yyyy}-08-31` } : { beginn: `${yyyy}-09-01`, ende: `${yyyy + 1}-01-31` };
+    },
+    label(sd, code) {
+      const r = WP.sem.range(sd, code);
+      return `${code} (${WP.fmtDate(r.beginn)} – ${WP.fmtDate(r.ende)})`;
+    },
+    valid: (code) => /^\d{2}[12]$/.test(code),
+  };
+
+  /* ================================================================
+     4. Nutzer*in
+     ================================================================ */
+  WP.ls = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* Speicher gesperrt: ohne Merken weiterarbeiten */ } },
+  };
+  WP.user = {
+    name: () => (WP.ls.get("wp_name") || "").trim(),
+    setName: (n) => WP.ls.set("wp_name", String(n || "").trim()),
+    fach: () => WP.ls.get("wp_fachbereich") || "",
+    setFach: (f) => WP.ls.set("wp_fachbereich", f || ""),
+  };
+
+  /* ================================================================
+     5. IndexedDB (gemerkter Ordner) – Muster aus dem Machbarkeitstest
+     ================================================================ */
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("vhs-werbeplanung", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  WP.idbSet = async (key, val) => {
+    const db = await idb();
+    return new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  };
+  WP.idbGet = async (key) => {
+    const db = await idb();
+    return new Promise((res, rej) => { const r = db.transaction("kv").objectStore("kv").get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  };
+
+  /* ================================================================
+     6. Dateizugriff
+     ================================================================ */
+  let root = null;       // Datenordner (enthält stammdaten.json)
+  let picked = null;     // vom Menschen gewählter Ordner (kann der übergeordnete sein)
+  const CONCURRENCY = 16;
+
+  const splitPath = (p) => String(p).split("/").filter(Boolean);
+  const isNotFound = (e) => e && (e.name === "NotFoundError" || e.name === "TypeMismatchError");
+
+  WP.fs = {
+    supported: typeof window.showDirectoryPicker === "function",
+    get root() { return root; },
+    get picked() { return picked; },
+    get name() { return picked ? (root && root !== picked ? `${picked.name}\\${root.name}` : picked.name) : ""; },
+
+    async permission(h, request) {
+      const opts = { mode: "readwrite" };
+      let p = await h.queryPermission(opts);
+      if (p !== "granted" && request) p = await h.requestPermission(opts);
+      return p;
+    },
+    pick() { return window.showDirectoryPicker({ id: "vhs-werbeplanung", mode: "readwrite" }); },
+
+    /** Prüft, ob im gewählten Ordner (oder dessen Unterordner „daten“) bereits Daten liegen. */
+    async resolve(h) {
+      const has = async (dir, name, kind) => {
+        try { kind === "dir" ? await dir.getDirectoryHandle(name) : await dir.getFileHandle(name); return true; }
+        catch (e) { if (isNotFound(e)) return false; throw e; }
+      };
+      if (await has(h, "stammdaten.json")) return { root: h, neu: false };
+      if (await has(h, "daten", "dir")) {
+        const sub = await h.getDirectoryHandle("daten");
+        if (await has(sub, "stammdaten.json")) return { root: sub, neu: false };
+      }
+      if (await has(h, "anfragen", "dir")) return { root: h, neu: false, ohneStammdaten: true };
+      return { root: h, neu: true };
+    },
+    use(pickedHandle, rootHandle) { picked = pickedHandle; root = rootHandle; },
+
+    async dir(path, create) {
+      let d = root;
+      for (const p of splitPath(path)) {
+        try { d = await d.getDirectoryHandle(p, { create: !!create }); }
+        catch (e) { if (!create && isNotFound(e)) return null; throw e; }
+      }
+      return d;
+    },
+    async readJSON(path) {
+      const parts = splitPath(path), name = parts.pop();
+      const d = await WP.fs.dir(parts.join("/"), false);
+      if (!d) { const e = new Error("Ordner nicht gefunden"); e.name = "NotFoundError"; throw e; }
+      const f = await (await d.getFileHandle(name)).getFile();
+      return { data: JSON.parse((await f.text()).replace(/^﻿/, "")), lastModified: f.lastModified };
+    },
+    async tryReadJSON(path) {
+      try { return await WP.fs.readJSON(path); } catch (e) { if (isNotFound(e)) return null; throw e; }
+    },
+    async writeJSON(path, obj) {
+      const parts = splitPath(path), name = parts.pop();
+      const d = await WP.fs.dir(parts.join("/"), true);
+      const fh = await d.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(JSON.stringify(obj, null, 2));
+      await w.close();
+    },
+    async remove(path) {
+      const parts = splitPath(path), name = parts.pop();
+      const d = await WP.fs.dir(parts.join("/"), false);
+      if (d) { try { await d.removeEntry(name); } catch (e) { if (!isNotFound(e)) throw e; } }
+    },
+    async listFiles(dirPath) {
+      const d = await WP.fs.dir(dirPath, false);
+      if (!d) return [];
+      const out = [];
+      for await (const [name, h] of d.entries()) {
+        if (h.kind === "file" && name.toLowerCase().endsWith(".json")) out.push({ name, handle: h, path: `${dirPath}/${name}` });
+      }
+      return out;
+    },
+    async listDirs(dirPath) {
+      const d = await WP.fs.dir(dirPath, false);
+      if (!d) return [];
+      const out = [];
+      for await (const [name, h] of d.entries()) if (h.kind === "directory") out.push(name);
+      return out.sort();
+    },
+  };
+
+  /* ================================================================
+     7. Datensätze
+     ================================================================ */
+  /** Hängt Ablagepfad und geladene Version unsichtbar an (werden nicht mitgespeichert). */
+  function attach(rec, path, version) {
+    Object.defineProperty(rec, "_path", { value: path, writable: true, enumerable: false, configurable: true });
+    Object.defineProperty(rec, "_v", { value: version, writable: true, enumerable: false, configurable: true });
+    return rec;
+  }
+  WP.attach = attach;
+
+  class ConflictError extends Error {
+    constructor(current, path) { super("Konflikt"); this.name = "ConflictError"; this.current = current; this.path = path; }
+  }
+  WP.ConflictError = ConflictError;
+
+  /** Liest viele Dateien parallel (max. 16 gleichzeitig). Defekte Dateien landen in errors. */
+  async function readMany(files, onProgress) {
+    const ok = [], errors = []; let next = 0, done = 0;
+    async function worker() {
+      while (next < files.length) {
+        const f = files[next++];
+        try {
+          const text = await (await f.handle.getFile()).text();
+          let data;
+          try { data = JSON.parse(text.replace(/^﻿/, "")); }
+          catch (e) { const er = new Error("Die Datei enthält kein gültiges JSON."); er.userText = er.message; er.detail = e.message; throw er; }
+          if (!data || typeof data !== "object" || typeof data.id !== "string") {
+            const er = new Error("Die Datei hat nicht das erwartete Format (Feld „id“ fehlt)."); er.userText = er.message; throw er;
+          }
+          attach(data, f.path, data.version);
+          ok.push({ kind: f.kind, rec: data });
+        } catch (e) {
+          errors.push({ path: f.path, text: e.userText || "Die Datei konnte nicht gelesen werden.", detail: e.detail || WP.errText(e) });
+        }
+        done++;
+        if (onProgress) onProgress(done, files.length);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker));
+    return { ok, errors };
+  }
+
+  // Mindestfelder je Sammlung – fehlen sie, wird die Datei übersprungen und gemeldet.
+  const PFLICHT = {
+    anfragen: ["titel", "semester", "fachbereich"],
+    posts: ["datum", "thema"],
+    termine: ["datumVon", "titel"],
+    ideen: ["titel"],
+  };
+  const LISTENFELDER = ["kursnummern", "werbemittel", "kanaele"];
+
+  WP.data = {
+    /**
+     * Lädt mehrere Sammlungen auf einmal.
+     * opts: { semesters:[], years:[], termineYears:[], ideen:bool, onProgress }
+     */
+    async loadBundle(opts) {
+      const dirs = [];
+      (opts.semesters || []).forEach((s) => dirs.push(["anfragen", `anfragen/${s}`], ["rueckmeldungen", `rueckmeldungen/${s}`]));
+      (opts.years || []).forEach((y) => dirs.push(["posts", `posts/${y}`]));
+      (opts.termineYears || []).forEach((y) => dirs.push(["termine", `termine/${y}`]));
+      if (opts.ideen) dirs.push(["ideen", "ideen"]);
+      const errors = [];
+      const lists = await Promise.all(dirs.map(async ([kind, p]) => {
+        try { return (await WP.fs.listFiles(p)).map((f) => Object.assign(f, { kind })); }
+        catch (e) { errors.push({ path: p, text: "Der Ordner konnte nicht gelesen werden.", detail: WP.errText(e) }); return []; }
+      }));
+      const files = lists.flat();
+      const res = await readMany(files, opts.onProgress);
+      errors.push(...res.errors);
+      const out = { anfragen: [], rueckmeldungen: [], posts: [], termine: [], ideen: [], errors, dateien: files.length };
+      const seen = {};
+      for (const { kind, rec } of res.ok) {
+        const fehlt = (PFLICHT[kind] || []).filter((k) => typeof rec[k] !== "string" || !rec[k]);
+        if (fehlt.length) {
+          errors.push({ path: rec._path, text: `Der Eintrag ist unvollständig (fehlt: ${fehlt.join(", ")}).`, detail: "" });
+          continue;
+        }
+        for (const k of LISTENFELDER) if (k in rec && !Array.isArray(rec[k])) rec[k] = rec[k] ? [String(rec[k])] : [];
+        // Doppelte id (z. B. nach abgebrochenem Verschieben): höhere Version gewinnt
+        const key = kind + ":" + rec.id;
+        if (seen[key]) {
+          if ((rec.version || 0) <= (seen[key].version || 0)) continue;
+          out[kind].splice(out[kind].indexOf(seen[key]), 1);
+        }
+        seen[key] = rec;
+        out[kind].push(rec);
+      }
+      return out;
+    },
+
+    /**
+     * Speichert einen Datensatz mit Konflikterkennung.
+     * { path: Zielpfad, data: Felder, base: geladener Datensatz oder null (neu) }
+     * Liegt base unter einem anderen Pfad (Semester/Jahr geändert), wird die Datei verschoben.
+     */
+    async save({ path, data, base }) {
+      const oldPath = base ? base._path : null;
+      const checkPath = oldPath || path;
+      const cur = await WP.fs.tryReadJSON(checkPath); // unmittelbar vor dem Speichern neu lesen
+      if (base) {
+        if (!cur) throw new ConflictError(null, checkPath);
+        if ((cur.data.version || 0) !== (base._v || 0)) throw new ConflictError(cur.data, checkPath);
+      } else if (cur) {
+        throw new ConflictError(cur.data, checkPath); // jemand hat diesen Eintrag gerade angelegt
+      }
+      const now = new Date().toISOString(), who = WP.user.name() || "unbekannt";
+      const out = Object.assign({}, base ? JSON.parse(JSON.stringify(base)) : {}, data);
+      if (!out.id) out.id = WP.uid();
+      if (!base) { out.erstelltVon = who; out.erstelltAm = now; }
+      out.version = (base ? base._v || 0 : 0) + 1;
+      out.geaendertVon = who;
+      out.geaendertAm = now;
+      if (typeof out.geloescht !== "boolean") out.geloescht = false;
+      await WP.fs.writeJSON(path, out);
+      if (oldPath && oldPath !== path) {
+        try { await WP.fs.remove(oldPath); } catch (e) { /* alte Datei bleibt; beim Laden gewinnt die höhere Version */ }
+      }
+      return attach(out, path, out.version);
+    },
+
+    softDelete(base, geloescht = true) { return WP.data.save({ path: base._path, data: { geloescht }, base }); },
+  };
+
+  /* ================================================================
+     8. Oberflächen-Bausteine
+     ================================================================ */
+  WP.errText = (e) => (e ? `${e.name || "Fehler"}: ${e.message || e}` : "");
+  WP.friendly = function (e) {
+    switch (e && e.name) {
+      case "NotAllowedError":
+      case "SecurityError": return "Chrome hat den Zugriff auf den Datenordner nicht erlaubt. Bitte verbinde den Ordner erneut und wähle „Dateien bearbeiten“.";
+      case "NotFoundError": return "Eine Datei oder ein Ordner wurde nicht gefunden. Vielleicht ist das Netzlaufwerk gerade nicht erreichbar.";
+      case "NoModificationAllowedError":
+      case "InvalidStateError": return "Die Datei ist gerade gesperrt. Bitte versuche es in einem Moment noch einmal.";
+      case "QuotaExceededError": return "Auf dem Laufwerk ist nicht genügend Speicherplatz frei.";
+      case "NetworkError": return "Das Netzlaufwerk ist gerade nicht erreichbar. Bitte prüfe die Verbindung und versuche es noch einmal.";
+      default: return "Es ist ein unerwarteter Fehler aufgetreten.";
+    }
+  };
+
+  const html = WP.html;
+  const MELDUNG_ICON = { info: "i", success: "✓", warn: "!", error: "!" };
+  WP.ui = {};
+
+  /** Meldung im Hinweisbereich. type: info | success | warn | error */
+  WP.ui.message = function ({ type = "info", text, details, keep }) {
+    const box = document.getElementById("meldungen");
+    if (!box) return;
+    const el = document.createElement("div");
+    el.className = `meldung meldung-${type}`;
+    el.innerHTML = String(html`
+      <span class="meldung-icon" aria-hidden="true">${MELDUNG_ICON[type]}</span>
+      <div class="meldung-text">
+        <p>${text}</p>
+        ${details ? html`<details><summary>Technische Details</summary><pre>${details}</pre></details>` : ""}
+      </div>
+      <button type="button" class="btn-icon meldung-zu"><span aria-hidden="true">×</span><span class="sr">Meldung schließen</span></button>`);
+    el.querySelector(".meldung-zu").addEventListener("click", () => el.remove());
+    box.prepend(el);
+    while (box.children.length > 5) box.lastElementChild.remove();
+    // Erfolg und Info verschwinden von selbst, Warnungen und Fehler bleiben bis zum Schließen
+    if ((type === "success" || type === "info") && !keep) setTimeout(() => el.remove(), type === "success" ? 6000 : 10000);
+    return el;
+  };
+  WP.ui.error = (text, e) => WP.ui.message({ type: "error", text: text + " " + (e ? WP.friendly(e) : ""), details: e ? `${WP.errText(e)}\n${e.stack || ""}` : null });
+  WP.ui.success = (text) => WP.ui.message({ type: "success", text });
+
+  /** Übersprungene Dateien: kleiner Hinweis in der Kopfzeile, Einzelheiten per Klick. */
+  WP.ui.fileErrors = function (errors) {
+    WP.ui._fileErrors = errors || [];
+    const btn = document.getElementById("btn-dateifehler");
+    if (!btn) return;
+    const n = WP.ui._fileErrors.length;
+    btn.hidden = !n;
+    btn.innerHTML = String(html`<span aria-hidden="true">⚠</span> ${n === 1 ? "1 Datei" : `${n} Dateien`} übersprungen<span class="sr"> – Einzelheiten anzeigen</span>`);
+  };
+  WP.ui.showFileErrors = function () {
+    const errors = WP.ui._fileErrors || [];
+    const dlg = tempDialog(html`
+      <div class="dlg-kopf"><h2 id="dlg-df-h">Übersprungene Dateien</h2></div>
+      <div class="dlg-inhalt">
+        <p>${errors.length === 1 ? "Eine Datei wurde" : `${errors.length} Dateien wurden`} beim Laden übersprungen, weil sie beschädigt oder nicht lesbar ${errors.length === 1 ? "ist" : "sind"}. Alle anderen Einträge sind vollständig geladen.</p>
+        <p class="klein gedimmt">Bitte gib diese Liste an die Administration weiter. Die Dateien liegen im Datenordner unter dem angegebenen Pfad.</p>
+        <ul>${errors.map((e) => html`<li><code>${e.path}</code>: ${e.text}${e.detail ? html`<br><small class="gedimmt">${e.detail}</small>` : ""}</li>`)}</ul>
+      </div>
+      <div class="dlg-fuss"><button type="button" class="btn-prim" autofocus>Schließen</button></div>`, "dlg-mittel");
+    dlg.setAttribute("aria-labelledby", "dlg-df-h");
+    dlg.querySelector(".dlg-fuss button").onclick = () => dlg.close();
+    WP.ui.open(dlg);
+  };
+
+  /** Ladehinweis ein-/ausblenden */
+  WP.ui.loading = function (on, text) {
+    const el = document.getElementById("ladehinweis");
+    if (!el) return;
+    if (on) { el.hidden = false; el.querySelector(".lade-text").textContent = text || "Daten werden geladen …"; el.querySelector(".lade-fortschritt").textContent = ""; }
+    else el.hidden = true;
+  };
+  WP.ui.progress = function (done, total) {
+    const el = document.querySelector("#ladehinweis .lade-fortschritt");
+    if (el) el.textContent = total ? `${done} von ${total} Dateien` : "";
+  };
+
+  // ---------- Dialoge ----------
+  // Fokus nach dem Schließen zurück auf den auslösenden Knopf setzen.
+  document.addEventListener("close", (ev) => {
+    const dlg = ev.target;
+    if (!(dlg instanceof HTMLDialogElement)) return;
+    let target = dlg._opener;
+    if (target && !target.isConnected && target.id) target = document.getElementById(target.id);
+    if ((!target || !target.isConnected) && dlg._openerKey) target = document.querySelector(`[data-fokus="${CSS.escape(dlg._openerKey)}"]`);
+    if (target && target.isConnected) target.focus();
+    if (dlg.dataset.temp) dlg.remove();
+  }, true);
+
+  WP.ui.open = function (dlg, focusEl) {
+    const a = document.activeElement;
+    dlg._opener = a && a !== document.body ? a : null;
+    dlg._openerKey = a && a.dataset ? a.dataset.fokus : null;
+    if (!dlg.open) dlg.showModal();
+    const f = focusEl || dlg.querySelector("[autofocus]") || dlg.querySelector("input:not([type=hidden]):not([disabled]), select, textarea, button");
+    if (f) f.focus();
+  };
+  WP.ui.anyDialogOpen = () => !!document.querySelector("dialog[open]");
+
+  function tempDialog(inner, cls) {
+    const dlg = document.createElement("dialog");
+    dlg.dataset.temp = "1";
+    dlg.className = "dlg " + (cls || "dlg-klein");
+    dlg.innerHTML = String(inner);
+    document.body.appendChild(dlg);
+    return dlg;
+  }
+
+  /** Rückfrage. Liefert true/false. */
+  WP.ui.confirm = function ({ title, text, ok = "OK", cancel = "Abbrechen", danger = false }) {
+    return new Promise((resolve) => {
+      const id = "c" + Math.random().toString(36).slice(2);
+      const dlg = tempDialog(html`
+        <div class="dlg-kopf"><h2 id="${id}">${title}</h2></div>
+        <div class="dlg-inhalt">${Array.isArray(text) ? text.map((t) => html`<p>${t}</p>`) : html`<p>${text}</p>`}</div>
+        <div class="dlg-fuss">
+          <button type="button" class="${danger ? "btn-gefahr" : "btn-prim"}" data-a="ok">${ok}</button>
+          <button type="button" class="btn-sek" data-a="cancel" autofocus>${cancel}</button>
+        </div>`);
+      dlg.setAttribute("aria-labelledby", id);
+      let result = false;
+      dlg.addEventListener("click", (e) => { const a = e.target.closest("[data-a]"); if (!a) return; result = a.dataset.a === "ok"; dlg.close(); });
+      dlg.addEventListener("close", () => resolve(result));
+      WP.ui.open(dlg);
+    });
+  };
+
+  /** Hinweis ohne Auswahl */
+  WP.ui.alert = function ({ title, text }) {
+    return new Promise((resolve) => {
+      const id = "a" + Math.random().toString(36).slice(2);
+      const dlg = tempDialog(html`
+        <div class="dlg-kopf"><h2 id="${id}">${title}</h2></div>
+        <div class="dlg-inhalt">${Array.isArray(text) ? text.map((t) => html`<p>${t}</p>`) : html`<p>${text}</p>`}</div>
+        <div class="dlg-fuss"><button type="button" class="btn-prim" autofocus>OK</button></div>`);
+      dlg.setAttribute("aria-labelledby", id);
+      dlg.querySelector("button").onclick = () => dlg.close();
+      dlg.addEventListener("close", () => resolve());
+      WP.ui.open(dlg);
+    });
+  };
+
+  WP.fmtValue = function (v) {
+    if (v === true) return "ja";
+    if (v === false) return "nein";
+    if (Array.isArray(v)) return v.join(", ");
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return WP.fmtDate(v);
+    return v == null || v === "" ? "–" : String(v);
+  };
+  const same = (a, b) => JSON.stringify(a == null ? "" : a) === JSON.stringify(b == null ? "" : b);
+  WP.diffFields = function (alt, neu, fields) {
+    return fields.filter(([k]) => !same(alt ? alt[k] : undefined, neu ? neu[k] : undefined))
+      .map(([k, label]) => ({ key: k, label, alt: WP.fmtValue(alt ? alt[k] : ""), neu: WP.fmtValue(neu ? neu[k] : "") }));
+  };
+  WP.diffTable = (rows, hAlt, hNeu) => html`
+    <table class="tabelle diff">
+      <thead><tr><th scope="col">Feld</th><th scope="col">${hAlt}</th><th scope="col">${hNeu}</th></tr></thead>
+      <tbody>${rows.map((r) => html`<tr><th scope="row">${r.label}</th><td>${r.alt}</td><td>${r.neu}</td></tr>`)}</tbody>
+    </table>`;
+
+  /**
+   * Konflikt-Dialog. Liefert "reload" oder "cancel".
+   * err: ConflictError, mine: Felder, die gespeichert werden sollten, fields: [[key,label]]
+   */
+  WP.ui.conflict = function ({ err, mine, fields }) {
+    return new Promise((resolve) => {
+      const cur = err.current;
+      const id = "k" + Math.random().toString(36).slice(2);
+      const diffs = cur ? WP.diffFields(cur, mine, fields) : [];
+      const text = cur
+        ? `Dieser Eintrag wurde zwischenzeitlich von ${cur.geaendertVon || "einer anderen Person"} geändert (${WP.fmtTs(cur.geaendertAm)}). Deine Änderungen wurden nicht gespeichert, damit nichts überschrieben wird.`
+        : "Dieser Eintrag wurde zwischenzeitlich verschoben oder ist nicht mehr vorhanden. Deine Änderungen wurden nicht gespeichert.";
+      const dlg = tempDialog(html`
+        <div class="dlg-kopf"><h2 id="${id}"><span aria-hidden="true">⚠</span> Eintrag wurde zwischenzeitlich geändert</h2></div>
+        <div class="dlg-inhalt">
+          <p>${text}</p>
+          <p>Mit „Neu laden“ siehst du den aktuellen Stand. Deine Eingaben kannst du danach erneut eintragen.</p>
+          <div class="konflikt-diff" hidden tabindex="-1">
+            <h3>Deine nicht gespeicherten Änderungen</h3>
+            ${diffs.length ? WP.diffTable(diffs, "Aktuell gespeichert", "Deine Eingabe") : html`<p>Es gibt keine inhaltlichen Unterschiede.</p>`}
+          </div>
+        </div>
+        <div class="dlg-fuss">
+          <button type="button" class="btn-prim" data-a="reload">Neu laden</button>
+          ${cur ? html`<button type="button" class="btn-sek" data-a="show">Meine Änderungen anzeigen</button>` : ""}
+          <button type="button" class="btn-sek" data-a="cancel">Schließen</button>
+        </div>`, "dlg-mittel");
+      dlg.setAttribute("aria-labelledby", id);
+      dlg.setAttribute("role", "alertdialog");
+      let result = "cancel";
+      dlg.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-a]"); if (!a) return;
+        if (a.dataset.a === "show") { const d = dlg.querySelector(".konflikt-diff"); d.hidden = false; d.focus(); a.remove(); return; }
+        result = a.dataset.a; dlg.close();
+      });
+      dlg.addEventListener("close", () => resolve(result));
+      WP.ui.open(dlg, dlg.querySelector('[data-a="reload"]'));
+    });
+  };
+
+  /** Name (und ggf. Standard-Fachbereich) abfragen */
+  WP.ui.askName = function ({ withFach, fachbereiche, allowCancel }) {
+    return new Promise((resolve) => {
+      const dlg = tempDialog(html`
+        <form method="dialog" novalidate>
+          <div class="dlg-kopf"><h2 id="dlg-name-h">Wer arbeitet hier?</h2></div>
+          <div class="dlg-inhalt">
+            <p>Dein Name wird bei jedem Eintrag gespeichert, den du anlegst oder änderst. So sehen alle, wer was bearbeitet hat. Er wird nur in diesem Browser gemerkt und ist jederzeit änderbar.</p>
+            <div class="fehlerliste" hidden tabindex="-1"></div>
+            <div class="feld">
+              <label for="dlg-name-in">Dein Name <span class="pflicht">(Pflichtfeld)</span></label>
+              <input id="dlg-name-in" name="name" type="text" autocomplete="name" required value="${WP.user.name()}">
+            </div>
+            ${withFach ? html`
+            <div class="feld">
+              <label for="dlg-fach-in">Dein Fachbereich <span class="pflicht">(Pflichtfeld)</span></label>
+              <span class="hilfe" id="dlg-fach-hilfe">Wird bei neuen Anfragen vorausgewählt und als Filter genutzt.</span>
+              <select id="dlg-fach-in" name="fach" required aria-describedby="dlg-fach-hilfe">
+                <option value="">Bitte wählen</option>
+                ${fachbereiche.map((f) => html`<option ${f === WP.user.fach() ? "selected" : ""}>${f}</option>`)}
+              </select>
+            </div>` : ""}
+          </div>
+          <div class="dlg-fuss">
+            <button type="submit" class="btn-prim" value="ok">Übernehmen</button>
+            ${allowCancel ? html`<button type="button" class="btn-sek" data-a="cancel">Abbrechen</button>` : ""}
+          </div>
+        </form>`);
+      dlg.setAttribute("aria-labelledby", "dlg-name-h");
+      const form = dlg.querySelector("form");
+      let ok = false;
+      if (!allowCancel) dlg.addEventListener("cancel", (e) => e.preventDefault());
+      const cancelBtn = dlg.querySelector('[data-a="cancel"]');
+      if (cancelBtn) cancelBtn.onclick = () => dlg.close();
+      form.addEventListener("submit", (e) => {
+        WP.form.clear(form);
+        const errs = [];
+        const n = form.elements.name;
+        if (!n.value.trim()) errs.push({ el: n, msg: "Bitte gib deinen Namen ein." });
+        if (withFach && !form.elements.fach.value) errs.push({ el: form.elements.fach, msg: "Bitte wähle deinen Fachbereich." });
+        if (errs.length) { e.preventDefault(); WP.form.show(form, errs); return; }
+        WP.user.setName(n.value);
+        if (withFach) WP.user.setFach(form.elements.fach.value);
+        ok = true;
+      });
+      dlg.addEventListener("close", () => resolve(ok));
+      WP.ui.open(dlg);
+    });
+  };
+
+  /**
+   * Symbol auswählen (Radiogruppe: Pfeiltasten wechseln, Suche filtert).
+   * Liefert die id des Symbols oder null bei Abbruch.
+   */
+  WP.ui.pickSymbol = function ({ titel, aktuell }) {
+    return new Promise((resolve) => {
+      const dlg = tempDialog(html`
+        <form method="dialog" novalidate>
+          <div class="dlg-kopf"><h2 id="dlg-sym-h">${titel}</h2>
+            <button type="button" class="btn-icon" data-a="cancel"><span aria-hidden="true">×</span><span class="sr">Abbrechen</span></button></div>
+          <div class="dlg-inhalt">
+            <div class="feld">
+              <label for="dlg-sym-suche">Symbol suchen</label>
+              <span class="hilfe" id="dlg-sym-hilfe">z. B. „Plakat“, „Video“, „Mail“. Mit den Pfeiltasten wählst du in der Liste.</span>
+              <input type="search" id="dlg-sym-suche" aria-describedby="dlg-sym-hilfe" autocomplete="off">
+            </div>
+            <p class="treffer" id="dlg-sym-treffer" role="status"></p>
+            <fieldset class="symbol-feld">
+              <legend class="sr">Verfügbare Symbole</legend>
+              <div class="symbol-raster">
+                ${WP.symbolListe().map((s) => html`
+                <label class="symbol-opt" data-such="${(s.label + " " + s.id).toLowerCase()}">
+                  <input type="radio" name="sym" value="${s.id}" ${s.id === aktuell ? "checked" : ""}>
+                  ${WP.symbol(s.id, "sym-gross")}<span>${s.label}</span>
+                </label>`)}
+              </div>
+            </fieldset>
+          </div>
+          <div class="dlg-fuss">
+            <button type="submit" class="btn-prim">Übernehmen</button>
+            <button type="button" class="btn-sek" data-a="cancel">Abbrechen</button>
+          </div>
+        </form>`, "dlg-mittel");
+      dlg.setAttribute("aria-labelledby", "dlg-sym-h");
+      const form = dlg.querySelector("form"), suche = dlg.querySelector("#dlg-sym-suche");
+      let result = null;
+      const filtern = () => {
+        const q = suche.value.trim().toLowerCase();
+        let n = 0;
+        WP.$$(".symbol-opt", dlg).forEach((l) => { const sicht = !q || l.dataset.such.includes(q); l.hidden = !sicht; if (sicht) n++; });
+        dlg.querySelector("#dlg-sym-treffer").textContent = `${n} ${n === 1 ? "Symbol" : "Symbole"} gefunden.`;
+      };
+      suche.addEventListener("input", filtern);
+      filtern();
+      // Ergebnis sofort liefern – das „close“-Ereignis eines Dialogs kommt erst als spätere Aufgabe
+      dlg.addEventListener("click", (e) => { if (e.target.closest('[data-a="cancel"]')) { resolve(null); dlg.close(); } });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const c = form.querySelector('input[name="sym"]:checked');
+        result = c ? c.value : null;
+        resolve(result);
+        dlg.close();
+      });
+      dlg.addEventListener("close", () => resolve(result)); // Esc-Taste
+      WP.ui.open(dlg, suche);
+      const sel = form.querySelector('input[name="sym"]:checked');
+      if (sel) sel.closest("label").scrollIntoView({ block: "nearest" });
+    });
+  };
+
+  // ---------- Formularfehler (WCAG 3.3.1 / 3.3.3) ----------
+  WP.form = {
+    clear(form) {
+      WP.$$(".fehlertext", form).forEach((p) => p.remove());
+      WP.$$("[aria-invalid]", form).forEach((el) => {
+        el.removeAttribute("aria-invalid");
+        if (el.dataset.descOrig != null) { el.setAttribute("aria-describedby", el.dataset.descOrig); if (!el.dataset.descOrig) el.removeAttribute("aria-describedby"); delete el.dataset.descOrig; }
+      });
+      const box = WP.$(".fehlerliste", form);
+      if (box) { box.hidden = true; box.innerHTML = ""; }
+    },
+    /** errs: [{el, msg}] – el kann Eingabefeld oder fieldset sein */
+    show(form, errs) {
+      for (const { el, msg } of errs) {
+        const id = (el.id || el.name || "f") + "-fehler";
+        const p = document.createElement("p");
+        p.className = "fehlertext"; p.id = id;
+        p.innerHTML = String(html`<span aria-hidden="true">✕ </span>${msg}`);
+        if (el.tagName === "FIELDSET") el.querySelector("legend").after(p);
+        else el.before(p);
+        el.dataset.descOrig = el.getAttribute("aria-describedby") || "";
+        el.setAttribute("aria-describedby", (el.dataset.descOrig + " " + id).trim());
+        el.setAttribute("aria-invalid", "true");
+      }
+      const box = WP.$(".fehlerliste", form);
+      if (box) {
+        box.hidden = false;
+        box.innerHTML = String(html`<h3>Bitte prüfe deine Eingaben (${errs.length})</h3>
+          <ul>${errs.map((e) => html`<li><a href="#${e.el.id || ""}" data-ziel="${e.el.id || ""}">${e.msg}</a></li>`)}</ul>`);
+        WP.$$("a", box).forEach((a) => a.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          const t = document.getElementById(a.dataset.ziel);
+          if (t) (t.tagName === "FIELDSET" ? t.querySelector("input,select,textarea") : t).focus();
+        }));
+        box.focus();
+      } else if (errs[0]) errs[0].el.focus();
+    },
+  };
+
+  /* ================================================================
+     9. Export
+     ================================================================ */
+  WP.csv = function (header, rows) {
+    const q = (v) => {
+      v = v == null ? "" : String(v);
+      if (/^[=+@\t]/.test(v) || /^-[^\d]/.test(v)) v = "'" + v; // Excel-Formeln verhindern
+      return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    return "﻿" + [header, ...rows].map((r) => r.map(q).join(";")).join("\r\n");
+  };
+  WP.download = function (filename, content, type) {
+    const blob = new Blob([content], { type: type || "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  WP.stamp = () => { const d = new Date(); return `${WP.isoDate(d)}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+
+  /* ================================================================
+    10. Anwendungsrahmen
+     ================================================================ */
+  WP.app = {
+    sd: null,           // Stammdaten (mit _path/_v)
+    cfg: null,
+    stand: null,
+    busy: false,
+
+    /** Stammdaten-Listen: nur Namen, optional nur aktive (plus bereits gewählter Wert). */
+    names(listKey, opts) {
+      const list = (WP.app.sd && WP.app.sd[listKey]) || [];
+      const keep = opts && opts.keep ? [].concat(opts.keep) : [];
+      return list.filter((x) => !opts || !opts.aktiv || x.aktiv !== false || keep.includes(x.name)).map((x) => x.name);
+    },
+    /** Werbemittel für Filter: Stammdaten-Liste plus alles, was in Anfragen tatsächlich vorkommt
+        (z. B. „Presse“ aus der Zeit, als es noch wählbar war). */
+    wmFilterNamen(anfragen) {
+      const namen = WP.app.names("werbemittel");
+      for (const a of anfragen || []) for (const w of a.werbemittel || []) if (!namen.includes(w)) namen.push(w);
+      return namen;
+    },
+    farbe(fachbereich) {
+      const f = ((WP.app.sd && WP.app.sd.fachbereiche) || []).find((x) => x.name === fachbereich);
+      return f ? f.farbe || "blau" : "blau";
+    },
+
+    async start(cfg) {
+      WP.app.cfg = cfg;
+      window.addEventListener("unhandledrejection", (e) => WP.ui.error("Es ist ein unerwarteter Fehler aufgetreten.", e.reason));
+      WP.$("#btn-verbinden").addEventListener("click", () => WP.app.pickFolder());
+      WP.$("#btn-refresh").addEventListener("click", () => WP.app.refresh());
+      WP.$("#btn-dateifehler").addEventListener("click", () => WP.ui.showFileErrors());
+
+      // Einstellungsmenü (Disclosure): Name und Datenordner
+      const menuBtn = WP.$("#btn-einstellungen"), menu = WP.$("#einstellungen");
+      const setMenu = (offen, fokusZurueck) => {
+        menu.hidden = !offen; menuBtn.setAttribute("aria-expanded", offen);
+        if (!offen && fokusZurueck) menuBtn.focus();
+      };
+      menuBtn.addEventListener("click", () => setMenu(menu.hidden));
+      menu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); setMenu(false, true); } });
+      document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest(".menue")) setMenu(false); });
+      document.addEventListener("focusin", (e) => { if (!menu.hidden && !e.target.closest(".menue")) setMenu(false); });
+      WP.$("#btn-name").addEventListener("click", () => { setMenu(false, true); WP.app.changeName(); });
+      WP.$("#btn-ordner").addEventListener("click", () => { setMenu(false, true); WP.app.pickFolder(); });
+
+      if (!WP.fs.supported) { WP.app.showStart("unsupported"); return; }
+      let h = null;
+      try { h = await WP.idbGet("datenordner"); } catch (e) { /* kein Browser-Speicher */ }
+      if (!h) { WP.app.showStart("neu"); return; }
+      try {
+        if ((await WP.fs.permission(h, false)) === "granted") { await WP.app.connect(h); return; }
+      } catch (e) { /* Laufwerk nicht erreichbar – Startseite zeigen */ }
+      WP.app.showStart("resume", h);
+    },
+
+    showStart(mode, handle) {
+      WP.$("#startseite").hidden = false;
+      WP.$("#app").hidden = true;
+      WP.$("#kopf-info").hidden = true;
+      const nav = WP.$("#hauptnav"); if (nav) nav.hidden = true;
+      WP.$("#start-unsupported").hidden = mode !== "unsupported";
+      WP.$("#start-aktionen").hidden = mode === "unsupported";
+      const resume = WP.$("#btn-resume");
+      if (mode === "resume" && handle) {
+        resume.hidden = false;
+        resume.textContent = `Weiter mit Ordner „${handle.name}“`;
+        resume.onclick = async () => {
+          try {
+            if ((await WP.fs.permission(handle, true)) !== "granted") {
+              WP.ui.message({ type: "warn", text: "Ohne die Erlaubnis „Dateien bearbeiten“ kann das Tool nicht arbeiten. Bitte versuche es erneut oder wähle den Ordner neu aus." });
+              return;
+            }
+            await WP.app.connect(handle);
+          } catch (e) { WP.ui.error("Der gemerkte Ordner konnte nicht geöffnet werden.", e); }
+        };
+        resume.focus();
+      } else resume.hidden = true;
+    },
+
+    async pickFolder() {
+      let h;
+      try { h = await WP.fs.pick(); }
+      catch (e) { if (e.name === "AbortError") return; WP.ui.error("Der Ordner konnte nicht ausgewählt werden.", e); return; }
+      try {
+        if ((await WP.fs.permission(h, true)) !== "granted") {
+          WP.ui.message({ type: "warn", text: "Ohne die Erlaubnis „Dateien bearbeiten“ kann das Tool nicht arbeiten. Bitte wähle den Ordner erneut und bestätige die Rückfrage von Chrome." });
+          return;
+        }
+        await WP.app.connect(h);
+      } catch (e) { WP.ui.error("Der Ordner konnte nicht verbunden werden.", e); }
+    },
+
+    async connect(h) {
+      const r = await WP.fs.resolve(h);
+      if (r.neu) {
+        const ok = await WP.ui.confirm({
+          title: "Neuen Datenordner einrichten?",
+          text: [`Im Ordner „${h.name}“ wurden noch keine Daten der Werbeplanung gefunden.`,
+            "Soll er als neuer Datenordner eingerichtet werden? Dabei wird die Datei „stammdaten.json“ mit den Startwerten angelegt.",
+            "Wenn eure Daten schon an anderer Stelle liegen, wähle „Abbrechen“ und dann den richtigen Ordner (meist „daten“)."],
+          ok: "Einrichten", cancel: "Abbrechen",
+        });
+        if (!ok) return;
+      }
+      WP.fs.use(h, r.root);
+      if (r.neu || r.ohneStammdaten) {
+        await WP.fs.writeJSON("stammdaten.json", Object.assign(WP.defaultStammdaten(), {
+          version: 1, erstelltVon: WP.user.name() || "unbekannt", erstelltAm: new Date().toISOString(),
+          geaendertVon: WP.user.name() || "unbekannt", geaendertAm: new Date().toISOString(), geloescht: false,
+        }));
+      }
+      // Merken ist Komfort: läuft im Hintergrund und blockiert den Start nie
+      WP.idbSet("datenordner", h).catch(() => { /* Ordner muss dann jedes Mal neu gewählt werden */ });
+
+      WP.$("#startseite").hidden = true;
+      WP.$("#app").hidden = false;
+      WP.$("#kopf-info").hidden = false;
+      const nav = WP.$("#hauptnav"); if (nav) nav.hidden = false;
+      WP.$("#info-ordner").textContent = WP.fs.name;
+
+      await WP.app.loadStammdaten();
+      if (!WP.user.name() || (WP.app.cfg.withFach && !WP.user.fach())) {
+        await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: false });
+      }
+      WP.app.showUser();
+      if (WP.app.cfg.onConnected) WP.app.cfg.onConnected();
+      await WP.app.refresh();
+      clearInterval(WP.app._timer);
+      WP.app._timer = setInterval(() => {
+        if (WP.ui.anyDialogOpen() || (WP.app.cfg.isEditing && WP.app.cfg.isEditing())) return;
+        WP.app.refresh(true);
+      }, 120000);
+    },
+
+    async loadStammdaten() {
+      try {
+        const r = await WP.fs.readJSON("stammdaten.json");
+        const sd = r.data, def = WP.defaultStammdaten();
+        for (const k of ["semester", ...WP.STAMMDATEN_LISTEN]) if (!Array.isArray(sd[k])) sd[k] = def[k];
+        sd.einstellungen = Object.assign({}, def.einstellungen, sd.einstellungen && typeof sd.einstellungen === "object" ? sd.einstellungen : {});
+        // Zeichenketten-Listen tolerieren
+        for (const k of WP.STAMMDATEN_LISTEN) sd[k] = sd[k].map((x) => (typeof x === "string" ? { name: x, aktiv: true } : x));
+        // Werbemittel ohne Symbol (z. B. ältere Stammdaten) erhalten das Standardsymbol
+        for (const k of WP.WM_LISTEN) sd[k].forEach((x) => { if (!x.symbol) x.symbol = WP.SYMBOL_STANDARD[x.name] || WP.SYMBOL_FALLBACK; });
+        WP.app.sd = attach(sd, "stammdaten.json", sd.version);
+      } catch (e) {
+        WP.app.sd = attach(WP.defaultStammdaten(), null, 0);
+        WP.ui.error("Die Stammdaten (stammdaten.json) konnten nicht gelesen werden. Es werden vorerst die Startwerte verwendet.", e);
+      }
+    },
+
+    showUser() {
+      WP.$("#info-name").textContent = WP.user.name() + (WP.app.cfg.withFach && WP.user.fach() ? ` (${WP.user.fach()})` : "");
+      WP.$("#info-name-kurz").textContent = WP.user.name();
+    },
+
+    async changeName() {
+      const ok = await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: true });
+      if (ok) { WP.app.showUser(); if (WP.app.cfg.onNameChange) WP.app.cfg.onNameChange(); }
+    },
+
+    /** Alle Daten neu laden. auto=true: still im Hintergrund (alle 2 Minuten) */
+    async refresh(auto) {
+      if (WP.app.busy || !WP.fs.root) return;
+      WP.app.busy = true;
+      const t0 = performance.now();
+      if (!auto) WP.ui.loading(true, "Daten werden geladen …");
+      const btn = WP.$("#btn-refresh"); btn.disabled = true;
+      try {
+        await WP.app.loadStammdaten();
+        await WP.app.cfg.load(auto);
+        WP.app.stand = new Date();
+        WP.$("#info-stand").textContent = `Stand: ${WP.fmtTime(WP.app.stand)} Uhr`;
+        WP.app.ladezeit = Math.round(performance.now() - t0);
+      } catch (e) {
+        WP.ui.error("Die Daten konnten nicht vollständig geladen werden.", e);
+      } finally {
+        WP.app.busy = false;
+        btn.disabled = false;
+        WP.ui.loading(false);
+      }
+    },
+
+    /** Ermittelt, welche Semester/Jahre beim Start geladen werden. */
+    async startSets(extraSems, extraYears) {
+      const sd = WP.app.sd;
+      const cur = WP.sem.current(sd), nxt = WP.sem.next(cur);
+      let vorhanden = [];
+      try { vorhanden = (await WP.fs.listDirs("anfragen")).filter(WP.sem.valid); } catch (e) { /* noch keine Anfragen */ }
+      const sems = new Set([cur, nxt, ...vorhanden.filter((s) => s > nxt), ...(extraSems || [])]);
+      let y0 = +WP.year(WP.sem.range(sd, cur).beginn);
+      let y1 = +WP.year(WP.sem.range(sd, nxt).ende);
+      for (const s of sems) y1 = Math.max(y1, +WP.year(WP.sem.range(sd, s).ende));
+      try {
+        for (const y of await WP.fs.listDirs("posts")) if (/^\d{4}$/.test(y) && +y > y1) y1 = +y;
+      } catch (e) { /* noch keine Posts */ }
+      const years = new Set();
+      for (let y = y0; y <= y1; y++) years.add(String(y));
+      (extraYears || []).forEach((y) => years.add(String(y)));
+      const termineYears = new Set(years);
+      termineYears.add(String(Math.min(...[...years].map(Number)) - 1)); // Termine über den Jahreswechsel
+      return { cur, nxt, sems: [...sems].sort(), years: [...years].sort(), termineYears: [...termineYears].sort(), aeltere: vorhanden.filter((s) => s < cur && !sems.has(s)) };
+    },
+  };
+})();
