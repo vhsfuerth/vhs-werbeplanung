@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.3">
+<meta name="version" content="0.4">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -22,7 +22,7 @@
 
 <header class="kopf">
   <div class="kopf-innen">
-    <div class="logo-wrap"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH"></div>
+    <a class="logo-wrap" href="#anfragen" title="Zur Startseite (Anfragen)"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH – zur Startseite (Anfragen)"></a>
     <div class="kopf-titel">
       <p class="rolle">Für die Fachbereiche</p>
       <h1>Werbeanfragen – Fachbereiche</h1>
@@ -101,12 +101,12 @@
 
       <form class="filter" id="filter" role="search" aria-label="Anfragen filtern" onsubmit="return false">
         <div class="feld">
-          <label for="f-fach">Fachbereich</label>
-          <select id="f-fach"></select>
-        </div>
-        <div class="feld">
           <label for="f-sem">Semester</label>
           <select id="f-sem"></select>
+        </div>
+        <div class="feld">
+          <label for="f-fach">Fachbereich</label>
+          <select id="f-fach"></select>
         </div>
         <div class="feld">
           <label for="f-wm">Werbemittel</label>
@@ -289,6 +289,7 @@
     prevVisit: WP.ls.get(BESUCH_KEY), visitSaved: false, nurNeu: false,
     edit: null, filterInit: false,
     status: "", offen: new Set(), // Status-Reiter und aufgeklappte Zeilen
+    sem: null, // gewähltes Semester oder "alle" (Start: aktuelles Semester)
     view: "anfragen", posts: [], termine: [], extraYears: new Set(),
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
     kalFilterInit: false, postAnsicht: null,
@@ -317,7 +318,11 @@
     renderView();
   }
 
-  const statusOf = (a) => (a.zurueckgezogen ? "zurückgezogen" : (S.rueck.get(a.id) || {}).status || "neu");
+  /** Status des Marketings (Rückmeldung) */
+  const mkStatusOf = (a) => (S.rueck.get(a.id) || {}).status || "neu";
+  /** Gesamtstatus: Der Kursstatus des Fachbereichs hat Vorrang */
+  const statusOf = (a) => WP.fbStatus(a) || mkStatusOf(a);
+  const FBS_OPTIONEN = [["", "bitte bewerben"], ["Kurs bereits voll", "Kurs bereits voll"], ["Kurs ausgefallen", "Kurs ausgefallen"], ["zurückgezogen", "zurückgezogen"]];
   function isNeuSeit(a) {
     if (!S.prevVisit) return false;
     const r = S.rueck.get(a.id);
@@ -328,33 +333,27 @@
   // ---------------------------------------------------------- Filter
   function buildFilters() {
     const sd = WP.app.sd, sets = S.sets;
-    const fach = $("#f-fach"), sem = $("#f-sem");
-    const keep = { fach: fach.value, sem: sem.value };
-    if (!S.filterInit) { keep.fach = WP.user.fach(); keep.sem = "std"; S.filterInit = true; }
+    const fach = $("#f-fach");
+    const keep = { fach: fach.value };
+    if (!S.filterInit) { keep.fach = WP.user.fach(); S.filterInit = true; }
     fach.innerHTML = String(html`<option value="">Alle Fachbereiche</option>
       ${WP.app.names("fachbereiche").map((f) => html`<option>${f}</option>`)}`);
     fach.value = keep.fach;
-    sem.innerHTML = String(html`
-      <option value="std">Aktuelles und nächstes (${sets.cur} und ${sets.nxt})</option>
-      ${sets.sems.map((s) => html`<option value="${s}">${WP.sem.label(sd, s)}</option>`)}
-      <option value="alle">Alle geladenen Semester</option>
-      ${sets.aeltere.length ? html`<optgroup label="Ältere Semester (werden nachgeladen)">
-        ${sets.aeltere.map((s) => html`<option value="laden:${s}">${s}</option>`)}</optgroup>` : ""}`);
-    sem.value = [...sem.options].some((o) => o.value === keep.sem) ? keep.sem : "std";
+    if (S.sem !== "alle" && !sets.sems.includes(S.sem)) S.sem = sets.cur;
+    $("#f-sem").innerHTML = String(WP.semOptionen(sets));
     const wm = $("#f-wm"), keepWm = wm.value;
     wm.innerHTML = String(html`<option value="">Alle Werbemittel</option>${WP.app.wmFilterNamen(S.anfragen).map((w) => html`<option>${w}</option>`)}`);
     wm.value = [...wm.options].some((o) => o.value === keepWm) ? keepWm : "";
   }
 
-  /** Alle Filter außer Status (Grundlage für die Zahlen an den Status-Reitern) */
-  function filteredOhneStatus() {
-    const fach = $("#f-fach").value, sem = $("#f-sem").value, wm = $("#f-wm").value;
+  /** Alle Filter außer Status (Grundlage für die Zahlen an den Status-Reitern); ohneSem: Semester nicht filtern */
+  function filteredOhneStatus(ohneSem) {
+    const fach = $("#f-fach").value, wm = $("#f-wm").value;
     const q = $("#f-suche").value.trim().toLowerCase();
     return S.anfragen.filter((a) => {
       if (fach && a.fachbereich !== fach) return false;
       if (wm && !(a.werbemittel || []).includes(wm)) return false;
-      if (sem === "std" && a.semester !== S.sets.cur && a.semester !== S.sets.nxt) return false;
-      if (sem !== "std" && sem !== "alle" && a.semester !== sem) return false;
+      if (!ohneSem && S.sem !== "alle" && a.semester !== S.sem) return false;
       if (S.nurNeu && !isNeuSeit(a)) return false;
       if (q && !(`${a.titel} ${(a.kursnummern || []).join(" ")}`.toLowerCase().includes(q))) return false;
       return true;
@@ -364,7 +363,7 @@
     return (basis || filteredOhneStatus()).filter((a) => !S.status || statusOf(a) === S.status)
       .sort((a, b) => (a.kursbeginnVon || "9999").localeCompare(b.kursbeginnVon || "9999") || (a.titel || "").localeCompare(b.titel || ""));
   }
-  const HAUPT_STATUS = ["neu", "in Bearbeitung", "eingeplant", "umgesetzt"];
+  const HAUPT_STATUS = ["neu", "eingeplant", "abgeschlossen"];
   function renderTabs(basis) {
     const zahl = (s) => basis.filter((a) => statusOf(a) === s).length;
     const items = [{ value: "", label: "Alle", count: basis.length }];
@@ -377,7 +376,6 @@
   function renderChips() {
     WP.filterChips($("#f-chips"), [
       { id: "f-fach", label: "Fachbereich", def: "" },
-      { id: "f-sem", label: "Semester", def: "std" },
       { id: "f-wm", label: "Werbemittel", def: "" },
       { id: "f-suche", label: "Suche", def: "" },
     ]);
@@ -391,20 +389,28 @@
     return t || "–";
   }
 
-  /** Eine Anfrage als kompakte Zeile; Details klappen per Klick auf den Titel auf */
-  function zeile(a) {
-    const st = statusOf(a), r = S.rueck.get(a.id), posts = S.postsBy.get(a.id) || [];
+  /** Eine Anfrage als kompakte Zeile; Details klappen per Klick auf den Titel auf.
+      ebene: Überschriftenebene des Titels (4, wenn die Liste nach Semester gegliedert ist) */
+  function zeile(a, ebene) {
+    const h = ebene || 3;
+    const st = mkStatusOf(a), fb = WP.fbStatus(a), r = S.rueck.get(a.id), posts = S.postsBy.get(a.id) || [];
     const neu = isNeuSeit(a), offen = S.offen.has(a.id);
     const erl = (r && r.erledigt) || {}, um = WP.wmUmsetzung(a, r);
     return html`
-    <li class="zeile fb-${WP.app.farbe(a.fachbereich)} ${neu ? "hervor" : ""}">
+    <li class="zeile fb-${WP.app.farbe(a.fachbereich)} ${neu ? "hervor" : ""} ${fb ? "gestoppt" : ""}">
       <div class="zeile-kopf">
-        <h3 class="zeile-h">
+        <h${h} class="zeile-h">
           <button type="button" class="zeile-auf" aria-expanded="${offen}" aria-controls="z-${a.id}" data-a="auf" data-id="${a.id}" data-fokus="auf-${a.id}">
             <span class="pfeil" aria-hidden="true">▶</span><span class="zeile-titel">${a.titel}</span>
           </button>
-        </h3>
-        <span class="zeile-status">${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span aria-hidden="true">★</span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
+        </h${h}>
+        <span class="zeile-status"><span class="sr">Status Marketing: </span>${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span aria-hidden="true">★</span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
+        <span class="zeile-fbs">
+          <label class="sr" for="fbs-${a.id}">Dein Kursstatus für ${a.titel}</label>
+          <select id="fbs-${a.id}" class="fbs-select ${fb ? "gesetzt" : ""}" data-a="fbstatus" data-id="${a.id}" data-fokus="fbs-${a.id}">
+            ${FBS_OPTIONEN.map(([v, t]) => html`<option value="${v}" ${v === fb ? "selected" : ""}>${v ? WP.STATUS_ICON[v] + " " : ""}${t}</option>`)}
+          </select>
+        </span>
         <span class="zeile-termin"><span class="sr">Kursbeginn: </span>${terminText(a)}</span>
         <span class="zeile-fb"><span class="fb-punkt" aria-hidden="true"></span>${a.fachbereich}</span>
         ${WP.wmIcons(a.werbemittel, erl)}
@@ -465,9 +471,6 @@
         </section>` : ""}
       <div class="aktionen">
         <button type="button" class="btn-sek btn-klein" data-a="vorlage" data-id="${a.id}" data-fokus="vl-${a.id}">Als Vorlage kopieren<span class="sr">: ${a.titel}</span></button>
-        ${a.zurueckgezogen
-          ? html`<button type="button" class="btn-sek btn-klein" data-a="reaktivieren" data-id="${a.id}" data-fokus="rz-${a.id}">Wieder aktivieren<span class="sr">: ${a.titel}</span></button>`
-          : html`<button type="button" class="btn-sek btn-klein" data-a="zurueckziehen" data-id="${a.id}" data-fokus="rz-${a.id}">Zurückziehen<span class="sr">: ${a.titel}</span></button>`}
       </div>
       </div>
     </li>`;
@@ -477,11 +480,19 @@
     const basis = filteredOhneStatus();
     const list = filtered(basis);
     const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
+    $("#f-sem").value = S.sem;
     renderTabs(basis);
     renderChips();
+    // Bei „Alle Semester“ nach Semester gliedern – sonst gehört die Liste genau zu einem Semester
+    const gruppen = S.sem === "alle"
+      ? S.sets.sems.map((s) => [s, list.filter((a) => a.semester === s)]).filter(([, l]) => l.length)
+      : [[null, list]];
     $("#liste").innerHTML = list.length ? String(html`
-      <div class="zeilen-kopf" aria-hidden="true"><span>Titel</span><span>Status</span><span>Kursbeginn</span><span>Fachbereich</span><span>Werbemittel</span><span>Posts</span><span></span></div>
-      <ul class="zeilen" aria-label="Anfragen">${list.map(zeile)}</ul>`)
+      <div class="zeilen-kopf" aria-hidden="true"><span>Titel</span><span>Status Marketing</span><span>Dein Kursstatus</span><span>Kursbeginn</span><span>Fachbereich</span><span>Werbemittel</span><span>Posts</span><span></span></div>
+      ${gruppen.map(([s, l]) => s
+        ? html`<h3 class="sem-gruppe">Semester ${s} <small>· ${l.length} ${l.length === 1 ? "Anfrage" : "Anfragen"}</small></h3>
+          <ul class="zeilen" aria-label="Anfragen Semester ${s}">${l.map((a) => zeile(a, 4))}</ul>`
+        : html`<ul class="zeilen" aria-label="Anfragen Semester ${S.sem}">${l.map((a) => zeile(a))}</ul>`)}`)
       : String(S.anfragen.length === 0
         ? html`<div class="leer">
             <p class="leer-titel">Es gibt noch keine Anfragen.</p>
@@ -489,8 +500,8 @@
             <button type="button" class="btn-prim" data-leer="neu"><span aria-hidden="true">+</span> Erste Anfrage anlegen</button>
           </div>`
         : html`<div class="leer">
-            <p class="leer-titel">Keine Anfragen für diese Auswahl.</p>
-            <p>Mit anderen Filtern siehst du weitere Anfragen – oder du legst eine neue an.</p>
+            <p class="leer-titel">Keine Anfragen für diese Auswahl${S.sem !== "alle" ? ` im Semester ${S.sem}` : ""}.</p>
+            <p>Wähle ein anderes Semester oder andere Filter – oder lege eine neue Anfrage an.</p>
             <div class="leiste" style="justify-content:center">
               <button type="button" class="btn-sek" data-leer="filter">Alle Filter zurücksetzen</button>
               <button type="button" class="btn-prim" data-leer="neu"><span aria-hidden="true">+</span> Neue Anfrage</button>
@@ -641,14 +652,14 @@
     if (errs.length) { WP.form.show(form, errs); return; }
     const base = S.edit.base;
     // Ohne inhaltliche Änderung nicht speichern – sonst würde das Marketing grundlos „geändert“ sehen
-    if (base && !WP.diffFields(base, d, WP.ANFRAGE_FELDER.filter(([k]) => k !== "zurueckgezogen")).length) {
+    if (base && !WP.diffFields(base, d, WP.ANFRAGE_FELDER.filter(([k]) => k !== "fbStatus")).length) {
       dlg.close();
       WP.ui.message({ type: "info", text: "Du hast nichts geändert. Die Anfrage bleibt unverändert." });
       return;
     }
     if (base) {
-      const st = statusOf(base);
-      if (st !== "neu" && st !== "zurückgezogen") {
+      const st = mkStatusOf(base);
+      if (st !== "neu" && !WP.fbStatus(base)) {
         const ok = await WP.ui.confirm({ title: "Anfrage wurde bereits bearbeitet", text: warnText(st), ok: "Änderung speichern", cancel: "Zurück zum Formular" });
         if (!ok) return;
       }
@@ -687,20 +698,31 @@
     if (i >= 0) S.anfragen[i] = rec; else S.anfragen.push(rec);
   }
 
-  async function setZurueckgezogen(a, val) {
-    const st = statusOf(a);
-    const text = val
-      ? [`Möchtest du die Anfrage „${a.titel}“ zurückziehen? Das Marketing sieht dann den Status „zurückgezogen“. Du kannst das jederzeit rückgängig machen.`]
-        .concat(st !== "neu" ? [warnText(st)] : [])
-      : [`Möchtest du die Anfrage „${a.titel}“ wieder aktivieren?`];
-    const ok = await WP.ui.confirm({ title: val ? "Anfrage zurückziehen" : "Anfrage wieder aktivieren", text, ok: val ? "Zurückziehen" : "Wieder aktivieren" });
-    if (!ok) return;
+  /** Kursstatus direkt in der Liste setzen – ohne Formular, sofort gespeichert.
+      Chrome meldet bei Pfeiltasten jede Zwischenauswahl als „change“: kurz warten bzw. beim Verlassen speichern. */
+  const pendingFbs = new Map();
+  async function commitFbStatus(id, value) {
+    clearTimeout(pendingFbs.get(id)); pendingFbs.delete(id);
+    const a = S.anfragen.find((x) => x.id === id); if (!a || WP.fbStatus(a) === value) return;
     try {
-      const saved = await WP.data.save({ path: a._path, data: { zurueckgezogen: val }, base: a });
+      // zurueckgezogen: false räumt das alte Feld ab, sonst ergäbe es beim Laden wieder „zurückgezogen“
+      const saved = await WP.data.save({ path: a._path, data: { fbStatus: value, zurueckgezogen: false }, base: a });
       replace(saved); render();
-      WP.ui.success(val ? `Die Anfrage „${a.titel}“ wurde zurückgezogen.` : `Die Anfrage „${a.titel}“ ist wieder aktiv.`);
-    } catch (err) { await handleSaveError(err, Object.assign({}, a, { zurueckgezogen: val }), false); }
+      WP.ui.success(value
+        ? `„${a.titel}“: ${value}. Das Marketing sieht das deutlich markiert und bewirbt den Kurs nicht weiter.`
+        : `„${a.titel}“ wird wieder beworben.`);
+    } catch (err) { await handleSaveError(err, Object.assign({}, a, { fbStatus: value }), false); render(); }
   }
+  $("#liste").addEventListener("change", (e) => {
+    const sel = e.target.closest('select[data-a="fbstatus"]'); if (!sel) return;
+    const id = sel.dataset.id, value = sel.value;
+    clearTimeout(pendingFbs.get(id));
+    pendingFbs.set(id, setTimeout(() => commitFbStatus(id, value), 1000));
+  });
+  $("#liste").addEventListener("focusout", (e) => {
+    const sel = e.target.closest && e.target.closest('select[data-a="fbstatus"]');
+    if (sel && pendingFbs.has(sel.dataset.id)) commitFbStatus(sel.dataset.id, sel.value);
+  });
 
   // ---------------------------------------------------------- Ansichten (Reiter)
   const VIEWS = ["anfragen", "kalender"];
@@ -808,7 +830,7 @@
   /** Zur Anfrage springen: Filter so setzen, dass sie sichtbar ist, und aufklappen */
   function zeigeAnfrage(a) {
     $("#f-fach").value = ""; $("#f-wm").value = ""; $("#f-suche").value = "";
-    $("#f-sem").value = [...$("#f-sem").options].some((o) => o.value === a.semester) ? a.semester : "alle";
+    S.sem = S.sets.sems.includes(a.semester) ? a.semester : "alle";
     S.status = ""; S.nurNeu = false; S.offen.add(a.id);
     navigiere("anfragen");
     const b = document.querySelector(`[data-a="auf"][data-id="${CSS.escape(a.id)}"]`);
@@ -833,7 +855,7 @@
     if (leer) {
       if (leer.dataset.leer === "neu") openForm(null);
       if (leer.dataset.leer === "filter") {
-        $("#f-fach").value = ""; $("#f-sem").value = "std"; $("#f-wm").value = ""; $("#f-suche").value = "";
+        $("#f-fach").value = ""; S.sem = "alle"; $("#f-wm").value = ""; $("#f-suche").value = "";
         S.status = ""; S.nurNeu = false; render(); $("#f-fach").focus();
       }
       return;
@@ -850,8 +872,6 @@
     }
     if (b.dataset.a === "edit") openForm(a);
     if (b.dataset.a === "vorlage") openForm(a, "vorlage");
-    if (b.dataset.a === "zurueckziehen") setZurueckgezogen(a, true);
-    if (b.dataset.a === "reaktivieren") setZurueckgezogen(a, false);
   });
   $("#neu-seit").addEventListener("click", (e) => {
     if (e.target.id === "btn-nurneu") { S.nurNeu = !S.nurNeu; render(); $("#btn-nurneu")?.focus(); }
@@ -885,11 +905,10 @@
   });
 
   $("#filter").addEventListener("change", async (e) => {
-    if (e.target.id === "f-sem" && e.target.value.startsWith("laden:")) {
-      const code = e.target.value.slice(6);
-      S.extraSems.add(code);
-      await WP.app.refresh();
-      $("#f-sem").value = code;
+    if (e.target.id === "f-sem") {
+      const v = e.target.value;
+      S.sem = v.startsWith("laden:") ? v.slice(6) : v;
+      if (v.startsWith("laden:")) { S.extraSems.add(S.sem); await WP.app.refresh(); return; } // ältere Semester nachladen
     }
     render();
   });

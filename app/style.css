@@ -87,7 +87,8 @@ small, .klein { font-size: .875rem; }
   padding: .5rem 1.5rem .4rem;
 }
 /* Schutzzone des Logos: links 1× „v“, rechts ½× „v“ (ca. 9 px bzw. 5 px bei dieser Größe) */
-.logo-wrap { padding: 9px 5px 9px 9px; margin-left: -9px; }
+.logo-wrap { padding: 9px 5px 9px 9px; margin-left: -9px; display: block; border-radius: var(--radius); }
+a.logo-wrap:hover { background: var(--vhs-blau-10); }
 .logo { display: block; height: 38px; width: auto; }
 .kopf-titel { border-left: 2px solid var(--vhs-blau-20); padding-left: 1.25rem; }
 .kopf-titel h1 { font-size: 1.3rem; }
@@ -265,7 +266,7 @@ input[type=checkbox], input[type=radio] { width: 1.15rem; height: 1.15rem; accen
 .zeile.hervor { background: #FFF8E8; }
 .zeilen-kopf, .zeile-kopf {
   display: grid; align-items: center; gap: .5rem 1rem;
-  grid-template-columns: minmax(14rem, 1fr) 11rem 11rem 9rem 8rem 4.5rem 6.5rem;
+  grid-template-columns: minmax(13rem, 1fr) 10rem 13.5rem 9.5rem 8rem 7.5rem 4rem 6.5rem;
   padding: .4rem .75rem .4rem 0;
 }
 .zeilen-kopf { font-size: .8rem; font-weight: bold; color: var(--text-2); padding: .3rem .75rem .3rem 6px; border-left: 6px solid transparent; }
@@ -331,10 +332,11 @@ input[type=checkbox], input[type=radio] { width: 1.15rem; height: 1.15rem; accen
 .st-neu { background: var(--vhs-blau-10); }
 .st-in-bearbeitung, .st-in-arbeit { background: #FEF1CF; }
 .st-eingeplant, .st-fertig-geplant { background: #D8ECF8; }
-.st-umgesetzt, .st-veroeffentlicht, .st-uebernommen { background: #E6EFC2; }
+.st-abgeschlossen, .st-veroeffentlicht, .st-uebernommen { background: #E6EFC2; }
 .st-keine-kapazitaet { background: #FBDFC9; }
 .st-kurs-ausgefallen, .st-entfaellt, .st-verworfen { background: #EDEDED; color: #333; border-color: #555; }
 .st-zurueckgezogen { background: #EDEDED; color: #333; border: 1px dashed #333; }
+.st-kurs-bereits-voll { background: #EDEDED; color: #333; border-color: #555; }
 .st-idee, .st-offen { background: #fff; border-style: dashed; }
 
 .marke {
@@ -663,19 +665,21 @@ button.ue-wm:hover { border-color: var(--vhs-blau); }
 .e-aktionen > * { margin-left: .25rem; }
 .tabelle tr.aktiv, .tabelle tr.aktiv:hover { background: var(--vhs-blau-10); box-shadow: inset 4px 0 0 var(--vhs-blau); }
 
-/* ---------- Eingang: Seitenbereich mit Details ---------- */
-.e-split.offen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(24rem, 38%); gap: 1.25rem; align-items: start; }
+/* ---------- Eingang: Details direkt unter der Zeile der Anfrage ---------- */
 .e-liste { min-width: 0; }
-/* Bei geöffnetem Seitenbereich: Priorität und Aktionen ausblenden (stehen im Seitenbereich) */
-.e-split.offen .e-opt { display: none; }
-/* Vergleichstabelle im schmalen Seitenbereich: feste Spaltenbreiten, nur überlange Wörter (Pfade) umbrechen */
+.tabelle tr.aktiv { scroll-margin-top: .5rem; }
+.tabelle tr.aktiv > td { border-bottom: 0; }
+.tabelle .e-detail-zeile > td { padding: 0 .5rem 1rem 1.25rem; background: var(--vhs-blau-10); box-shadow: inset 4px 0 0 var(--vhs-blau); }
+.tabelle .e-detail-zeile:hover { background: none; }
+/* Vergleichstabelle: feste Spaltenbreiten, nur überlange Wörter (Pfade) umbrechen */
 .d-inhalt .diff { table-layout: fixed; }
 .d-inhalt .diff thead th:first-child { width: 30%; }
 .d-inhalt .diff th, .d-inhalt .diff td { overflow-wrap: anywhere; white-space: normal; }
 .d-inhalt .diff th { overflow-wrap: normal; hyphens: auto; }   /* Feldnamen nur an Silbengrenzen trennen */
+#e-detail-oben > .e-detail { margin-bottom: 1rem; }
 .e-detail {
-  position: sticky; top: .75rem; max-height: calc(100vh - 1.5rem); overflow-y: auto;
   background: #fff; border: 2px solid var(--vhs-blau); border-radius: var(--radius); box-shadow: 0 6px 24px rgba(0, 40, 90, .15);
+  white-space: normal; text-align: left;
 }
 .d-kopf { position: sticky; top: 0; z-index: 2; background: var(--vhs-blau); color: #fff; padding: .5rem 1rem .8rem; }
 .d-kopf h2 { color: #fff; font-size: 1.2rem; margin: .2rem 0 0; }
@@ -692,10 +696,6 @@ button.ue-wm:hover { border-color: var(--vhs-blau); }
 .d-fuss {
   position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--linie);
   padding: .75rem 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
-}
-@media (max-width: 1100px) {
-  .e-split.offen { grid-template-columns: 1fr; }
-  .e-detail { order: -1; position: static; max-height: none; }
 }
 
 /* ---------- Werbemittel-Arbeitsliste ---------- */
@@ -855,3 +855,24 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 .ue-schritt.ruhig [id^="ue-s"]:not(h3):not(.ue-nichts) { display: none; }
 .ue-schritt.ruhig h3 { font-size: 1.05rem; color: var(--text-2); }
 .ue-schritt.ruhig .f-nr { width: 1.7rem; height: 1.7rem; font-size: .9rem; background: var(--vhs-blau-60); }
+
+/* Kursstatus des Fachbereichs: „nichts mehr zu tun“ deutlich sichtbar */
+.fbs-select { width: 100%; font-size: .9rem; }
+.fbs-select.gesetzt { background: #EDEDED; border-color: #333; font-weight: bold; }
+.zeile.gestoppt .zeile-titel, .zeile.gestoppt .zeile-termin { color: var(--text-2); }
+.zeile.gestoppt { border-left-color: #8A8A8A; background: repeating-linear-gradient(135deg, #fff 0 10px, #F4F4F4 10px 20px); }
+.tabelle tr.gestoppt > td { background: repeating-linear-gradient(135deg, #fff 0 10px, #F2F2F2 10px 20px); }
+.tabelle tr.gestoppt .titel-knopf { color: var(--text-2); }
+.fb-stopp .badge { font-size: .95rem; border-width: 2px; border-color: #333; }
+.e-stopp { font-weight: bold; color: #333; }
+.e-warn { color: #8A3B00; font-weight: bold; }
+.k-post.gestoppt { background: repeating-linear-gradient(135deg, #fff 0 6px, #EDEDED 6px 12px); }
+.k-stopp { display: block; font-weight: bold; color: #333; }
+.ue-zahlknopf.ue-stopp { border-style: dashed; }
+
+/* ---------- Gliederung nach Semester (Auswahl „Alle“) ---------- */
+.sem-gruppe { margin: 1.25rem 0 .4rem; font-size: 1.1rem; color: var(--vhs-blau); border-bottom: 3px solid var(--vhs-gelb); padding-bottom: .2rem; }
+.sem-gruppe:first-child { margin-top: 0; }
+.sem-gruppe small, .tabelle tr.sem-kopf small { font-weight: normal; }
+.tabelle tr.sem-kopf > th { background: var(--vhs-blau); color: #fff; font-size: 1rem; padding: .45rem .75rem; }
+.tabelle tr.sem-kopf:hover { background: none; }

@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.3
+   Version: 0.4
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -22,7 +22,7 @@
 "use strict";
 (function () {
   const WP = (window.WP = {});
-  WP.META = { name: "vhs Werbeplanung", version: "0.3", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.4", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
 
   // Installierbare Web-App: Manifest und Service Worker gehen nur über http(s)
   // (z. B. Intranet-Server oder localhost). Über file:// würde Chrome das
@@ -46,15 +46,22 @@
   /* ================================================================
      1. Konstanten
      ================================================================ */
-  WP.ANFRAGE_STATUS = ["neu", "in Bearbeitung", "eingeplant", "umgesetzt", "keine Kapazität", "Kurs ausgefallen", "zurückgezogen"];
+  // Zwei Seiten setzen den Status einer Anfrage:
+  //  – das Marketing (Rückmeldung): MK_STATUS
+  //  – der Fachbereich (Feld fbStatus an der Anfrage): FB_STATUS – stoppt die Werbung, hat Vorrang
+  WP.MK_STATUS = ["neu", "eingeplant", "abgeschlossen", "keine Kapazität"];
+  WP.FB_STATUS = ["Kurs bereits voll", "Kurs ausgefallen", "zurückgezogen"];
+  WP.ANFRAGE_STATUS = WP.MK_STATUS.concat(WP.FB_STATUS);
+  /** Status des Fachbereichs ("" = bitte bewerben). Ältere Dateien kennen nur zurueckgezogen: true. */
+  WP.fbStatus = (a) => (a && (a.fbStatus || (a.zurueckgezogen ? "zurückgezogen" : ""))) || "";
   WP.POST_STATUS = ["Idee", "in Arbeit", "fertig/geplant", "veröffentlicht", "entfällt"];
   WP.IDEE_STATUS = ["offen", "übernommen", "verworfen"];
   WP.TERMIN_ARTEN = ["Ferien", "vhs-Termin", "Sonstiges"];
 
   // Symbole ergänzen die Farbe, damit der Status nie nur über Farbe erkennbar ist.
   WP.STATUS_ICON = {
-    "neu": "●", "in Bearbeitung": "◐", "eingeplant": "◆", "umgesetzt": "✓",
-    "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "zurückgezogen": "↩",
+    "neu": "●", "eingeplant": "◆", "abgeschlossen": "✓",
+    "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "Kurs bereits voll": "▣", "zurückgezogen": "↩",
     "Idee": "○", "in Arbeit": "◐", "fertig/geplant": "◆", "veröffentlicht": "✓", "entfällt": "⊘",
     "offen": "○", "übernommen": "✓", "verworfen": "⊘",
   };
@@ -72,7 +79,7 @@
     ["titel", "Titel"], ["kursbeginnVon", "Kursbeginn"], ["kursbeginnBis", "Kursbeginn bis"],
     ["terminNotiz", "Hinweis zum Termin"], ["werbemittel", "Werbemittel"], ["textwunsch", "Textwunsch"],
     ["bildVorhanden", "Bild vorhanden"], ["bildpfad", "Bildpfad"], ["prioritaet", "Priorität"],
-    ["anmerkung", "Anmerkung"], ["zurueckgezogen", "Zurückgezogen"],
+    ["anmerkung", "Anmerkung"], ["fbStatus", "Kursstatus (Fachbereich)"],
   ];
 
   // Standardsymbole der Werbemittel (Namen aus app/symbole.js)
@@ -297,6 +304,12 @@
     return { liste, fertig: liste.filter((x) => x.erledigt).length, gesamt: liste.length };
   };
 
+  /** Optionen der Semesterauswahl: nur die Nummern, dazu „Alle“ und ältere Semester zum Nachladen */
+  WP.semOptionen = (sets) => WP.html`
+    ${sets.sems.map((s) => WP.html`<option value="${s}">${s}</option>`)}
+    <option value="alle">Alle</option>
+    ${sets.aeltere.length ? WP.html`<optgroup label="Ältere (werden nachgeladen)">${sets.aeltere.slice().reverse().map((s) => WP.html`<option value="laden:${s}">${s}</option>`)}</optgroup>` : ""}`;
+
   /** Status-Reiter: Umschaltknöpfe mit Anzahl (aria-pressed) */
   WP.statusTabs = (items, current) => WP.html`${items.map((it) => WP.html`
     <button type="button" class="st-tab ${it.value && it.value !== "_offen" ? "st-" + WP.slug(it.value) : ""}" aria-pressed="${it.value === current}" data-status="${it.value}" data-fokus="tab-${it.value || "alle"}">
@@ -507,11 +520,19 @@
      ================================================================ */
   /** Hängt Ablagepfad und geladene Version unsichtbar an (werden nicht mitgespeichert). */
   function attach(rec, path, version) {
+    altwerte(rec, path);
     Object.defineProperty(rec, "_path", { value: path, writable: true, enumerable: false, configurable: true });
     Object.defineProperty(rec, "_v", { value: version, writable: true, enumerable: false, configurable: true });
     return rec;
   }
   WP.attach = attach;
+  /** Alte Werte auf den aktuellen Stand bringen (nur im Speicher; beim nächsten Speichern landen sie in der Datei) */
+  const STATUS_ALT = { "in Bearbeitung": "eingeplant", "umgesetzt": "abgeschlossen" };
+  function altwerte(rec, path) {
+    const p = String(path || "");
+    if (p.startsWith("rueckmeldungen/") && STATUS_ALT[rec.status]) rec.status = STATUS_ALT[rec.status];
+    if (p.startsWith("anfragen/")) rec.fbStatus = WP.fbStatus(rec); // früher nur zurueckgezogen: true
+  }
 
   class ConflictError extends Error {
     constructor(current, path) { super("Konflikt"); this.name = "ConflictError"; this.current = current; this.path = path; }

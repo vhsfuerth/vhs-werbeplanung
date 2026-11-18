@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.3">
+<meta name="version" content="0.4">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -22,7 +22,7 @@
 
 <header class="kopf">
   <div class="kopf-innen">
-    <div class="logo-wrap"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH"></div>
+    <a class="logo-wrap" href="#uebersicht" title="Zur Startseite (Übersicht)"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH – zur Startseite (Übersicht)"></a>
     <div class="kopf-titel">
       <p class="rolle">Für das Marketing</p>
       <h1>Werbeplanung – Marketing</h1>
@@ -114,18 +114,18 @@
         <button type="button" class="btn-text ue-hilfe-btn" id="ue-hilfe-btn" aria-expanded="false" aria-controls="ue-hilfe"><span class="pfeil" aria-hidden="true">▶</span> So funktioniert die Werbeplanung</button>
         <div class="ue-hilfe" id="ue-hilfe" hidden>
           <ol>
-            <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; mit „In Bearbeitung nehmen“ oder „Speichern &amp; nächste“ geht es zur nächsten.</li>
-            <li><strong>Umsetzen:</strong> Werbemittel erstellen und abhaken – einzeln im Seitenbereich einer Anfrage oder gesammelt unter „Werbemittel“. Social-Media-Posts mit „SM planen“ in den Kalender eintragen.</li>
-            <li><strong>Abschließen:</strong> Sind alle Werbemittel erledigt, die Anfrage als „umgesetzt“ abschließen. Vergangene Posts auf „veröffentlicht“ setzen.</li>
+            <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; „Einplanen“ führt zur nächsten.</li>
+            <li><strong>Umsetzen:</strong> Werbemittel erstellen und abhaken – einzeln in den Details einer Anfrage oder gesammelt unter „Werbemittel“. Social-Media-Posts mit „SM planen“ in den Kalender eintragen.</li>
+            <li><strong>Abschließen:</strong> Sind alle Werbemittel erledigt, die Anfrage abschließen. Vergangene Posts auf „veröffentlicht“ setzen.</li>
           </ol>
-          <p class="klein">Tipp: Im Seitenbereich einer Anfrage zeigt „Nächster Schritt“ immer, was als Nächstes ansteht. Alle können alles bearbeiten – „Zuletzt bearbeitet“ zeigt, woran das Team gerade gearbeitet hat.</p>
+          <p class="klein">Tipp: In den Details einer Anfrage zeigt „Nächster Schritt“ immer, was als Nächstes ansteht. Alle können alles bearbeiten – „Zuletzt bearbeitet“ zeigt, woran das Team gerade gearbeitet hat.</p>
         </div>
       </div>
 
       <section class="panel ue-schritt" aria-labelledby="ue-s1-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">1</span>
-          <div><h3 id="ue-s1-h">Sichten</h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, in Bearbeitung nehmen.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
+          <div><h3 id="ue-s1-h">Sichten</h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, einplanen.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
           <button type="button" class="btn-prim" id="ue-sichten">Sichten starten</button>
         </div>
         <div id="ue-s1"></div>
@@ -143,7 +143,7 @@
       <section class="panel ue-schritt" aria-labelledby="ue-s3-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">3</span>
-          <div><h3 id="ue-s3-h">Abschließen</h3><p class="ue-erkl">Was fertig ist, als „umgesetzt“ abschließen; vergangene Posts abhaken.</p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
+          <div><h3 id="ue-s3-h">Abschließen</h3><p class="ue-erkl">Was fertig ist, abschließen; vergangene Posts abhaken.</p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
         </div>
         <div id="ue-s3"></div>
       </section>
@@ -162,6 +162,7 @@
       </div>
       <form id="e-filter" role="search" aria-label="Anfragen filtern" onsubmit="return false">
         <div class="filter">
+          <div class="feld"><label for="e-sem">Semester</label><select id="e-sem"></select></div>
           <div class="feld"><label for="e-fach">Fachbereich</label><select id="e-fach"></select></div>
           <div class="feld"><label for="e-wm">Werbemittel</label><select id="e-wm"></select></div>
           <div class="feld"><label for="e-suche">Suche</label><input type="search" id="e-suche" placeholder="Titel oder Kursnummer"></div>
@@ -169,7 +170,6 @@
         </div>
         <div class="filter-mehr" id="e-mehr" hidden>
           <div class="feld"><label for="e-prio">Priorität</label><select id="e-prio"></select></div>
-          <div class="feld"><label for="e-sem">Semester</label><select id="e-sem"></select></div>
           <div class="feld"><label for="e-von">Kursbeginn ab</label><input type="date" id="e-von"></div>
           <div class="feld"><label for="e-bis">Kursbeginn bis</label><input type="date" id="e-bis"></div>
           <div class="feld"><label for="e-sonder">Nur</label>
@@ -179,6 +179,7 @@
               <option value="neu">neue (noch ohne Rückmeldung)</option>
               <option value="geaendert">nach Rückmeldung geänderte</option>
               <option value="dringend">dringende</option>
+              <option value="gestoppt">vom Fachbereich gestoppte (voll, ausgefallen, zurückgezogen)</option>
             </select></div>
         </div>
       </form>
@@ -187,6 +188,7 @@
       <div class="e-split" id="e-split">
         <div class="e-liste">
           <p class="treffer" id="e-treffer" role="status"></p>
+          <div id="e-detail-oben"></div>
           <div class="tabelle-wrap" id="e-tabelle"></div>
         </div>
         <aside class="e-detail" id="e-detail" aria-labelledby="d-h" hidden>
@@ -203,7 +205,6 @@
             <div class="d-inhalt" id="d-inhalt"></div>
             <div class="d-fuss">
               <button type="submit" class="btn-prim">Rückmeldung speichern</button>
-              <button type="button" class="btn-sek" id="d-weiter">Speichern &amp; nächste</button>
               <button type="button" class="btn-text" id="d-plan">SM planen</button>
             </div>
           </form>
@@ -510,6 +511,7 @@
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
     sdDraft: null, sdBase: null, sdDirty: false,
     detail: null, postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
+    eSem: null, // Semester im Eingang oder "alle" (Start: aktuelles Semester)
     eStatus: "_offen", // Status-Reiter im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen)
     detailDirty: false, // ungespeicherte Eingaben im Seitenbereich
     wmAuswahl: null, // gewähltes Werbemittel in der Arbeitsliste
@@ -572,9 +574,16 @@
      Anfragen: Status und Markierungen
      ============================================================= */
   const rueckOf = (a) => S.rueck.get(a.id) || null;
-  const statusOf = (a) => (a.zurueckgezogen ? "zurückgezogen" : (rueckOf(a) || {}).status || "neu");
+  /** Status des Marketings (Rückmeldung) */
+  const mkStatusOf = (a) => (rueckOf(a) || {}).status || "neu";
+  /** Gesamtstatus: Der Kursstatus des Fachbereichs (voll, ausgefallen, zurückgezogen) hat Vorrang */
+  const statusOf = (a) => WP.fbStatus(a) || mkStatusOf(a);
   const postsOf = (a) => S.postsBy.get(a.id) || [];
-  const isNeu = (a) => !a.zurueckgezogen && !rueckOf(a);
+  /** Noch anstehende Posts (nicht veröffentlicht, nicht entfallen) – bei gestoppten Kursen zu prüfen */
+  const offenePostsOf = (a) => postsOf(a).filter((p) => p.datum >= WP.today() && !["veröffentlicht", "entfällt"].includes(p.status));
+  const isNeu = (a) => !WP.fbStatus(a) && !rueckOf(a);
+  /** Vom Fachbereich gestoppt und seit der letzten Rückmeldung noch nicht gesehen */
+  const isGestopptNeu = (a) => !!WP.fbStatus(a) && isGeaendert(a);
   /** Nach Rückmeldung geändert? Vergleich über die Versionsnummer (unabhängig von PC-Uhren), Fallback Zeitstempel. */
   function isGeaendert(a) {
     const r = rueckOf(a);
@@ -597,13 +606,13 @@
     if (t === -1) return "gestern";
     return t > 0 ? `in ${t} Tagen` : `vor ${-t} Tagen`;
   }
-  const ERLEDIGT_STATUS = ["umgesetzt", "Kurs ausgefallen", "keine Kapazität", "zurückgezogen"];
-  /** Aktiv = noch zu bearbeiten (nicht abgeschlossen, nicht zurückgezogen) */
-  const isAktiv = (a) => !a.zurueckgezogen && !ERLEDIGT_STATUS.includes(statusOf(a));
+  const ERLEDIGT_STATUS = ["abgeschlossen", "keine Kapazität"].concat(WP.FB_STATUS);
+  /** Aktiv = noch zu bearbeiten (nicht abgeschlossen, nicht vom Fachbereich gestoppt) */
+  const isAktiv = (a) => !WP.fbStatus(a) && !ERLEDIGT_STATUS.includes(statusOf(a));
   /** Dringend = noch nicht eingeplant und Kursbeginn innerhalb der Frist aus den Stammdaten */
   function isDringend(a) {
     const t = tageBis(a);
-    return !a.zurueckgezogen && ["neu", "in Bearbeitung"].includes(statusOf(a)) && t != null && t >= 0 && t <= dringendTage();
+    return !WP.fbStatus(a) && statusOf(a) === "neu" && t != null && t >= 0 && t <= dringendTage();
   }
   const dringendMarke = () => html`<span class="marke marke-dringend"><span aria-hidden="true">⚠</span> dringend</span>`;
 
@@ -707,13 +716,8 @@
     setSelect($("#e-fach"), opts(WP.app.names("fachbereiche"), "Alle Fachbereiche"), keep("#e-fach"));
     setSelect($("#e-prio"), opts(WP.app.names("prioritaeten"), "Alle Prioritäten"), keep("#e-prio"));
     setSelect($("#e-wm"), opts(WP.app.wmFilterNamen(S.anfragen), "Alle Werbemittel"), keep("#e-wm"));
-    const semKeep = S.filterInit ? keep("#e-sem") : "std";
-    setSelect($("#e-sem"), String(html`
-      <option value="std">Aktuelles und nächstes (${sets.cur} und ${sets.nxt})</option>
-      ${sets.sems.map((s) => html`<option value="${s}">${WP.sem.label(sd, s)}</option>`)}
-      <option value="alle">Alle geladenen Semester</option>
-      ${sets.aeltere.length ? html`<optgroup label="Ältere Semester (werden nachgeladen)">${sets.aeltere.map((s) => html`<option value="laden:${s}">${s}</option>`)}</optgroup>` : ""}`), semKeep);
-    if (!$("#e-sem").value) $("#e-sem").value = "std";
+    if (S.eSem !== "alle" && !sets.sems.includes(S.eSem)) S.eSem = sets.cur;
+    $("#e-sem").innerHTML = String(WP.semOptionen(sets));
     setSelect($("#k-kanal"), opts(WP.app.names("kanaele"), "Alle Kanäle"), keep("#k-kanal"));
     setSelect($("#k-verantw"), opts(WP.app.names("personen"), "Alle Personen"), keep("#k-verantw"));
     setSelect($("#k-status"), opts(WP.POST_STATUS, "Alle Status"), keep("#k-status"));
@@ -739,27 +743,30 @@
   };
   const SORT_LABEL = { hinweis: "Hinweis", status: "Status", kursbeginn: "Kursbeginn", titel: "Titel", fachbereich: "Fachbereich", prioritaet: "Priorität", semester: "Semester", posts: "Anzahl Posts", eingang: "Eingangsdatum", dringlichkeit: "Dringlichkeit (dringende zuerst, dann Kursbeginn)" };
   const passtStatus = (a, st) => (st === "_offen" ? isAktiv(a) : !st || statusOf(a) === st);
-  function filteredAnfragen(ohneStatus) {
-    const st = ohneStatus ? "" : S.eStatus, fach = $("#e-fach").value, prio = $("#e-prio").value, sem = $("#e-sem").value, wm = $("#e-wm").value;
+  /** ohneStatus / ohneSem: diesen Filter weglassen (für die Zahlen an Status-Reitern und Semesterleiste) */
+  function filteredAnfragen(ohneStatus, ohneSem) {
+    const st = ohneStatus ? "" : S.eStatus, fach = $("#e-fach").value, prio = $("#e-prio").value, sem = ohneSem ? "alle" : S.eSem, wm = $("#e-wm").value;
     const von = $("#e-von").value, bis = $("#e-bis").value, q = $("#e-suche").value.trim().toLowerCase(), sonder = $("#e-sonder").value;
     const list = S.anfragen.filter((a) => {
       if (!passtStatus(a, st)) return false;
       if (fach && a.fachbereich !== fach) return false;
       if (prio && a.prioritaet !== prio) return false;
       if (wm && !(a.werbemittel || []).includes(wm)) return false;
-      if (sem === "std" && a.semester !== S.sets.cur && a.semester !== S.sets.nxt) return false;
-      if (sem && sem !== "std" && sem !== "alle" && a.semester !== sem) return false;
+      if (sem !== "alle" && a.semester !== sem) return false;
       if (von && (a.kursbeginnBis || a.kursbeginnVon || "") < von) return false;
       if (bis && (!a.kursbeginnVon || a.kursbeginnVon > bis)) return false;
       if (sonder === "markiert" && !(isNeu(a) || isGeaendert(a))) return false;
       if (sonder === "neu" && !isNeu(a)) return false;
       if (sonder === "geaendert" && !isGeaendert(a)) return false;
       if (sonder === "dringend" && !isDringend(a)) return false;
+      if (sonder === "gestoppt" && !WP.fbStatus(a)) return false;
       if (q && !(`${a.titel} ${(a.kursnummern || []).join(" ")}`.toLowerCase().includes(q))) return false;
       return true;
     });
     const f = SORT[S.sort.key] || SORT.kursbeginn, d = S.sort.dir;
-    return list.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * d || (a.titel || "").localeCompare(b.titel || ""); });
+    // Bei „Alle Semester“ zuerst nach Semester gliedern, innerhalb davon die gewählte Sortierung
+    const semZuerst = sem === "alle" && !ohneSem;
+    return list.sort((a, b) => { const x = f(a), y = f(b); return (semZuerst ? (a.semester || "").localeCompare(b.semester || "") : 0) || (x < y ? -1 : x > y ? 1 : 0) * d || (a.titel || "").localeCompare(b.titel || ""); });
   }
   /** Sortierbarer Spaltenkopf; zust/attr erlauben eine zweite, unabhängige Sortierung (Werbemittel-Liste) */
   function th(key, label, cls, zust = S.sort, attr = "sort") {
@@ -789,27 +796,31 @@
     const items = [{ value: "", label: "Alle", count: basis.length }, { value: "_offen", label: "Offen", count: zahl("_offen") }];
     WP.ANFRAGE_STATUS.forEach((s) => {
       const n = zahl(s);
-      if (["neu", "in Bearbeitung", "eingeplant", "umgesetzt"].includes(s) || n || S.eStatus === s) items.push({ value: s, label: s, icon: WP.STATUS_ICON[s], count: n });
+      if (["neu", "eingeplant", "abgeschlossen"].includes(s) || n || S.eStatus === s) items.push({ value: s, label: s, icon: WP.STATUS_ICON[s], count: n });
     });
     $("#e-tabs").innerHTML = String(WP.statusTabs(items, S.eStatus));
+    $("#e-sem").value = S.eSem;
     const mehr = WP.filterChips($("#e-chips"), [
       { id: "e-fach", label: "Fachbereich", def: "" },
       { id: "e-wm", label: "Werbemittel", def: "" },
       { id: "e-suche", label: "Suche", def: "" },
       { id: "e-prio", label: "Priorität", def: "" },
-      { id: "e-sem", label: "Semester", def: "std" },
       { id: "e-von", label: "Kursbeginn ab", def: "", fmt: (el) => WP.fmtDate(el.value) },
       { id: "e-bis", label: "Kursbeginn bis", def: "", fmt: (el) => WP.fmtDate(el.value) },
       { id: "e-sonder", label: "Nur", def: "" },
     ]);
     // Anzahl aktiver Filter im eingeklappten Bereich am Knopf zeigen
-    const n = ["e-prio", "e-von", "e-bis"].filter((id) => $("#" + id).value).length + ($("#e-sem").value !== "std" ? 1 : 0) + ($("#e-sonder").value ? 1 : 0);
+    const n = ["e-prio", "e-von", "e-bis"].filter((id) => $("#" + id).value).length + ($("#e-sonder").value ? 1 : 0);
     $("#e-mehr-zahl").textContent = n ? ` (${n} aktiv)` : "";
     return mehr;
   }
   function renderEingang() {
     const list = filteredAnfragen();
     if (detailOffen()) setTimeout(detailPosition, 0);
+    // Der Detailbereich wird beim Neuaufbau der Tabelle nicht zerstört: vorher herausnehmen,
+    // danach unter die Zeile der geöffneten Anfrage hängen (Eingaben und Fokus bleiben erhalten).
+    const det = $("#e-detail"), fokusDetail = det.contains(document.activeElement) ? document.activeElement : null;
+    $("#e-detail-oben").appendChild(det);
     keepFocus(() => {
       renderEingangFilter();
       $("#e-treffer").textContent = `${list.length} ${list.length === 1 ? "Anfrage" : "Anfragen"} angezeigt (von ${S.anfragen.length} geladenen). Sortiert nach ${SORT_LABEL[S.sort.key]}, ${S.sort.dir > 0 ? "aufsteigend" : "absteigend"}.`;
@@ -820,12 +831,15 @@
           ${th("titel", "Anfrage")}${th("status", "Status")}${th("kursbeginn", "Kursbeginn")}
           <th scope="col">Werbemittel</th>${th("prioritaet", "Priorität", "e-opt")}<th scope="col" class="e-opt"><span class="sr">Aktionen</span></th>
         </tr></thead>
-        <tbody>${list.map((a) => {
-          const r = rueckOf(a), st = statusOf(a), neu = isNeu(a), ge = isGeaendert(a), n = postsOf(a).length;
-          const um = WP.wmUmsetzung(a, r), aktiv = S.detail && S.detail.id === a.id;
-          return html`<tr class="${neu || ge ? "hervor" : ""} ${aktiv ? "aktiv" : ""}">
+        <tbody>${list.map((a, i) => {
+          const semKopf = S.eSem === "alle" && (i === 0 || list[i - 1].semester !== a.semester)
+            ? html`<tr class="sem-kopf"><th colspan="6" scope="colgroup">Semester ${a.semester} <small>· ${list.filter((x) => x.semester === a.semester).length} Anfragen</small></th></tr>` : "";
+          const r = rueckOf(a), st = mkStatusOf(a), fb = WP.fbStatus(a), neu = isNeu(a), ge = isGeaendert(a), n = postsOf(a).length;
+          const um = WP.wmUmsetzung(a, r), aktiv = S.detail && S.detail.id === a.id, op = fb ? offenePostsOf(a).length : 0;
+          const optionen = WP.MK_STATUS.includes(st) ? WP.MK_STATUS : WP.MK_STATUS.concat([st]); // alter Wert bleibt wählbar
+          return html`${semKopf}<tr class="${(neu || ge) && !fb ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${aktiv ? "aktiv" : ""}">
             <td class="fb fb-${WP.app.farbe(a.fachbereich)} e-anfrage">
-              <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" ${aktiv ? 'aria-current="true"' : ""}>${a.titel}</button>
+              <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" aria-expanded="${!!aktiv}" ${aktiv ? 'aria-current="true" aria-controls="e-detail"' : ""}>${a.titel}</button>
               <div class="e-meta">${a.fachbereich}${a.kursnummern && a.kursnummern.length ? ` · ${a.kursnummern.join(", ")}` : ""}${n ? ` · ${n} ${n === 1 ? "Post" : "Posts"}` : ""}</div>
               ${(() => { const z = zuletzt(a); return z ? html`<div class="e-meta">zuletzt: ${z.von || "?"} · ${relZeit(z.am)}</div>` : ""; })()}
               ${isDringend(a) || neu || ge ? html`<div class="e-marken">
@@ -834,11 +848,14 @@
                 ${ge ? html`<button type="button" class="marke marke-geaendert" data-a="diff" data-id="${a.id}" data-fokus="diff-${a.id}"><span aria-hidden="true">✎</span> nach Rückmeldung geändert<span class="sr">: ${a.titel} – Änderungen anzeigen</span></button>` : ""}
               </div>` : ""}
             </td>
-            <td>${a.zurueckgezogen
-              ? html`${WP.badge("zurückgezogen")}<div class="e-meta">vom Fachbereich</div>`
+            <td>${fb
+              ? html`<span class="fb-stopp">${WP.badge(fb)}</span>
+                <div class="e-meta e-stopp">vom Fachbereich – nichts mehr zu tun</div>
+                ${st !== "neu" ? html`<div class="e-meta">Marketing war: ${st}</div>` : ""}
+                ${op ? html`<div class="e-meta e-warn"><span aria-hidden="true">⚠</span> ${op} ${op === 1 ? "geplanter Post" : "geplante Posts"} prüfen</div>` : ""}`
               : html`<label class="sr" for="st-${a.id}">Status für ${a.titel}</label>
                 <select id="st-${a.id}" data-a="status" data-id="${a.id}" data-fokus="st-${a.id}">
-                  ${WP.ANFRAGE_STATUS.map((s) => html`<option ${s === st ? "selected" : ""}>${s}</option>`)}
+                  ${optionen.map((s) => html`<option ${s === st ? "selected" : ""}>${s}</option>`)}
                 </select>`}</td>
             <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
             <td>${WP.wmIcons(a.werbemittel, r && r.erledigt)}<div class="e-meta">${um.fertig}/${um.gesamt} erledigt</div></td>
@@ -846,10 +863,13 @@
             <td class="e-aktionen e-opt">
               <button type="button" class="btn-text" data-a="plan" data-id="${a.id}" data-fokus="plan-${a.id}">SM planen<span class="sr">: Social-Media-Post für ${a.titel}</span></button>
             </td>
-          </tr>`;
+          </tr>${aktiv ? html`<tr class="e-detail-zeile"><td colspan="6" id="e-detail-platz"></td></tr>` : ""}`;
         })}</tbody>
       </table>`) : String(html`<p class="info-box">Keine Anfragen für diese Filter gefunden.</p>`);
     });
+    const platz = $("#e-detail-platz");
+    if (platz && !det.hidden) platz.appendChild(det);
+    if (fokusDetail && document.activeElement !== fokusDetail) fokusDetail.focus({ preventScroll: true });
   }
 
   /* =============================================================
@@ -866,7 +886,7 @@
       "N – neuen Post anlegen",
       "/ – zur Suche im Eingang springen",
       "J – nächste Anfrage öffnen · K – vorherige Anfrage öffnen",
-      "Esc – Seitenbereich mit den Details schließen",
+      "Esc – Details der Anfrage schließen",
       "? – diese Liste anzeigen",
       `Die Kürzel wirken nicht, solange du in einem Eingabefeld tippst. Sie sind gerade ${kuerzelAn() ? "eingeschaltet" : "ausgeschaltet"} und lassen sich im Menü oben rechts (⚙ dein Name) ein- und ausschalten.`,
     ] });
@@ -1016,12 +1036,12 @@
     if (fertig.length) {
       const ja = await WP.ui.confirm({
         title: "Alles erledigt",
-        text: [`Bei ${fertig.length === 1 ? "dieser Anfrage" : `diesen ${fertig.length} Anfragen`} sind jetzt alle Werbemittel abgehakt:`, fertig.map((a) => `„${a.titel}“`).join(", "), "Soll der Status auf „umgesetzt“ gesetzt werden?"],
-        ok: "Auf „umgesetzt“ setzen", cancel: "Status beibehalten",
+        text: [`Bei ${fertig.length === 1 ? "dieser Anfrage" : `diesen ${fertig.length} Anfragen`} sind jetzt alle Werbemittel abgehakt:`, fertig.map((a) => `„${a.titel}“`).join(", "), "Soll der Status auf „abgeschlossen“ gesetzt werden?"],
+        ok: "Auf „abgeschlossen“ setzen", cancel: "Status beibehalten",
       });
       if (ja) {
-        for (const a of fertig) { try { await saveRueck(a, { status: "umgesetzt" }); } catch (err) { /* Konflikt: beim nächsten Laden sichtbar */ } }
-        WP.ui.success(`${fertig.length === 1 ? "Die Anfrage ist" : `${fertig.length} Anfragen sind`} jetzt „umgesetzt“.`);
+        for (const a of fertig) { try { await saveRueck(a, { status: "abgeschlossen" }); } catch (err) { /* Konflikt: beim nächsten Laden sichtbar */ } }
+        WP.ui.success(`${fertig.length === 1 ? "Die Anfrage ist" : `${fertig.length} Anfragen sind`} jetzt „abgeschlossen“.`);
         renderAll();
       }
     }
@@ -1122,7 +1142,9 @@
   function renderUebersicht() {
     const heute = WP.today();
     $("#ue-datum").textContent = `${WP.fmtDateLong(heute)} · Hallo ${WP.user.name()}!`;
-    const neu = S.anfragen.filter(isNeu), ge = S.anfragen.filter(isGeaendert), dr = S.anfragen.filter(isDringend);
+    const neu = S.anfragen.filter(isNeu), ge = S.anfragen.filter((a) => isGeaendert(a) && !WP.fbStatus(a)), dr = S.anfragen.filter(isDringend);
+    const gestoppt = S.anfragen.filter(isGestopptNeu);
+    const stoppPosts = S.anfragen.filter((a) => WP.fbStatus(a)).flatMap((a) => offenePostsOf(a).map((p) => ({ p, a }))).sort((x, y) => byDatum(x.p, y.p));
     const woche = postsNaechsteTage(7), fertig = fertigNichtAbgeschlossen(), alt = vergangenePosts(), wm = offeneWerbemittel();
     const zahlKnopf = (key, zahl, text, extra) => html`<button type="button" class="ue-zahlknopf ${extra || ""}" data-ue="${key}" data-fokus="ue-${key}"><strong>${zahl}</strong> ${text}</button>`;
     /** Schritt ohne Aufgaben: auf eine graue Kopfzeile einklappen (statt grüner Erfolgsbox) */
@@ -1134,11 +1156,13 @@
     };
     keepFocus(() => {
       // ① Sichten
-      $("#ue-sichten").disabled = !(neu.length + ge.length);
-      ruhig(1, !(neu.length + ge.length), "alles gesichtet.");
-      $("#ue-s1").innerHTML = String(neu.length + ge.length ? html`<div class="ue-zahlen">
+      const zuSichten = neu.length + ge.length + gestoppt.length;
+      $("#ue-sichten").disabled = !zuSichten;
+      ruhig(1, !zuSichten, "alles gesichtet.");
+      $("#ue-s1").innerHTML = String(zuSichten ? html`<div class="ue-zahlen">
           ${neu.length ? zahlKnopf("neu", neu.length, neu.length === 1 ? "neue Anfrage" : "neue Anfragen") : ""}
-          ${ge.length ? zahlKnopf("geaendert", ge.length, "nach Rückmeldung geändert") : ""}</div>`
+          ${ge.length ? zahlKnopf("geaendert", ge.length, "nach Rückmeldung geändert") : ""}
+          ${gestoppt.length ? zahlKnopf("gestoppt", gestoppt.length, "vom Fachbereich gestoppt (voll, ausgefallen, zurückgezogen)", "ue-stopp") : ""}</div>`
         : "");
       // ② Umsetzen
       const drSort = dr.slice().sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
@@ -1154,19 +1178,24 @@
           <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken</span></span></button></li>`)}</ul>`
           : ""}`);
       // ③ Abschließen
-      $("#ue-s3").innerHTML = String(fertig.length || alt.length ? html`
+      $("#ue-s3").innerHTML = String(fertig.length || alt.length || stoppPosts.length ? html`
+        ${stoppPosts.length ? html`<h4><span aria-hidden="true">⚠</span> Geplante Posts zu gestoppten Kursen (${stoppPosts.length}) <span class="u-fortschritt">· auf „entfällt“ setzen oder umplanen</span></h4>
+          <ul class="ue-liste">${stoppPosts.map(({ p, a }) => html`<li>
+            <strong>${WP.fmtDateWd(p.datum)}</strong>
+            <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="ues-${p.id}">${p.thema}</button>
+            ${WP.badge(WP.fbStatus(a))} <span class="gedimmt klein">${a.titel}</span> ${schnellKnopf(p)}</li>`)}</ul>` : ""}
         ${fertig.length ? html`<h4>Alle Werbemittel erledigt – noch nicht abgeschlossen (${fertig.length})</h4>
           <ul class="ue-liste">${fertig.map((a) => html`<li>
             <button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uef-${a.id}">${a.titel}</button>
             <span class="gedimmt klein">${a.fachbereich} · Status „${statusOf(a)}“</span>
-            <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="uea-${a.id}">Als umgesetzt abschließen<span class="sr">: ${a.titel}</span></button></li>`)}</ul>` : ""}
+            <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="uea-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button></li>`)}</ul>` : ""}
         ${alt.length ? html`<h4>Vergangene Posts, noch nicht abgehakt (${alt.length})</h4>
           <ul class="ue-liste">${alt.map((p) => html`<li>
             <strong>${WP.fmtDateWd(p.datum)}</strong>
             <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uepa-${p.id}">${p.thema}</button>
             ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>` : ""}`
         : "");
-      ruhig(3, !fertig.length && !alt.length, "nichts liegen geblieben.");
+      ruhig(3, !fertig.length && !alt.length && !stoppPosts.length, "nichts liegen geblieben.");
       // Posts der nächsten 7 Tage
       $("#ue-posts").innerHTML = woche.length ? String(html`<ul class="ue-liste">${woche.map((p) => html`
         <li><strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit}` : ""}</strong>
@@ -1186,7 +1215,7 @@
   function gehZuEingang({ status = "", sonder = "" } = {}) {
     ["#e-fach", "#e-wm", "#e-suche", "#e-prio", "#e-von", "#e-bis"].forEach((id) => { $(id).value = ""; });
     // Die Übersicht zählt über alle geladenen Semester – der Eingang muss dieselbe Menge zeigen
-    $("#e-sem").value = "alle"; $("#e-sonder").value = sonder; S.eStatus = status;
+    S.eSem = "alle"; $("#e-sonder").value = sonder; S.eStatus = status;
     navigiere("eingang");
     renderEingang();
   }
@@ -1199,12 +1228,12 @@
   }
   async function abschliessen(a) {
     try {
-      await saveRueck(a, { status: "umgesetzt" });
-      WP.ui.success(`„${a.titel}“ ist jetzt „umgesetzt“ – der Fachbereich sieht das sofort.`);
+      await saveRueck(a, { status: "abgeschlossen" });
+      WP.ui.success(`„${a.titel}“ ist jetzt „abgeschlossen“ – der Fachbereich sieht das sofort.`);
       renderAll();
       if (detailOffen() && S.detail.id === a.id && !S.detailDirty) renderDetail(a);
       if (S.view === "uebersicht") $("#h-uebersicht").focus(); // der Knopf ist danach verschwunden
-    } catch (err) { await onConflict(err, Object.assign({}, rueckOf(a), { status: "umgesetzt" }), FELDER_RUECK, null, "Die Rückmeldung"); }
+    } catch (err) { await onConflict(err, Object.assign({}, rueckOf(a), { status: "abgeschlossen" }), FELDER_RUECK, null, "Die Rückmeldung"); }
   }
   $("#ue-sichten").addEventListener("click", sichtenStarten);
   $("#v-uebersicht").addEventListener("click", (e) => {
@@ -1214,6 +1243,7 @@
       if (z === "neu") gehZuEingang({ sonder: "neu" });
       if (z === "geaendert") gehZuEingang({ sonder: "geaendert" });
       if (z === "dringend") gehZuEingang({ sonder: "dringend" });
+      if (z === "gestoppt") gehZuEingang({ sonder: "gestoppt" });
       if (z === "werbemittel") navigiere("werbemittel");
       return;
     }
@@ -1230,11 +1260,10 @@
   });
 
   $("#e-filter").addEventListener("change", async (e) => {
-    if (e.target.id === "e-sem" && e.target.value.startsWith("laden:")) {
-      const code = e.target.value.slice(6);
-      S.extraSems.add(code);
-      await WP.app.refresh();
-      $("#e-sem").value = code;
+    if (e.target.id === "e-sem") {
+      const v = e.target.value;
+      S.eSem = v.startsWith("laden:") ? v.slice(6) : v;
+      if (v.startsWith("laden:")) { S.extraSems.add(S.eSem); await WP.app.refresh(); return; } // ältere Semester nachladen
     }
     renderEingang();
   });
@@ -1300,8 +1329,11 @@
     $("#e-split").classList.add("offen");
     renderEingang();
     detailPosition();
+    // Zeile der Anfrage nach oben holen, Details stehen direkt darunter
+    const zeile = $("#e-detail-platz") && $("#e-detail-platz").closest("tr").previousElementSibling;
+    if (zeile) zeile.scrollIntoView({ block: "start" });
     const ziel = zeigeDiff ? $("#d-diff-h") : $("#d-h");
-    if (ziel) { ziel.focus(); ziel.scrollIntoView({ block: "nearest" }); }
+    if (ziel) { ziel.focus({ preventScroll: !!zeile }); if (!zeile || zeigeDiff) ziel.scrollIntoView({ block: "nearest" }); }
   }
   async function closeDetail() {
     if (!(await verwerfenOk())) return;
@@ -1359,7 +1391,8 @@
         <p style="margin-top:.75rem"><button type="button" class="btn-sek btn-klein" id="d-gesehen">Gesehen</button>
           <span class="klein gedimmt">Entfernt die Markierung, der Status bleibt unverändert.</span></p>
       </div>` : ""}
-      ${a.zurueckgezogen ? html`<div class="warn-box"><p>${WP.badge("zurückgezogen")} Der Fachbereich hat diese Anfrage zurückgezogen.</p></div>` : ""}
+      ${WP.fbStatus(a) ? html`<div class="warn-box"><p><span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span> <strong>Vom Fachbereich gesetzt – hier ist nichts mehr zu tun.</strong>
+        ${offenePostsOf(a).length ? ` Bitte die ${offenePostsOf(a).length} noch geplanten Posts auf „entfällt“ setzen oder umplanen.` : ""}</p></div>` : ""}
       <dl class="eckdaten">
         <div><dt>Status</dt><dd>${WP.badge(st)}</dd></div>
         <div><dt>Fachbereich</dt><dd class="fb-${WP.app.farbe(a.fachbereich)}"><span class="fb-punkt" aria-hidden="true"></span>${a.fachbereich}</dd></div>
@@ -1388,7 +1421,7 @@
       <h3>Rückmeldung an den Fachbereich</h3>
       <div class="raster">
         <div class="feld"><label for="d-status">Status</label>
-          <select id="d-status">${WP.ANFRAGE_STATUS.map((s) => html`<option ${s === ((r && r.status) || "neu") ? "selected" : ""}>${s}</option>`)}</select></div>
+          <select id="d-status">${(WP.MK_STATUS.includes(mkStatusOf(a)) ? WP.MK_STATUS : WP.MK_STATUS.concat([mkStatusOf(a)])).map((s) => html`<option ${s === mkStatusOf(a) ? "selected" : ""}>${s}</option>`)}</select></div>
         <div class="feld breit"><label for="d-kommentar">Kommentar</label>
           <span class="hilfe" id="d-kommentar-hilfe">Sieht der Fachbereich bei seiner Anfrage.</span>
           ${(() => { const bs = WP.app.names("textbausteine", { aktiv: true }); return bs.length ? html`<div class="bausteine" role="group" aria-label="Textbaustein in den Kommentar einfügen">
@@ -1406,13 +1439,15 @@
   /** Was steht bei dieser Anfrage als Nächstes an? (nur aus vorhandenen Daten abgeleitet) */
   function naechsterSchritt(a) {
     const st = statusOf(a), um = WP.wmUmsetzung(a, rueckOf(a)), offen = um.gesamt - um.fertig;
-    if (a.zurueckgezogen) return { text: "Zurückgezogen", fertig: true };
-    if (ERLEDIGT_STATUS.includes(st)) return { text: `Abgeschlossen – ${st}`, fertig: true };
+    const fb = WP.fbStatus(a);
+    if (fb && isGeaendert(a)) return { text: `Vom Fachbereich: „${fb}“ – nichts mehr zu tun.${offenePostsOf(a).length ? " Geplante Posts prüfen." : ""}`, knopf: ["gesehen", "Gesehen"] };
+    if (fb) return { text: `Vom Fachbereich: „${fb}“ – nichts mehr zu tun.`, fertig: true };
+    if (ERLEDIGT_STATUS.includes(st)) return { text: st === "abgeschlossen" ? "Abgeschlossen" : `Abgeschlossen – ${st}`, fertig: true };
     if (isGeaendert(a)) return { text: "Änderungen prüfen", knopf: ["gesehen", "Gesehen"] };
-    if (st === "neu") return { text: "Sichten", knopf: ["bearbeitung", "In Bearbeitung nehmen"] };
-    if (um.gesamt && !offen) return { text: "Abschließen", knopf: ["umgesetzt", "Als umgesetzt abschließen"] };
-    if (st === "in Bearbeitung" && !um.fertig && !postsOf(a).length && um.liste.some((x) => !x.erledigt && WP.wmPosts(x.name))) return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen`, knopf: ["sm", "SM planen"] };
-    return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen`, knopf: ["wm", "Zu den Werbemitteln"] };
+    if (st === "neu") return { text: "Sichten", knopf: ["einplanen", "Einplanen"] };
+    if (um.gesamt && !offen) return { text: "Abschließen", knopf: ["abgeschlossen", "Abschließen"] };
+    if (st === "eingeplant" && !um.fertig && !postsOf(a).length && um.liste.some((x) => !x.erledigt && WP.wmPosts(x.name))) return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen`, knopf: ["sm", "SM planen"] };
+    return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen` }; // die Werbemittel stehen direkt darunter
   }
 
   /* ---------- Werbemittel abhaken ---------- */
@@ -1438,16 +1473,16 @@
         }
         renderAll();
         if (an && um.fertig === um.gesamt && !ERLEDIGT_STATUS.includes(statusOf(a))) {
-          const ok = await WP.ui.confirm({ title: "Alles erledigt", text: `Alle Werbemittel für „${a.titel}“ sind abgehakt. Soll der Status auf „umgesetzt“ gesetzt werden?`, ok: "Auf „umgesetzt“ setzen", cancel: "Status beibehalten" });
+          const ok = await WP.ui.confirm({ title: "Alles erledigt", text: `Alle Werbemittel für „${a.titel}“ sind abgehakt. Soll der Status auf „abgeschlossen“ gesetzt werden?`, ok: "Auf „abgeschlossen“ setzen", cancel: "Status beibehalten" });
           if (ok) {
             // Eigener try: Scheitert nur der Status (Konflikt), bleibt der bereits gespeicherte Haken sichtbar
             try {
-              await saveRueck(a, { status: "umgesetzt" });
-              if ($("#d-status")) $("#d-status").value = "umgesetzt";
-              WP.ui.success(`„${a.titel}“ ist jetzt „umgesetzt“.`);
+              await saveRueck(a, { status: "abgeschlossen" });
+              if ($("#d-status")) $("#d-status").value = "abgeschlossen";
+              WP.ui.success(`„${a.titel}“ ist jetzt „abgeschlossen“.`);
               renderAll();
             } catch (err) {
-              await onConflict(err, Object.assign({}, rueckOf(a), { status: "umgesetzt" }), FELDER_RUECK, null, "Die Rückmeldung");
+              await onConflict(err, Object.assign({}, rueckOf(a), { status: "abgeschlossen" }), FELDER_RUECK, null, "Die Rückmeldung");
               if (detailOffen() && !S.detailDirty) renderDetail(S.detail);
             }
           }
@@ -1483,11 +1518,10 @@
       const w = nsk.dataset.ns;
       if (w === "gesehen") $("#d-gesehen").click();
       if (w === "sm") planFromAnfrage(S.detail);
-      if (w === "wm") { const h = $("#d-erl-h"); h.focus(); h.scrollIntoView({ block: "start" }); }
-      if (w === "bearbeitung" || w === "umgesetzt") {
-        const status = w === "bearbeitung" ? "in Bearbeitung" : "umgesetzt";
+      if (w === "einplanen" || w === "abgeschlossen") {
+        const status = w === "einplanen" ? "eingeplant" : "abgeschlossen";
         // Beim Sichten gleich zur nächsten Anfrage, sonst hier bleiben
-        if (w === "bearbeitung" && $("#e-sonder").value === "markiert") await speichernUndWeiter(status);
+        if (w === "einplanen" && $("#e-sonder").value === "markiert") await speichernUndWeiter(status);
         else { $("#d-status").value = status; if (await speichereDetail()) { renderDetail(S.detail); detailPosition(); $("#d-h").focus(); } }
       }
       return;
@@ -1522,7 +1556,7 @@
     e.preventDefault();
     if (await speichereDetail()) { renderDetail(S.detail); detailPosition(); $("#d-h").focus(); }
   });
-  /** Speichern und zur nächsten Anfrage. Die Reihenfolge wird VOR dem Speichern bestimmt,
+  /** Beim Sichten nach „Einplanen“: speichern und zur nächsten Anfrage. Die Reihenfolge wird VOR dem Speichern bestimmt,
       weil eine gesichtete Anfrage aus der Liste „neue und geänderte“ herausfällt. */
   async function speichernUndWeiter(status) {
     const vorher = filteredAnfragen(), i = vorher.findIndex((x) => x.id === S.detail.id);
@@ -1536,7 +1570,6 @@
     else WP.ui.message({ type: "info", text: "Gespeichert – das war die letzte Anfrage in dieser Liste." });
     $("#d-h").focus();
   }
-  $("#d-weiter").addEventListener("click", () => speichernUndWeiter());
 
   /* =============================================================
      Posts
@@ -1668,7 +1701,7 @@
       try { syncIdee(await WP.data.save({ path: idee._path, data: { status: "übernommen", postId: gespeichert[0].id }, base: idee })); }
       catch (err) { WP.ui.message({ type: "warn", text: `Der Post wurde gespeichert, der Status der Idee „${idee.titel}“ konnte aber nicht auf „übernommen“ gesetzt werden. Bitte prüfe die Idee.` }); }
     }
-    if (ersterPost && ["neu", "in Bearbeitung"].includes(statusOf(a))) {
+    if (ersterPost && statusOf(a) === "neu") {
       const ok = await WP.ui.confirm({ title: "Status der Anfrage anpassen?", text: `Das ist der erste Post zur Anfrage „${a.titel}“. Soll ihr Status auf „eingeplant“ gesetzt werden? Der Fachbereich sieht das sofort.`, ok: "Auf „eingeplant“ setzen", cancel: "Status beibehalten" });
       if (ok) {
         try { await saveRueck(a, { status: "eingeplant" }); WP.ui.success(`Die Anfrage „${a.titel}“ ist jetzt „eingeplant“.`); }
@@ -1737,8 +1770,10 @@
   const schnellKnopf = (p) => html`<button type="button" class="k-schnell" data-a="schnell" data-id="${p.id}" data-fokus="ks-${p.id}"><span aria-hidden="true">▾</span><span class="sr">Status oder Datum ändern: ${p.thema}</span></button>`;
   function postKnopf(p) {
     const kan = (p.kanaele || []);
-    return html`<div class="k-post-wrap"><button type="button" class="k-post st-${WP.slug(p.status || "Idee")}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
-      ${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
+    const a = p.anfrageId && S.anfragen.find((x) => x.id === p.anfrageId);
+    const stopp = a && WP.fbStatus(a) && !["veröffentlicht", "entfällt"].includes(p.status) ? WP.fbStatus(a) : "";
+    return html`<div class="k-post-wrap"><button type="button" class="k-post st-${WP.slug(p.status || "Idee")} ${stopp ? "gestoppt" : ""}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
+      ${stopp ? html`<span class="k-stopp"><span aria-hidden="true">⚠ ${WP.STATUS_ICON[stopp]}</span> ${stopp}</span>` : ""}${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
       <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}</span>
     </button>${schnellKnopf(p)}</div>`;
   }
@@ -1999,7 +2034,7 @@
         ${sdAbschnitt("einstellungen", "Einstellungen", `„dringend“ ab ${d.einstellungen.dringendTage} Tagen vor Kursbeginn`, html`
           <div class="feld" style="max-width:26rem">
             <label for="sd-dringend">„Dringend“ ab wie vielen Tagen vor Kursbeginn?</label>
-            <span class="hilfe" id="sd-dringend-hilfe">Anfragen, die noch „neu“ oder „in Bearbeitung“ sind und deren Kurs innerhalb dieser Frist beginnt, werden in Übersicht und Eingang als dringend markiert.</span>
+            <span class="hilfe" id="sd-dringend-hilfe">Anfragen, die noch „neu“ (nicht eingeplant) sind und deren Kurs innerhalb dieser Frist beginnt, werden in Übersicht und Eingang als dringend markiert.</span>
             <input type="number" id="sd-dringend" min="1" max="90" style="max-width:8rem" value="${d.einstellungen.dringendTage}" aria-describedby="sd-dringend-hilfe" data-a="dringend">
           </div>`)}
         ${SD_LISTEN.map(([key, label, hint]) => sdAbschnitt(key, label, sdInfo(d[key]), html`
