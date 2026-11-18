@@ -807,8 +807,20 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
   .kalender td { height: auto; }
 }
 @media print {
-  .band, .kopf-info, .aktionen, .filter, #meldungen, .tag-neu, .dlg-fuss, .skip { display: none !important; }
-  body { background: #fff; }
+  /* Nur Inhalt drucken: Navigation, Filter, Knöpfe und Hinweise weglassen */
+  .band, .kopf-info, .hauptnav, .aktionen, .filter, .filter-mehr, .chips, .st-tabs, .leiste, .treffer,
+  #meldungen, .tag-neu, .dlg-fuss, .skip, .k-schnell, .ue-hilfe-btn, .ue-hilfe, .ue-schritt, .ue-klapp .pfeil,
+  #k-zurueck, #k-vor, #k-heute, .ansicht-wahl, .btn-prim, .btn-sek, .btn-text, .e-aktionen, #e-detail, .fuss { display: none !important; }
+  body, .panel, main { background: #fff !important; box-shadow: none !important; }
+  .panel { border: 0; padding: 0; margin: 0 0 1rem; }
+  /* Verweise als normaler Text */
+  .titel-knopf, .btn-link, .ue-klapp { color: #000 !important; text-decoration: none !important; padding: 0 !important; }
+  /* Schraffuren (Hintergrundbilder) druckt der Browser meist nicht – stattdessen Rahmen */
+  .kalender td { height: 5.5rem; cursor: auto; }
+  .kalender td.ferien { outline: 2px dashed #777; outline-offset: -3px; }
+  .tabelle tr.gestoppt > td, .zeile.gestoppt, .k-post.gestoppt { background: #fff !important; text-decoration: line-through; }
+  .tabelle tr, .k-post, .ue-liste li { break-inside: avoid; }
+  [hidden] { display: none !important; }
 }
 
 /* ---------- Aufgeklappte Anfrage (Werbeanfragen): thematische Karten ---------- */

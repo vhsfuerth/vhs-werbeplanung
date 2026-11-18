@@ -1,6 +1,6 @@
 @echo off
 rem vhs Fuerth - Werbeplanung: entfernt die App-Verknuepfungen wieder.
-rem Autor: Tobias Goetz - Version 0.4.1 - Lizenz: MIT
+rem Autor: Tobias Goetz - Version 0.5 - Lizenz: MIT
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='%~f0'; iex ((Get-Content -LiteralPath $f -Raw -Encoding UTF8) -split ('#PS'+'-START#'),2)[1]"
 echo.
 pause
@@ -31,8 +31,10 @@ foreach ($ort in $orte) {
     $gefunden++
   }
 }
+# Lokal abgelegte Symbole entfernen
+$iconDir = Join-Path $env:LOCALAPPDATA 'vhs-Werbeplanung'
+if (Test-Path -LiteralPath $iconDir) { Remove-Item -LiteralPath $iconDir -Recurse -Force; Write-Host ('Entfernt: ' + $iconDir) -ForegroundColor Green }
 Write-Host ''
 if ($gefunden -eq 0) { Write-Host 'Keine Verknuepfungen der Werbeplanung gefunden.' }
 else { Write-Host ('Fertig: ' + $gefunden + ' Verknuepfung(en) entfernt. Daten und Programmdateien bleiben unveraendert.') }
 Write-Host 'Hinweis: Ein angeheftetes Taskleisten-Symbol verschwindet ggf. erst nach Abmelden/Neustart.'
-Write-Host 'Als Web-App ueber einen Webserver installiert? Dann in Chrome unter chrome://apps per Rechtsklick deinstallieren.'

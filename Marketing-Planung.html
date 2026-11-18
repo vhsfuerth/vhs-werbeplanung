@@ -1,18 +1,15 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.4.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.4.1">
+<meta name="version" content="0.5">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
-<meta name="theme-color" content="#00285A">
-<meta name="wp-manifest" content="marketing-planung.webmanifest">
 <link rel="icon" href="app/icons/planung.ico" sizes="any">
 <link rel="icon" href="app/icons/planung.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="app/icons/planung-192.png">
 <link rel="stylesheet" href="app/style.css">
 <script src="app/symbole.js"></script>
 <script src="app/core.js"></script>
@@ -116,7 +113,7 @@
           <ol>
             <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; „Einplanen“ führt zur nächsten.</li>
             <li><strong>Umsetzen:</strong> Werbemittel erstellen und abhaken – einzeln in den Details einer Anfrage oder gesammelt unter „Werbemittel“. Social-Media-Posts mit „SM planen“ in den Kalender eintragen.</li>
-            <li><strong>Abschließen:</strong> Sind alle Werbemittel erledigt, die Anfrage abschließen. Vergangene Posts auf „veröffentlicht“ setzen.</li>
+            <li><strong>Abschließen:</strong> Sind alle Werbemittel erledigt oder hat der Kurs schon begonnen, die Anfrage abschließen. Vergangene Posts auf „veröffentlicht“ setzen.</li>
           </ol>
           <p class="klein">Tipp: In den Details einer Anfrage zeigt „Nächster Schritt“ immer, was als Nächstes ansteht. Alle können alles bearbeiten – „Zuletzt bearbeitet“ zeigt, woran das Team gerade gearbeitet hat.</p>
         </div>
@@ -143,7 +140,7 @@
       <section class="panel ue-schritt" aria-labelledby="ue-s3-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">3</span>
-          <div><h3 id="ue-s3-h">Abschließen</h3><p class="ue-erkl">Was fertig ist, abschließen; vergangene Posts abhaken.</p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
+          <div><h3 id="ue-s3-h">Abschließen</h3><p class="ue-erkl">Was fertig oder schon angelaufen ist, abschließen; vergangene Posts abhaken.</p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
         </div>
         <div id="ue-s3"></div>
       </section>
@@ -1147,6 +1144,9 @@
     const gestoppt = S.anfragen.filter(isGestopptNeu);
     const stoppPosts = S.anfragen.filter((a) => WP.fbStatus(a)).flatMap((a) => offenePostsOf(a).map((p) => ({ p, a }))).sort((x, y) => byDatum(x.p, y.p));
     const woche = postsNaechsteTage(7), fertig = fertigNichtAbgeschlossen(), alt = vergangenePosts(), wm = offeneWerbemittel();
+    // Kurs hat schon begonnen, Anfrage ist aber noch offen (und nicht schon oben unter „alle Werbemittel erledigt“)
+    const begonnen = S.anfragen.filter((a) => isAktiv(a) && !isGeaendert(a) && !fertig.includes(a) && (a.kursbeginnBis || a.kursbeginnVon) && (a.kursbeginnBis || a.kursbeginnVon) < heute)
+      .sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
     const zahlKnopf = (key, zahl, text, extra) => html`<button type="button" class="ue-zahlknopf ${extra || ""}" data-ue="${key}" data-fokus="ue-${key}"><strong>${zahl}</strong> ${text}</button>`;
     /** Schritt ohne Aufgaben: auf eine graue Kopfzeile einklappen (statt grüner Erfolgsbox) */
     const ruhig = (nr, leer, text) => {
@@ -1179,7 +1179,7 @@
           <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken</span></span></button></li>`)}</ul>`
           : ""}`);
       // ③ Abschließen
-      $("#ue-s3").innerHTML = String(fertig.length || alt.length || stoppPosts.length ? html`
+      $("#ue-s3").innerHTML = String(fertig.length || alt.length || stoppPosts.length || begonnen.length ? html`
         ${stoppPosts.length ? html`<h4><span aria-hidden="true">⚠</span> Geplante Posts zu gestoppten Kursen (${stoppPosts.length}) <span class="u-fortschritt">· auf „entfällt“ setzen oder umplanen</span></h4>
           <ul class="ue-liste">${stoppPosts.map(({ p, a }) => html`<li>
             <strong>${WP.fmtDateWd(p.datum)}</strong>
@@ -1190,13 +1190,18 @@
             <button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uef-${a.id}">${a.titel}</button>
             <span class="gedimmt klein">${a.fachbereich} · Status „${statusOf(a)}“</span>
             <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="uea-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button></li>`)}</ul>` : ""}
+        ${begonnen.length ? html`<h4>Kurs hat bereits begonnen – noch nicht abgeschlossen (${begonnen.length})</h4>
+          <ul class="ue-liste">${begonnen.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<li>
+            <button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ueb-${a.id}">${a.titel}</button>
+            <span class="gedimmt klein">${a.fachbereich} · Kursbeginn ${terminText(a)} · ${um.fertig}/${um.gesamt} Werbemittel erledigt</span> ${WP.badge(statusOf(a))}
+            <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="ueba-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button></li>`; })}</ul>` : ""}
         ${alt.length ? html`<h4>Vergangene Posts, noch nicht abgehakt (${alt.length})</h4>
           <ul class="ue-liste">${alt.map((p) => html`<li>
             <strong>${WP.fmtDateWd(p.datum)}</strong>
             <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uepa-${p.id}">${p.thema}</button>
             ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>` : ""}`
         : "");
-      ruhig(3, !fertig.length && !alt.length && !stoppPosts.length, "nichts liegen geblieben.");
+      ruhig(3, !fertig.length && !alt.length && !stoppPosts.length && !begonnen.length, "nichts liegen geblieben.");
       // Kurse der nächsten 14 Tage – nur zur Übersicht; Klick auf den Namen öffnet die Anfrage im Eingang
       const bis14 = WP.addDays(heute, 14); // kalendarisch, auch über die Zeitumstellung hinweg
       const kurse = S.anfragen.filter((a) => a.kursbeginnVon && a.kursbeginnVon >= heute && a.kursbeginnVon <= bis14)

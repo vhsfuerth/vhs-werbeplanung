@@ -1,18 +1,15 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.4.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.4.1">
+<meta name="version" content="0.5">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
-<meta name="theme-color" content="#00285A">
-<meta name="wp-manifest" content="werbeanfragen.webmanifest">
 <link rel="icon" href="app/icons/anfragen.ico" sizes="any">
 <link rel="icon" href="app/icons/anfragen.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="app/icons/anfragen-192.png">
 <link rel="stylesheet" href="app/style.css">
 <script src="app/symbole.js"></script>
 <script src="app/core.js"></script>
@@ -921,6 +918,8 @@
   WP.app.start({
     withFach: true,
     load,
+    // Namensvorschläge: alle, die schon Anfragen angelegt oder geändert haben (nicht die Marketing-Personen)
+    namen: () => S.anfragen.flatMap((a) => [a.erstelltVon, a.geaendertVon]),
     onNameChange() { $("#f-fach").value = WP.user.fach(); render(); },
   });
 })();

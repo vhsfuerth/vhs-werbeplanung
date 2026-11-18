@@ -1,6 +1,6 @@
 @echo off
 rem vhs Fuerth - Werbeplanung: legt App-Verknuepfungen auf dem Desktop an.
-rem Autor: Tobias Goetz - Version 0.4.1 - Lizenz: MIT
+rem Autor: Tobias Goetz - Version 0.5 - Lizenz: MIT
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='%~f0'; iex ((Get-Content -LiteralPath $f -Raw -Encoding UTF8) -split ('#PS'+'-START#'),2)[1]"
 echo.
 pause
@@ -23,6 +23,10 @@ foreach ($exe in 'chrome.exe', 'msedge.exe') {
 if (-not $browser) { Write-Host 'Weder Chrome noch Edge gefunden. Bitte Chrome installieren.' -ForegroundColor Red; return }
 
 $desktop = [Environment]::GetFolderPath('Desktop')
+# Symbole lokal ablegen: Windows zeigt Symbole vom Netzlaufwerk oft nicht an
+# (langsames/getrenntes Laufwerk, Sicherheitszone) - lokal sind sie immer da.
+$iconDir = Join-Path $env:LOCALAPPDATA 'vhs-Werbeplanung'
+New-Item -ItemType Directory -Force -Path $iconDir | Out-Null
 $shell = New-Object -ComObject WScript.Shell
 $apps = @(
   @{ Name = 'Werbeanfragen (vhs)';     Datei = 'Werbeanfragen.html';     Icon = 'anfragen.ico'; Text = 'Werbeanfragen der Fachbereiche' },
@@ -35,7 +39,9 @@ foreach ($a in $apps) {
   $lnk = $shell.CreateShortcut((Join-Path $desktop ($a.Name + '.lnk')))
   $lnk.TargetPath = $browser
   $lnk.Arguments = "--app=`"$url`""
-  $lnk.IconLocation = (Join-Path $root ('app\icons\' + $a.Icon)) + ',0'
+  $icon = Join-Path $iconDir $a.Icon
+  Copy-Item -LiteralPath (Join-Path $root ('app\icons\' + $a.Icon)) -Destination $icon -Force
+  $lnk.IconLocation = $icon + ',0'
   $lnk.WorkingDirectory = $root
   $lnk.Description = $a.Text
   $lnk.Save()

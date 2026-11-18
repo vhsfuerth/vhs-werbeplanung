@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 0.4.1 |
+| **Version** | 0.5 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -29,7 +29,7 @@ Beide Tools arbeiten mit demselben Datenordner. Sie laufen **nur in Google Chrom
      LIESMICH.md
      App-Verknuepfungen-anlegen.cmd   (Desktop-Symbole anlegen, siehe Schritt 3)
      App-Verknuepfungen-entfernen.cmd (Desktop-Symbole wieder entfernen)
-     sw.js, *.webmanifest             (nur für den Betrieb als installierte Web-App über einen Webserver)
+     Kurzanleitung.html               (eine Seite für Kolleg*innen – zum Ausdrucken oder Verlinken)
      app\            (Programmdateien, Logo und App-Symbole – nicht verändern)
      daten\          (gemeinsamer Datenordner)
        stammdaten.json
@@ -37,10 +37,8 @@ Beide Tools arbeiten mit demselben Datenordner. Sie laufen **nur in Google Chrom
    ```
 
 2. Alle Nutzer*innen brauchen **Lese- und Schreibrechte** auf den Ordner `daten` und alle Unterordner.
-3. **Als App auf den Desktop bringen** (empfohlen) – zwei Wege:
-   - **Ohne Webserver (Normalfall, Laufwerk):** Jede Person führt einmal `App-Verknuepfungen-anlegen.cmd` per Doppelklick aus. Das legt auf dem Desktop „Werbeanfragen (vhs)“ und „Marketing-Planung (vhs)“ mit eigenem Symbol an. Sie öffnen die Tools in einem eigenen Chrome-Fenster ohne Adressleiste – wie ein installiertes Programm. Per Rechtsklick → „An Taskleiste anheften“ landen sie in der Taskleiste. Wer nur eines der Tools braucht, löscht das andere Symbol einfach wieder. **Deinstallieren:** `App-Verknuepfungen-entfernen.cmd` per Doppelklick entfernt beide Symbole vom Desktop, aus dem Startmenü und aus der Taskleiste. Daten und Programmdateien bleiben unberührt.
-   - **Mit Webserver (nur über `https` oder `localhost`):** Wird der Ordner so bereitgestellt, sind beide Tools echte installierbare Web-Apps: In Chrome erscheint in der Adressleiste das Symbol „App installieren“. Der Datenordner wird trotzdem wie gewohnt über „Datenordner verbinden“ gewählt.
-   - Hintergrund: Über `file://` erlaubt Chrome keine Web-App-Installation. Deshalb gibt es für den Laufwerksbetrieb die Verknüpfungen, die dasselbe Ergebnis liefern.
+3. **Als App auf den Desktop bringen** (empfohlen):
+   - Jede Person führt einmal `App-Verknuepfungen-anlegen.cmd` per Doppelklick aus. Das legt auf dem Desktop „Werbeanfragen (vhs)“ und „Marketing-Planung (vhs)“ mit eigenem Symbol an. Die beiden Symbole werden dafür nach `%LOCALAPPDATA%hs-Werbeplanung` kopiert, weil Windows Symbole direkt vom Netzlaufwerk oft nicht anzeigt. Sie öffnen die Tools in einem eigenen Chrome-Fenster ohne Adressleiste – wie ein installiertes Programm. Per Rechtsklick → „An Taskleiste anheften“ landen sie in der Taskleiste. Wer nur eines der Tools braucht, löscht das andere Symbol einfach wieder. **Deinstallieren:** `App-Verknuepfungen-entfernen.cmd` per Doppelklick entfernt beide Verknüpfungen vom Desktop, aus dem Startmenü und aus der Taskleiste sowie die lokal abgelegten Symbole. Daten und Programmdateien bleiben unberührt.
    - Ohne Verknüpfung gilt: Die HTML-Dateien müssen sich mit **Chrome** öffnen. Ist ein anderer Browser Standard, die Datei per Rechtsklick → „Öffnen mit“ → Google Chrome öffnen.
 4. **Bitte prüfen:** Die eingetragenen Schulferien (Bayern, Weihnachten 2026/27 bis Weihnachten 2027/28) sind Beispieldaten. Bitte mit dem offiziellen Ferienkalender abgleichen und im Marketing-Tool unter *Redaktionskalender* anpassen.
 5. **Bitte prüfen:** Die Semesterzeiträume (262: 01.09.2026–31.01.2027, 271: 01.02.–31.08.2027, 272: 01.09.2027–31.01.2028, 281: 01.02.–31.08.2028) im Marketing-Tool unter *Stammdaten* kontrollieren.
@@ -53,7 +51,7 @@ Sicherung: Der Ordner `daten` sollte in die normale Laufwerkssicherung aufgenomm
 2. Auf **„Datenordner verbinden“** klicken und den Ordner **`daten`** auswählen.
    (Wird versehentlich der übergeordnete Ordner `Werbeplanung` gewählt, findet das Tool den Unterordner `daten` selbst.)
 3. Chrome fragt, ob die Seite Dateien bearbeiten darf → **„Dateien bearbeiten“** bzw. **„Bei jedem Besuch zulassen“** wählen.
-4. Den eigenen **Namen** eingeben (im Fachbereichs-Tool zusätzlich den **eigenen Fachbereich**). Beides wird nur in diesem Browser gemerkt und ist jederzeit über das Menü **⚙ (dein Name)** oben rechts änderbar. Dort lässt sich auch der Datenordner wechseln.
+4. Den eigenen **Namen** eingeben (im Fachbereichs-Tool zusätzlich den **eigenen Fachbereich**). Bekannte Namen werden vorgeschlagen – in der Marketing-Planung die Personen aus den Stammdaten, im Fachbereichs-Tool alle, die schon Anfragen gestellt haben. Wer seinen Namen anders schreibt (z. B. „evelyn“), bekommt automatisch die vorhandene Schreibweise. Beides wird nur in diesem Browser gemerkt und ist jederzeit über das Menü **⚙ (dein Name)** oben rechts änderbar. Dort lässt sich auch der Datenordner wechseln.
 
 Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach einem Neustart kurz nach – dann genügt ein Klick auf „Weiter mit Ordner „daten““.
 
@@ -107,7 +105,7 @@ Die Navigation oben: **Übersicht · Eingang · Kalender · Werbemittel · Ideen
 
 ## 5. Gut zu wissen (beide Tools)
 
-- **Aktualisieren:** Knopf oben rechts; zusätzlich lädt das Tool alle 2 Minuten automatisch neu, solange kein Formular geöffnet ist. „Stand: hh:mm“ zeigt den letzten Ladezeitpunkt.
+- **Aktualisieren:** Knopf oben rechts; zusätzlich lädt das Tool alle 2 Minuten und beim Zurückkehren ins Fenster automatisch neu, solange kein Formular geöffnet ist und nichts Ungespeichertes ansteht. „Stand: hh:mm“ zeigt den letzten Ladezeitpunkt.
 - **Gleichzeitiges Arbeiten:** Jeder Eintrag ist eine eigene Datei, mehrere Personen kommen sich nicht in die Quere. Bearbeiten zwei Personen **denselben** Eintrag, wird das beim Speichern erkannt: Es wird nichts überschrieben, sondern ein Hinweis mit „Neu laden“ und „Meine Änderungen anzeigen“ gezeigt.
 - **Beschädigte Dateien** werden übersprungen; oben rechts erscheint dann „⚠ 1 Datei übersprungen“ – ein Klick zeigt, welche. Alle anderen Einträge funktionieren weiter.
 - **Meldungen** („gespeichert“ usw.) erscheinen kurz unten rechts. Warnungen und Fehler bleiben stehen, bis du sie schließt.
@@ -123,8 +121,8 @@ Die Navigation oben: **Übersicht · Eingang · Kalender · Werbemittel · Ideen
 - Beim Start werden nur das aktuelle und das nächste Semester (plus später angelegte) geladen, parallel mit bis zu 16 Dateien gleichzeitig.
 - Der Ordnerzugriff wird pro Browser in IndexedDB gemerkt; Name und Fachbereich in `localStorage`. Es gibt bewusst keine Passwörter – die Rollentrennung erfolgt nur über die beiden Oberflächen.
 - Das Logo `app/logo.png` ist eine verkleinerte Kopie von `Logo_HQ_pos.png` (unverändert, nur skaliert).
-- App-Symbole und Favicons liegen in `app/icons/` (SVG, PNG 192/512, „maskable“ für Android/ChromeOS, ICO für Windows-Verknüpfungen). Werbeanfragen: Megafon auf Hellblau B; Marketing-Planung: Kalender mit Haken auf vhs Blau.
-- Web-App: `werbeanfragen.webmanifest` und `marketing-planung.webmanifest` beschreiben die beiden Apps. `sw.js` hält die Programmdateien für den Offline-Start bereit („erst Netz, dann Zwischenspeicher“, Updates kommen also sofort an). Die Daten laufen nie über den Service Worker. Manifest und Service Worker werden nur bei Betrieb über http(s) eingebunden; über `file://` bleiben sie aus, damit keine Fehlermeldungen entstehen. Bei einer neuen Version die Konstante `CACHE` in `sw.js` hochzählen.
+- Symbole liegen in `app/icons/` (SVG als Favicon, ICO für Favicon und Windows-Verknüpfungen). Werbeanfragen: Megafon auf Hellblau B; Marketing-Planung: Kalender mit Haken auf vhs Blau.
+- Drucken (Strg+P) gibt nur den Inhalt aus – ohne Navigation, Filter und Knöpfe. Gut geeignet für den Kalender (Monat oder Liste), den Eingang und die „Kurse der nächsten 14 Tage“.
 - `App-Verknuepfungen-anlegen.cmd` sucht Chrome (ersatzweise Edge) und legt Verknüpfungen mit `--app=<Pfad zur HTML-Datei>` an. Liegt der Ordner später woanders, das Skript einfach erneut ausführen. `App-Verknuepfungen-entfernen.cmd` löscht nur Verknüpfungen, deren Aufruf tatsächlich auf `Werbeanfragen.html` bzw. `Marketing-Planung.html` zeigt; gleichnamige fremde Verknüpfungen bleiben stehen.
 - Schrift: Verdana (auf jedem Windows-PC vorhanden). Die Grundgröße ist auf 15 px gesetzt, weil Verdana breiter läuft als Arial.
 - Die Symbole in `app/symbole.js` sind eine Auswahl aus **Lucide Icons** (ISC-Lizenz, Lizenztext im Dateikopf). Sie liegen lokal vor; es wird nichts aus dem Internet geladen. Das Symbol eines Werbemittels steht in `stammdaten.json` im Feld `symbol`, das Merkmal „über Posts geplant“ im Feld `posts` (fehlt es, gelten Social Media und Social Media (bezahlt) als Post-Werbemittel).

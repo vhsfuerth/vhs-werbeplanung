@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.4.1
+   Version: 0.5
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -22,21 +22,8 @@
 "use strict";
 (function () {
   const WP = (window.WP = {});
-  WP.META = { name: "vhs Werbeplanung", version: "0.4.1", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.5", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
 
-  // Installierbare Web-App: Manifest und Service Worker gehen nur über http(s)
-  // (z. B. Intranet-Server oder localhost). Über file:// würde Chrome das
-  // Manifest wegen CORS ablehnen – dort helfen App-Verknüpfungen (siehe LIESMICH).
-  if (/^https?:$/.test(location.protocol) && window.isSecureContext) { // nur https oder localhost
-    const meta = document.querySelector('meta[name="wp-manifest"]');
-    if (meta) {
-      const link = document.createElement("link");
-      link.rel = "manifest";
-      link.href = meta.content;
-      document.head.appendChild(link);
-    }
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  }
   // Fußzeile mit Meta-Angaben in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.getElementById("fusszeile");
@@ -852,7 +839,8 @@
   };
 
   /** Name (und ggf. Standard-Fachbereich) abfragen */
-  WP.ui.askName = function ({ withFach, fachbereiche, allowCancel }) {
+  WP.ui.askName = function ({ withFach, fachbereiche, allowCancel, vorschlaege }) {
+    const namen = [...new Set((vorschlaege || []).filter(Boolean))].sort((a, b) => a.localeCompare(b));
     return new Promise((resolve) => {
       const dlg = tempDialog(html`
         <form method="dialog" novalidate>
@@ -862,7 +850,9 @@
             <div class="fehlerliste" hidden tabindex="-1"></div>
             <div class="feld">
               <label for="dlg-name-in">Dein Name <span class="pflicht">(Pflichtfeld)</span></label>
-              <input id="dlg-name-in" name="name" type="text" autocomplete="name" required value="${WP.user.name()}">
+              ${namen.length ? html`<span class="hilfe" id="dlg-name-hilfe">Bitte aus der Liste wählen, wenn dein Name schon dabei ist – so bleibt die Schreibweise überall gleich.</span>` : ""}
+              <input id="dlg-name-in" name="name" type="text" autocomplete="off" required value="${WP.user.name()}" ${namen.length ? html`list="dlg-name-liste" aria-describedby="dlg-name-hilfe"` : ""}>
+              ${namen.length ? html`<datalist id="dlg-name-liste">${namen.map((x) => html`<option value="${x}"></option>`)}</datalist>` : ""}
             </div>
             ${withFach ? html`
             <div class="feld">
@@ -892,7 +882,9 @@
         if (!n.value.trim()) errs.push({ el: n, msg: "Bitte gib deinen Namen ein." });
         if (withFach && !form.elements.fach.value) errs.push({ el: form.elements.fach, msg: "Bitte wähle deinen Fachbereich." });
         if (errs.length) { e.preventDefault(); WP.form.show(form, errs); return; }
-        WP.user.setName(n.value);
+        // Gleiche Person, gleiche Schreibweise: „evelyn“ wird zu „Evelyn“, wenn es den Namen schon gibt
+        const gleich = namen.find((x) => x.toLowerCase() === n.value.trim().toLowerCase());
+        WP.user.setName(gleich || n.value);
         if (withFach) WP.user.setFach(form.elements.fach.value);
         ok = true;
       });
@@ -1145,16 +1137,25 @@
 
       await WP.app.loadStammdaten();
       if (!WP.user.name() || (WP.app.cfg.withFach && !WP.user.fach())) {
-        await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: false });
+        await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: false, vorschlaege: WP.app.namensVorschlaege() });
       }
       WP.app.showUser();
       if (WP.app.cfg.onConnected) WP.app.cfg.onConnected();
       await WP.app.refresh();
-      clearInterval(WP.app._timer);
-      WP.app._timer = setInterval(() => {
+      // Still neu laden: alle 2 Minuten und sofort beim Zurückkehren ins Fenster –
+      // aber nie, solange ein Dialog offen ist oder etwas Ungespeichertes ansteht.
+      const stillLaden = () => {
         if (WP.ui.anyDialogOpen() || (WP.app.cfg.isEditing && WP.app.cfg.isEditing())) return;
         WP.app.refresh(true);
-      }, 120000);
+      };
+      clearInterval(WP.app._timer);
+      WP.app._timer = setInterval(stillLaden, 120000);
+      if (!WP.app._sichtbarGebunden) {
+        WP.app._sichtbarGebunden = true;
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && WP.app.stand && Date.now() - WP.app.stand > 60000) stillLaden();
+        });
+      }
     },
 
     async loadStammdaten() {
@@ -1174,13 +1175,18 @@
       }
     },
 
+    /** Namensvorschläge: eigene Liste des Tools (cfg.namen), sonst die Stammdaten-Liste „Personen“ */
+    namensVorschlaege() {
+      return WP.app.cfg.namen ? WP.app.cfg.namen() : WP.app.names("personen", { aktiv: true });
+    },
+
     showUser() {
       WP.$("#info-name").textContent = WP.user.name() + (WP.app.cfg.withFach && WP.user.fach() ? ` (${WP.user.fach()})` : "");
       WP.$("#info-name-kurz").textContent = WP.user.name();
     },
 
     async changeName() {
-      const ok = await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: true });
+      const ok = await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: true, vorschlaege: WP.app.namensVorschlaege() });
       if (ok) { WP.app.showUser(); if (WP.app.cfg.onNameChange) WP.app.cfg.onNameChange(); }
     },
 
