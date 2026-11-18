@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.4
+   Version: 0.4.1
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -22,7 +22,7 @@
 "use strict";
 (function () {
   const WP = (window.WP = {});
-  WP.META = { name: "vhs Werbeplanung", version: "0.4", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.4.1", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
 
   // Installierbare Web-App: Manifest und Service Worker gehen nur über http(s)
   // (z. B. Intranet-Server oder localhost). Über file:// würde Chrome das

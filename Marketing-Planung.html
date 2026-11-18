@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.4.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.4">
+<meta name="version" content="0.4.1">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -148,9 +148,10 @@
         <div id="ue-s3"></div>
       </section>
 
+      <section class="panel" aria-labelledby="ue-kurse-h"><h3 class="ue-klapp-h" id="ue-kurse-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-kurse" data-klapp="kurse"><span class="pfeil" aria-hidden="true">▶</span> Kurse der nächsten 14 Tage <span class="st-zahl" id="ue-kurse-zahl"></span></button></h3><div id="ue-kurse"></div></section>
       <div class="ue-raster">
-        <section class="panel" aria-labelledby="ue-posts-h"><h3 id="ue-posts-h">Posts der nächsten 7 Tage</h3><div id="ue-posts"></div></section>
-        <section class="panel" aria-labelledby="ue-team-h"><h3 id="ue-team-h">Zuletzt bearbeitet (Team)</h3><div id="ue-team"></div></section>
+        <section class="panel" aria-labelledby="ue-posts-h"><h3 class="ue-klapp-h" id="ue-posts-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-posts" data-klapp="posts"><span class="pfeil" aria-hidden="true">▶</span> Posts der nächsten 7 Tage <span class="st-zahl" id="ue-posts-zahl"></span></button></h3><div id="ue-posts"></div></section>
+        <section class="panel" aria-labelledby="ue-team-h"><h3 class="ue-klapp-h" id="ue-team-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-team" data-klapp="team"><span class="pfeil" aria-hidden="true">▶</span> Zuletzt bearbeitet (Team)</button></h3><div id="ue-team"></div></section>
       </div>
     </section>
 
@@ -1196,7 +1197,26 @@
             ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>` : ""}`
         : "");
       ruhig(3, !fertig.length && !alt.length && !stoppPosts.length, "nichts liegen geblieben.");
+      // Kurse der nächsten 14 Tage – nur zur Übersicht; Klick auf den Namen öffnet die Anfrage im Eingang
+      const bis14 = WP.addDays(heute, 14); // kalendarisch, auch über die Zeitumstellung hinweg
+      const kurse = S.anfragen.filter((a) => a.kursbeginnVon && a.kursbeginnVon >= heute && a.kursbeginnVon <= bis14)
+        .sort((x, y) => x.kursbeginnVon.localeCompare(y.kursbeginnVon) || (x.titel || "").localeCompare(y.titel || ""));
+      $("#ue-kurse-zahl").innerHTML = String(html`${kurse.length}<span class="sr"> ${kurse.length === 1 ? "Kurs" : "Kurse"}</span>`);
+      $("#ue-kurse").innerHTML = kurse.length ? String(html`<div class="tabelle-wrap"><table class="tabelle ue-kurse">
+          <caption class="sr">Kurse, die in den nächsten 14 Tagen beginnen</caption>
+          <thead><tr><th scope="col">Kursbeginn</th><th scope="col">Kurs</th><th scope="col">Fachbereich</th><th scope="col">Status</th><th scope="col">Werbemittel</th></tr></thead>
+          <tbody>${kurse.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<tr class="${WP.fbStatus(a) ? "gestoppt" : ""}">
+            <td class="e-nowrap">${WP.fmtDateWd(a.kursbeginnVon)} <span class="gedimmt klein">(${tageText(a)})</span></td>
+            <td class="fb fb-${WP.app.farbe(a.fachbereich)}"><button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uek-${a.id}">${a.titel}</button></td>
+            <td>${a.fachbereich}</td>
+            <td>${WP.fbStatus(a)
+              ? html`<span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span> <span class="e-stopp klein">vom Fachbereich – nichts mehr zu tun</span>`
+              : html`${WP.badge(statusOf(a))} ${isDringend(a) ? dringendMarke() : ""}`}</td>
+            <td class="e-nowrap">${WP.fbStatus(a) ? html`<span aria-hidden="true">–</span><span class="sr">entfällt</span>` : `${um.fertig}/${um.gesamt} erledigt`}</td></tr>`; })}</tbody>
+        </table></div>`)
+        : String(html`<p class="gedimmt">In den nächsten 14 Tagen beginnen keine Kurse mit Werbeanfrage.</p>`);
       // Posts der nächsten 7 Tage
+      $("#ue-posts-zahl").innerHTML = String(html`${woche.length}<span class="sr"> ${woche.length === 1 ? "Post" : "Posts"}</span>`);
       $("#ue-posts").innerHTML = woche.length ? String(html`<ul class="ue-liste">${woche.map((p) => html`
         <li><strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit}` : ""}</strong>
           <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uep-${p.id}">${p.thema}</button>
@@ -1212,13 +1232,39 @@
     });
   }
   /** Eingang mit bestimmter Auswahl öffnen (von der Übersicht aus) */
-  function gehZuEingang({ status = "", sonder = "" } = {}) {
+  /** Eingang mit bestimmter Auswahl öffnen. Standard „alle“ Semester: Die Übersicht zählt über alle geladenen Semester. */
+  function gehZuEingang({ status = "", sonder = "", sem = "alle" } = {}) {
     ["#e-fach", "#e-wm", "#e-suche", "#e-prio", "#e-von", "#e-bis"].forEach((id) => { $(id).value = ""; });
-    // Die Übersicht zählt über alle geladenen Semester – der Eingang muss dieselbe Menge zeigen
-    S.eSem = "alle"; $("#e-sonder").value = sonder; S.eStatus = status;
+    S.eSem = sem; $("#e-sonder").value = sonder; S.eStatus = status;
     navigiere("eingang");
     renderEingang();
   }
+  /** Anfrage aus der Übersicht im Eingang zeigen: erst nach ungespeicherten Eingaben fragen,
+      dann Filter so setzen, dass ihre Zeile sichtbar ist, und die Details darunter öffnen. */
+  async function zeigeImEingang(a) {
+    try {
+      if (detailOffen() && S.detail.id !== a.id && !(await verwerfenOk())) return; // Abbrechen: Filter bleiben unberührt
+      gehZuEingang({ sem: S.sets.sems.includes(a.semester) ? a.semester : "alle" });
+      await openDetail(a);
+    } catch (err) { WP.ui.error(`Die Anfrage „${a.titel}“ konnte nicht geöffnet werden.`, err); }
+  }
+  /* ---------- Einklappbare Bereiche der Übersicht (Zustand pro PC gemerkt) ---------- */
+  const KLAPP_KEY = "wp_uebersicht_zu";
+  const klappZu = new Set((() => { try { const v = JSON.parse(WP.ls.get(KLAPP_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })());
+  function klappZeigen(b) {
+    const zu = klappZu.has(b.dataset.klapp);
+    b.setAttribute("aria-expanded", String(!zu));
+    $("#" + b.getAttribute("aria-controls")).hidden = zu;
+  }
+  $$(".ue-klapp").forEach((b) => {
+    klappZeigen(b);
+    b.addEventListener("click", () => {
+      const k = b.dataset.klapp;
+      if (klappZu.has(k)) klappZu.delete(k); else klappZu.add(k);
+      WP.ls.set(KLAPP_KEY, JSON.stringify([...klappZu]));
+      klappZeigen(b);
+    });
+  });
   /** Schritt ①: Eingang auf „neue und geänderte“ filtern und die erste Anfrage öffnen */
   async function sichtenStarten() {
     gehZuEingang({ sonder: "markiert" });
@@ -1250,7 +1296,7 @@
     const ab = e.target.closest("[data-ue-abschluss]");
     if (ab) { const a = S.anfragen.find((x) => x.id === ab.dataset.ueAbschluss); if (a) abschliessen(a); return; }
     const an = e.target.closest("[data-ue-anfrage]");
-    if (an) { const a = S.anfragen.find((x) => x.id === an.dataset.ueAnfrage); if (a) openDetail(a); return; }
+    if (an) { const a = S.anfragen.find((x) => x.id === an.dataset.ueAnfrage); if (a) zeigeImEingang(a); return; }
     const wmb = e.target.closest("[data-ue-wm]");
     if (wmb) { S.wmAuswahl = wmb.dataset.ueWm; navigiere("werbemittel"); return; }
     const sk = e.target.closest('[data-a="schnell"]');

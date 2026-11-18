@@ -876,3 +876,16 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 .sem-gruppe small, .tabelle tr.sem-kopf small { font-weight: normal; }
 .tabelle tr.sem-kopf > th { background: var(--vhs-blau); color: #fff; font-size: 1rem; padding: .45rem .75rem; }
 .tabelle tr.sem-kopf:hover { background: none; }
+
+/* ---------- Übersicht: einklappbare Bereiche ---------- */
+.ue-klapp-h, .ue-raster .ue-klapp-h { margin: 0; font-size: 1.15rem; }
+.ue-klapp {
+  display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; background: none; border: 0;
+  font: inherit; font-weight: bold; color: var(--vhs-blau); padding: .2rem .3rem; margin-left: -.3rem; border-radius: var(--radius); cursor: pointer;
+}
+.ue-klapp:hover { background: var(--vhs-blau-10); }
+.ue-klapp .pfeil { font-size: .7em; transition: transform .15s; }
+.ue-klapp[aria-expanded="true"] .pfeil { transform: rotate(90deg); }
+.ue-klapp-h + div:not([hidden]) { margin-top: .6rem; }
+.ue-kurse td { vertical-align: middle; }
+@media (prefers-reduced-motion: reduce) { .ue-klapp .pfeil { transition: none; } }

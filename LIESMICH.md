@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 0.4 |
+| **Version** | 0.4.1 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -86,7 +86,8 @@ Die Navigation oben: **Übersicht · Eingang · Kalender · Werbemittel · Ideen
   2. **Umsetzen:** dringende Anfragen und alle offenen Werbemittel; „Werbemittel abhaken ›“ führt zur Arbeitsliste.
   3. **Abschließen:** Anfragen, bei denen alle Werbemittel erledigt sind (Knopf „Abschließen“), und vergangene Posts, die noch nicht auf „veröffentlicht“ stehen (Knopf ▾).
 
-  Darunter: Posts der nächsten 7 Tage und **„Zuletzt bearbeitet (Team)“** – so siehst du, woran Kolleg*innen gerade gearbeitet haben, und vermeidest Doppelarbeit. Die Kurzanleitung „So funktioniert die Werbeplanung“ ist beim ersten Besuch aufgeklappt.
+  Darunter über die volle Breite **„Kurse der nächsten 14 Tage“** (Kursbeginn, Kurs, Fachbereich, Status, Stand der Werbemittel – ein Klick auf den Namen öffnet die Anfrage im Eingang), dann Posts der nächsten 7 Tage und **„Zuletzt bearbeitet (Team)“**. Alle drei Bereiche lassen sich einklappen; das Tool merkt sich das pro PC.
+  – so siehst du, woran Kolleg*innen gerade gearbeitet haben, und vermeidest Doppelarbeit. Die Kurzanleitung „So funktioniert die Werbeplanung“ ist beim ersten Besuch aufgeklappt.
 - **Nächster Schritt:** Oben in den Details jeder Anfrage steht, was als Nächstes ansteht (z. B. „Einplanen“, „Gesehen“, „SM planen“, „Abschließen“) – mit passendem Knopf.
 - **Dringend:** Eine Anfrage ist dringend, wenn sie noch „neu“ (nicht eingeplant) ist und der Kurs innerhalb von 14 Tagen beginnt. Die Frist lässt sich unter Verwaltung › Stammdaten › Einstellungen ändern. Der Eingang sortiert standardmäßig nach Dringlichkeit und zeigt bei jedem Kurs „in 9 Tagen“ o. Ä.
 - **Eingang:** startet mit dem Reiter **„Offen“** (alles, was noch nicht abgeschlossen ist). Hat der Fachbereich einen Kursstatus gesetzt (voll, ausgefallen, zurückgezogen), steht in der Statusspalte statt der Auswahl ein deutliches Kennzeichen „vom Fachbereich – nichts mehr zu tun“, die Zeile ist grau schraffiert, und noch geplante Posts werden als „prüfen“ gemeldet. Die Übersicht zeigt neu gestoppte Anfragen unter ① Sichten und ihre noch geplanten Posts unter ③ Abschließen; im Kalender sind solche Posts mit ⚠ markiert. Tabelle mit Anfrage, Status, Kursbeginn, Werbemittel (Symbole + Fortschritt) und Priorität. Häufige Filter stehen oben, weitere (Priorität, Kursbeginn, „Nur …“) unter **„Weitere Filter“**. Die Auswahl **Semester** steht vorne in der Filterzeile (Start: aktuelles Semester); bei „Alle“ trennen Zwischenzeilen die Semester. Status-Reiter (u. a. „Offen“) und Filter-Chips helfen beim Eingrenzen.
