@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.5
+   Version: 0.6
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -22,13 +22,32 @@
 "use strict";
 (function () {
   const WP = (window.WP = {});
-  WP.META = { name: "vhs Werbeplanung", version: "0.5", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026" };
+  // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
+  WP.META = { name: "vhs Werbeplanung", version: "0.6", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
-  // Fußzeile mit Meta-Angaben in beide Tools einsetzen
+  // Fußzeile mit Meta-Angaben, Kurzanleitung und „Problem melden“ in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.getElementById("fusszeile");
-    if (f) f.textContent = `${WP.META.name} · Version ${WP.META.version} · © ${WP.META.jahr} ${WP.META.autor} · ${WP.META.lizenz}-Lizenz`;
+    if (!f) return;
+    const m = WP.META, tool = document.title.split("|")[0].trim();
+    const betreff = encodeURIComponent(`Werbeplanung ${m.version}: Problem in „${tool}“`);
+    const text = encodeURIComponent("Was hast du gemacht?\n\n\nWas ist passiert?\n\n\nWas hast du erwartet?\n\n");
+    f.innerHTML = String(WP.html`${m.name} · Version ${m.version} · © ${m.jahr} ${m.autor} · ${m.lizenz}-Lizenz
+      · <a href="Kurzanleitung.html" target="_blank" rel="noopener">Kurzanleitung<span class="sr"> (öffnet in neuem Fenster)</span></a>
+      · <a href="${`mailto:${m.supportMail}?subject=${betreff}&body=${text}`}">Problem melden</a>`);
   });
+
+  /** Frist „dringend“ in Tagen (Stammdaten › Einstellungen, Standard 14) – für beide Tools */
+  WP.dringendTage = (sd) => +((sd && sd.einstellungen) || {}).dringendTage || 14;
+  /** Tage von heute bis zum ISO-Datum (negativ = vergangen), null ohne Datum */
+  WP.tageBis = (iso) => (iso ? Math.round((WP.parseDate(iso) - WP.parseDate(WP.today())) / 86400000) : null);
+
+  /** Versionsnummern vergleichen ("0.10" > "0.9"): -1, 0 oder 1 */
+  WP.versionVergleich = (a, b) => {
+    const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return Math.sign(d); }
+    return 0;
+  };
 
   /* ================================================================
      1. Konstanten
@@ -402,8 +421,16 @@
       r.onupgradeneeded = () => r.result.createObjectStore("kv");
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error("Browser-Speicher ist blockiert"));
     });
   }
+  /** Wartet höchstens ms Millisekunden – danach Fehler statt endlosem Hängen
+      (z. B. gemerkter Ordner auf einem nicht erreichbaren Netzlaufwerk). */
+  WP.mitFrist = (p, ms) => {
+    let t;
+    const frist = new Promise((_, rej) => { t = setTimeout(() => { const e = new Error("Zeitüberschreitung – der Ordner antwortet nicht."); e.name = "TimeoutError"; rej(e); }, ms); });
+    return Promise.race([p, frist]).finally(() => clearTimeout(t));
+  };
   WP.idbSet = async (key, val) => {
     const db = await idb();
     return new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
@@ -1062,11 +1089,14 @@
 
       if (!WP.fs.supported) { WP.app.showStart("unsupported"); return; }
       let h = null;
-      try { h = await WP.idbGet("datenordner"); } catch (e) { /* kein Browser-Speicher */ }
+      try { h = await WP.mitFrist(WP.idbGet("datenordner"), 5000); } catch (e) { /* kein oder hängender Browser-Speicher */ }
       if (!h) { WP.app.showStart("neu"); return; }
       try {
-        if ((await WP.fs.permission(h, false)) === "granted") { await WP.app.connect(h); return; }
-      } catch (e) { /* Laufwerk nicht erreichbar – Startseite zeigen */ }
+        if ((await WP.mitFrist(WP.fs.permission(h, false), 3000)) === "granted") { await WP.app.connect(h, { frist: 10000 }); return; }
+      } catch (e) {
+        // Laufwerk nicht erreichbar oder Zeitüberschreitung – Startseite zeigen
+        if (e && e.name === "TimeoutError") WP.ui.message({ type: "warn", text: `Der zuletzt verwendete Ordner „${h.name}“ antwortet nicht (Netzlaufwerk getrennt?). Bitte verbinde den Datenordner neu.` });
+      }
       WP.app.showStart("resume", h);
     },
 
@@ -1107,8 +1137,10 @@
       } catch (e) { WP.ui.error("Der Ordner konnte nicht verbunden werden.", e); }
     },
 
-    async connect(h) {
-      const r = await WP.fs.resolve(h);
+    /** opts.frist: nur beim automatischen Start – selbst gewählte Ordner dürfen beliebig lange brauchen */
+    async connect(h, opts) {
+      const frist = opts && opts.frist;
+      const r = await (frist ? WP.mitFrist(WP.fs.resolve(h), frist) : WP.fs.resolve(h));
       if (r.neu) {
         const ok = await WP.ui.confirm({
           title: "Neuen Datenordner einrichten?",
@@ -1200,6 +1232,7 @@
       try {
         await WP.app.loadStammdaten();
         await WP.app.cfg.load(auto);
+        WP.app.pruefeVersion(); // läuft nebenbei, blockiert nie
         WP.app.stand = new Date();
         WP.$("#info-stand").textContent = `Stand: ${WP.fmtTime(WP.app.stand)} Uhr`;
         WP.app.ladezeit = Math.round(performance.now() - t0);
@@ -1210,6 +1243,32 @@
         btn.disabled = false;
         WP.ui.loading(false);
       }
+    },
+
+    /** Neue Programmversion auf dem Laufwerk? Die neueste Version trägt sich in daten/programm.json ein;
+        ältere, noch offene Fenster sehen die höhere Nummer und bitten um Neuladen. */
+    async pruefeVersion() {
+      const schreiben = () => WP.fs.writeJSON("programm.json", { version: WP.META.version, hinweis: "Wird von der Werbeplanung automatisch gepflegt – bitte nicht ändern.", geaendertAm: new Date().toISOString() });
+      try {
+        let r = null;
+        try { r = await WP.fs.tryReadJSON("programm.json"); } catch (e) { r = null; } // beschädigt → neu schreiben
+        const v = r && r.data && typeof r.data.version === "string" ? r.data.version : null;
+        const cmp = v ? WP.versionVergleich(v, WP.META.version) : -1;
+        if (cmp < 0) { await schreiben(); return; }
+        if (cmp === 0) return;
+        // Datei nennt eine neuere Version. Hat dieses Fenster deswegen schon einmal gewarnt und läuft nach dem
+        // Neuladen (F5 lädt bei file:// immer frisch vom Laufwerk) immer noch die ältere, liegt auf dem Laufwerk
+        // wirklich die ältere Version (Rücksprung oder Testkopie) – dann die Datei zurücksetzen statt endlos zu warnen.
+        const KEY = "wp_versionswarnung";
+        let schonGewarnt = null;
+        try { schonGewarnt = sessionStorage.getItem(KEY); } catch (e) { /* ohne Sitzungsspeicher */ }
+        if (schonGewarnt === v) { await schreiben(); return; }
+        if (!WP.app._versionGemeldet) {
+          WP.app._versionGemeldet = true;
+          try { sessionStorage.setItem(KEY, v); } catch (e) { /* ohne Sitzungsspeicher */ }
+          WP.ui.message({ type: "warn", text: `Es gibt eine neue Version der Werbeplanung (${v}, du nutzt ${WP.META.version}). Bitte lade das Fenster neu: Taste F5.` });
+        }
+      } catch (e) { /* nur Komfort – Fehler hier stören die Arbeit nicht */ }
     },
 
     /** Ermittelt, welche Semester/Jahre beim Start geladen werden. */

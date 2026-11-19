@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.5">
+<meta name="version" content="0.6">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -214,7 +214,8 @@
         <div class="f-zeile">
           <div class="feld" id="a-von-feld">
             <label for="a-von" id="a-von-label">Kursbeginn <span class="pflicht">(optional)</span></label>
-            <input type="date" id="a-von">
+            <input type="date" id="a-von" aria-describedby="a-von-hinweis">
+            <p class="f-hinweis-datum" id="a-von-hinweis" aria-live="polite"></p>
           </div>
           <div class="feld" id="a-bis-feld" hidden>
             <label for="a-bis">bis</label>
@@ -414,6 +415,7 @@
         <span class="zeile-posts">${posts.length ? `${posts.length} ${posts.length === 1 ? "Post" : "Posts"}` : html`<span aria-hidden="true">–</span><span class="sr">keine Posts</span>`}</span>
         <button type="button" class="btn-sek btn-klein zeile-aktion" data-a="edit" data-id="${a.id}" data-fokus="edit-${a.id}">Bearbeiten<span class="sr">: ${a.titel}</span></button>
       </div>
+      ${!fb && st === "keine Kapazität" && r && r.kommentar ? html`<p class="zeile-begruendung"><strong>Marketing:</strong> ${r.kommentar}</p>` : ""}
       <div class="zeile-details" id="z-${a.id}" ${offen ? "" : "hidden"}>
       <div class="d-raster">
         <section class="d-karte" aria-labelledby="dk-${a.id}">
@@ -590,7 +592,22 @@
     $("#a-von-label").innerHTML = String(art === "zeitraum" ? html`Von <span class="pflicht">(optional)</span>` : html`Kursbeginn <span class="pflicht">(optional)</span>`);
     // Hinweisfeld bei „ohne festes Datum“ – oder wenn eine ältere Anfrage dort schon etwas stehen hat
     $("#a-notiz-feld").hidden = art !== "offen" && !$("#a-notiz").value;
+    datumHinweis();
   }
+  /** Nur ein Hinweis, keine Sperre: Kursbeginn in der Vergangenheit oder sehr kurzfristig */
+  function datumHinweis() {
+    const v = $("#a-von").value, el = $("#a-von-hinweis");
+    let t = "";
+    if (v && !$("#a-von-feld").hidden) {
+      // dieselbe Regel wie „dringend“ in der Marketing-Planung (höchstens N Tage)
+      const tage = WP.tageBis(v), frist = WP.dringendTage(WP.app.sd);
+      if (tage < 0) t = "Dieses Datum liegt in der Vergangenheit – bitte prüfen.";
+      else if (tage <= frist) t = `Der Kurs beginnt in höchstens ${frist} Tagen – für Flyer und Plakat ist das meist zu knapp.`;
+    }
+    el.textContent = t;
+  }
+  $("#a-von").addEventListener("input", datumHinweis);
+  $("#a-von").addEventListener("change", datumHinweis);
   function bildFeld() { $("#a-bildpfad-feld").hidden = (form.querySelector('input[name="a-bild"]:checked') || {}).value !== "ja"; }
   function setMehr(offen) { $("#a-mehr-btn").setAttribute("aria-expanded", offen); $("#a-mehr").hidden = !offen; }
   function setSemFeld(offen) { $("#a-sem-aendern").setAttribute("aria-expanded", offen); $("#a-sem-feld").hidden = !offen; }
@@ -654,6 +671,19 @@
       WP.ui.message({ type: "info", text: "Du hast nichts geändert. Die Anfrage bleibt unverändert." });
       return;
     }
+    // Gleiche Kursnummer im selben Semester schon angefragt? Nur nachfragen, nichts sperren.
+    const nrGeaendert = !base || base.semester !== d.semester || WP.joinList(base.kursnummern) !== WP.joinList(d.kursnummern);
+    const doppelt = nrGeaendert ? doppelteAnfragen(d, base) : [];
+    if (doppelt.length) {
+      const nr = [...new Set(doppelt.flatMap((a) => (a.kursnummern || []).filter((n) => d.kursnummern.includes(n))))];
+      const ok = await WP.ui.confirm({
+        title: "Gibt es diese Anfrage schon?",
+        text: [`Für ${WP.joinList(nr)} gibt es im Semester ${d.semester} bereits ${doppelt.length === 1 ? "die Anfrage" : "die Anfragen"} ${doppelt.map((a) => `„${a.titel}“ (${a.fachbereich})`).join(", ")}.`,
+          "Wenn es um denselben Kurs geht, bearbeite besser die vorhandene Anfrage."],
+        ok: "Trotzdem absenden", cancel: "Zurück zum Formular",
+      });
+      if (!ok) return;
+    }
     if (base) {
       const st = mkStatusOf(base);
       if (st !== "neu" && !WP.fbStatus(base)) {
@@ -688,6 +718,16 @@
       if (dlg.open) dlg.close();
       await WP.app.refresh();
     }
+  }
+
+  /** Andere noch laufende Anfragen im selben Semester mit mindestens einer gleichen Kursnummer.
+      Gestoppte (voll, ausgefallen, zurückgezogen) und abgelehnte („keine Kapazität“) zählen nicht –
+      genau dann fragt man ja neu an. */
+  function doppelteAnfragen(d, base) {
+    if (!d.kursnummern.length) return [];
+    return S.anfragen.filter((a) => a.id !== (base && base.id) && a.semester === d.semester
+      && !WP.fbStatus(a) && mkStatusOf(a) !== "keine Kapazität"
+      && (a.kursnummern || []).some((n) => d.kursnummern.includes(n)));
   }
 
   function replace(rec) {

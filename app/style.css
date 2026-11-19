@@ -379,7 +379,7 @@ button.marke:hover { background: #F8CBA6; }
 .aktionen { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* ---------- Tabellen ---------- */
-.tabelle-wrap { overflow-x: auto; }
+.tabelle-wrap { overflow-x: auto; position: relative; } /* relative: unsichtbare Screenreader-Texte bleiben in der Scrollfläche */
 .tabelle { width: 100%; border-collapse: collapse; background: #fff; font-size: .95rem; }
 .tabelle th, .tabelle td { text-align: left; vertical-align: top; padding: .5rem .6rem; border-bottom: 1px solid var(--linie); }
 .tabelle thead th { background: var(--vhs-blau-10); color: var(--vhs-blau); white-space: nowrap; }
@@ -763,7 +763,7 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 .ue-hilfe ol { margin: 0 0 .5rem; padding-left: 1.25rem; }
 .ue-hilfe li { margin-bottom: .35rem; }
 .ue-schritt { border-left: 6px solid var(--vhs-blau); }
-.ue-schritt-kopf { display: flex; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.ue-schritt-kopf { display: flex; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .ue-schritt-kopf > div { flex: 1 1 18rem; }
 .ue-schritt-kopf h3 { margin: 0; font-size: 1.2rem; }
 .ue-schritt-kopf .f-nr { width: 2.2rem; height: 2.2rem; font-size: 1.1rem; }
@@ -777,7 +777,6 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 .ue-zahlknopf strong { font-size: 1.25rem; margin-right: .2rem; }
 .ue-zahlknopf:hover { border-color: var(--vhs-blau); background: var(--vhs-blau-10); }
 .ue-fertig { display: flex; align-items: center; gap: .5rem; margin: 0; padding: .55rem .8rem; border-radius: var(--radius); background: #E6EFC2; color: #2F6A1B; font-weight: bold; }
-.ue-wer { display: inline-grid; place-items: center; min-width: 2.4rem; padding: .1rem .4rem; border-radius: 1rem; background: var(--vhs-blau); color: #fff; font-size: .8rem; font-weight: bold; }
 .ue-was { text-align: left; }
 
 /* ---------- Seitenbereich: „Nächster Schritt“ ---------- */
@@ -876,7 +875,6 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 .tabelle tr.gestoppt > td { background: repeating-linear-gradient(135deg, #fff 0 10px, #F2F2F2 10px 20px); }
 .tabelle tr.gestoppt .titel-knopf { color: var(--text-2); }
 .fb-stopp .badge { font-size: .95rem; border-width: 2px; border-color: #333; }
-.e-stopp { font-weight: bold; color: #333; }
 .e-warn { color: #8A3B00; font-weight: bold; }
 .k-post.gestoppt { background: repeating-linear-gradient(135deg, #fff 0 6px, #EDEDED 6px 12px); }
 .k-stopp { display: block; font-weight: bold; color: #333; }
@@ -901,3 +899,48 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 .ue-klapp-h + div:not([hidden]) { margin-top: .6rem; }
 .ue-kurse td { vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) { .ue-klapp .pfeil { transition: none; } }
+
+/* ---------- Übersicht: einheitliche Abschnitte und Listenzeilen ---------- */
+.ue-sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .1rem 1rem;
+  margin: 1.5rem 0 .6rem; padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+[id^="ue-s"] > .ue-sub:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ue-schritt .ue-sub h4 { grid-column: 1; margin: 0; font-size: 1.05rem; color: var(--vhs-blau); display: flex; align-items: center; gap: .45rem; }
+.ue-sub-hinweis { grid-column: 1; margin: 0; font-size: .85rem; color: var(--text-2); }
+.ue-sub-aktion { grid-column: 2; grid-row: 1 / span 2; }
+.ue-sub-icon { color: var(--vhs-orange-b); }
+.ue-anzahl { display: inline-block; min-width: 1.6rem; padding: .05rem .5rem; border-radius: 1rem; background: var(--vhs-blau-10);
+  color: var(--vhs-blau); font-size: .8rem; text-align: center; }
+.ue-sub-warn .ue-anzahl { background: #FBE3D3; color: var(--vhs-orange-b); }
+.ue-mehr { margin: .4rem 0 0; }
+
+.ue-liste li.ue-zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem 1rem; padding: .6rem .1rem; }
+.ue-liste li.ue-zeile.mit-datum { grid-template-columns: 8.5rem minmax(0, 1fr) auto; }
+.ue-datum { font-weight: bold; font-size: .9rem; color: var(--text); white-space: nowrap; }
+.ue-zeit { display: block; font-weight: normal; font-size: .8rem; color: var(--text-2); }
+.ue-haupt { min-width: 0; }
+.ue-meta { margin-top: .15rem; font-size: .8rem; color: var(--text-2); }
+.ue-rechts { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .4rem; }
+/* Liste als umrandete Gruppe (innerhalb der Schritt-Kästen) */
+.ue-gruppe { border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; }
+.ue-gruppe li.ue-zeile { padding: .65rem .9rem; }
+/* Dringend: warm hervorgehoben, aber ruhig */
+.ue-zeile.dringend { background: #FDF3EA; box-shadow: inset 4px 0 0 var(--vhs-orange); }
+.ue-frist { display: inline-block; padding: .1rem .55rem; border: 1px solid var(--vhs-orange); border-radius: 1rem;
+  background: #fff; color: var(--vhs-orange-b); font-size: .8rem; font-weight: bold; white-space: nowrap; }
+.tabelle tr.dringend td { background: #FDF3EA; }
+.tabelle tr.dringend td:first-child { box-shadow: inset 4px 0 0 var(--vhs-orange); }
+@media (max-width: 40rem) {
+  .ue-liste li.ue-zeile, .ue-liste li.ue-zeile.mit-datum { grid-template-columns: minmax(0, 1fr); }
+  .ue-rechts { justify-content: flex-start; }
+  .ue-sub { grid-template-columns: minmax(0, 1fr); }
+  .ue-sub-aktion { grid-column: 1; grid-row: auto; }
+}
+@media print { .ue-zeile.dringend, .tabelle tr.dringend td { background: #fff !important; } }
+
+/* ---------- Hinweise im Anfrageformular und in der Fachbereichs-Liste ---------- */
+.f-hinweis-datum { margin: .35rem 0 0; font-size: .85rem; color: var(--vhs-orange-b); }
+.f-hinweis-datum:empty { display: none; }
+.zeile-begruendung { margin: 0; padding: 0 .75rem .55rem 2.7rem; font-size: .85rem; color: var(--text-2); }
+/* aufgeklappt steht der Kommentar ohnehin in den Details */
+.zeile-kopf:has(.zeile-auf[aria-expanded="true"]) + .zeile-begruendung { display: none; }
+.fuss a { color: var(--text-2); }

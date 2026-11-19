@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.5">
+<meta name="version" content="0.6">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -590,12 +590,9 @@
     return (a.geaendertAm || "") > (r.geaendertAm || "");
   }
   /* ---------- Dringlichkeit ---------- */
-  const dringendTage = () => +((WP.app.sd && WP.app.sd.einstellungen) || {}).dringendTage || 14;
+  const dringendTage = () => WP.dringendTage(WP.app.sd);
   /** Tage bis Kursbeginn (negativ = vorbei), null wenn kein Datum */
-  function tageBis(a) {
-    if (!a.kursbeginnVon) return null;
-    return Math.round((WP.parseDate(a.kursbeginnVon) - WP.parseDate(WP.today())) / 86400000);
-  }
+  const tageBis = (a) => WP.tageBis(a.kursbeginnVon);
   function tageText(a) {
     const t = tageBis(a);
     if (t == null) return "";
@@ -848,7 +845,6 @@
             </td>
             <td>${fb
               ? html`<span class="fb-stopp">${WP.badge(fb)}</span>
-                <div class="e-meta e-stopp">vom Fachbereich – nichts mehr zu tun</div>
                 ${st !== "neu" ? html`<div class="e-meta">Marketing war: ${st}</div>` : ""}
                 ${op ? html`<div class="e-meta e-warn"><span aria-hidden="true">⚠</span> ${op} ${op === 1 ? "geplanter Post" : "geplante Posts"} prüfen</div>` : ""}`
               : html`<label class="sr" for="st-${a.id}">Status für ${a.titel}</label>
@@ -1137,6 +1133,16 @@
   // Beim ersten Besuch offen, danach geschlossen (bis jemand sie wieder aufklappt)
   (function () { const z = WP.ls.get(HILFE_KEY); hilfeZeigen(z === null || z === "1"); if (z === null) WP.ls.set(HILFE_KEY, "0"); })();
 
+  /** Abschnittskopf innerhalb eines Schritts: Titel + Anzahl, Erklärzeile, Aktion rechts */
+  const unterKopf = ({ titel, zahl, hinweis, aktion, warn }) => html`<div class="ue-sub${warn ? " ue-sub-warn" : ""}">
+      <h4>${warn ? html`<span class="ue-sub-icon" aria-hidden="true">⚠</span>` : ""}${titel} <span class="ue-anzahl">${zahl}</span></h4>
+      ${hinweis ? html`<p class="ue-sub-hinweis">${hinweis}</p>` : ""}
+      ${aktion ? html`<div class="ue-sub-aktion">${aktion}</div>` : ""}</div>`;
+  /** Einheitliche Listenzeile: [Datum] | Titel + graue Zusatzzeile | Status und Knöpfe */
+  const zeile = ({ datum, haupt, meta, rechts, klasse }) => html`<li class="ue-zeile${datum != null ? " mit-datum" : ""}${klasse ? ` ${klasse}` : ""}">
+      ${datum != null ? html`<span class="ue-datum">${datum}</span>` : ""}
+      <div class="ue-haupt">${haupt}${meta ? html`<div class="ue-meta">${meta}</div>` : ""}</div>
+      ${rechts ? html`<div class="ue-rechts">${rechts}</div>` : ""}</li>`;
   function renderUebersicht() {
     const heute = WP.today();
     $("#ue-datum").textContent = `${WP.fmtDateLong(heute)} · Hallo ${WP.user.name()}!`;
@@ -1169,37 +1175,39 @@
       const drSort = dr.slice().sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
       ruhig(2, !drSort.length && !wm.length, "alle Werbemittel sind erledigt.");
       $("#ue-s2").innerHTML = String(html`
-        ${drSort.length ? html`<h4><span aria-hidden="true">⚠</span> Dringend (${drSort.length}) <span class="u-fortschritt">· Kursbeginn in ≤ ${dringendTage()} Tagen, noch nicht eingeplant</span>
-            <button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Im Eingang anzeigen <span aria-hidden="true">›</span><span class="sr"> (alle dringenden)</span></button></h4>
-          <ul class="ue-liste">${drSort.slice(0, 6).map((a) => html`
-          <li><button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ued-${a.id}">${a.titel}</button>
-            <span class="gedimmt klein">${a.fachbereich} · Kursbeginn ${WP.fmtDate(a.kursbeginnVon)} (${tageText(a)})</span> ${WP.badge(statusOf(a))}</li>`)}</ul>
-          ${drSort.length > 6 ? html`<p class="klein gedimmt">… und ${drSort.length - 6} weitere.</p>` : ""}` : ""}
-        ${wm.length ? html`<h4>Offene Werbemittel</h4><ul class="ue-wm-liste">${wm.map(([name, n]) => html`
+        ${drSort.length ? html`${unterKopf({ titel: "Dringend", zahl: drSort.length, warn: true,
+            hinweis: `Kursbeginn in höchstens ${dringendTage()} Tagen, noch nicht eingeplant`,
+            aktion: html`<button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Im Eingang anzeigen <span aria-hidden="true">›</span><span class="sr"> (alle dringenden)</span></button>` })}
+          <ul class="ue-liste ue-gruppe">${drSort.slice(0, 6).map((a) => zeile({ klasse: "dringend",
+            haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ued-${a.id}">${a.titel}</button>`,
+            meta: `${a.fachbereich} · Kursbeginn ${WP.fmtDateWd(a.kursbeginnVon)}`,
+            rechts: html`<span class="ue-frist">${tageText(a)}</span> ${WP.badge(statusOf(a))}` }))}</ul>
+          ${drSort.length > 6 ? html`<p class="klein gedimmt ue-mehr">… und ${drSort.length - 6} weitere.</p>` : ""}` : ""}
+        ${wm.length ? html`${unterKopf({ titel: "Offene Werbemittel", zahl: wm.reduce((n, [, k]) => n + k, 0), hinweis: "Klick auf ein Werbemittel zeigt alle offenen Anfragen dazu" })}
+          <ul class="ue-wm-liste">${wm.map(([name, n]) => html`
           <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken</span></span></button></li>`)}</ul>`
           : ""}`);
       // ③ Abschließen
+      const abschlussKnopf = (a, pre) => html`<button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="${pre}-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button>`;
       $("#ue-s3").innerHTML = String(fertig.length || alt.length || stoppPosts.length || begonnen.length ? html`
-        ${stoppPosts.length ? html`<h4><span aria-hidden="true">⚠</span> Geplante Posts zu gestoppten Kursen (${stoppPosts.length}) <span class="u-fortschritt">· auf „entfällt“ setzen oder umplanen</span></h4>
-          <ul class="ue-liste">${stoppPosts.map(({ p, a }) => html`<li>
-            <strong>${WP.fmtDateWd(p.datum)}</strong>
-            <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="ues-${p.id}">${p.thema}</button>
-            ${WP.badge(WP.fbStatus(a))} <span class="gedimmt klein">${a.titel}</span> ${schnellKnopf(p)}</li>`)}</ul>` : ""}
-        ${fertig.length ? html`<h4>Alle Werbemittel erledigt – noch nicht abgeschlossen (${fertig.length})</h4>
-          <ul class="ue-liste">${fertig.map((a) => html`<li>
-            <button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uef-${a.id}">${a.titel}</button>
-            <span class="gedimmt klein">${a.fachbereich} · Status „${statusOf(a)}“</span>
-            <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="uea-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button></li>`)}</ul>` : ""}
-        ${begonnen.length ? html`<h4>Kurs hat bereits begonnen – noch nicht abgeschlossen (${begonnen.length})</h4>
-          <ul class="ue-liste">${begonnen.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<li>
-            <button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ueb-${a.id}">${a.titel}</button>
-            <span class="gedimmt klein">${a.fachbereich} · Kursbeginn ${terminText(a)} · ${um.fertig}/${um.gesamt} Werbemittel erledigt</span> ${WP.badge(statusOf(a))}
-            <button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="ueba-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button></li>`; })}</ul>` : ""}
-        ${alt.length ? html`<h4>Vergangene Posts, noch nicht abgehakt (${alt.length})</h4>
-          <ul class="ue-liste">${alt.map((p) => html`<li>
-            <strong>${WP.fmtDateWd(p.datum)}</strong>
-            <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uepa-${p.id}">${p.thema}</button>
-            ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>` : ""}`
+        ${stoppPosts.length ? html`${unterKopf({ titel: "Geplante Posts zu gestoppten Kursen", zahl: stoppPosts.length, warn: true, hinweis: "Auf „entfällt“ setzen oder umplanen" })}
+          <ul class="ue-liste ue-gruppe">${stoppPosts.map(({ p, a }) => zeile({ datum: WP.fmtDateWd(p.datum),
+            haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="ues-${p.id}">${p.thema}</button>`,
+            meta: p.thema === a.titel ? a.fachbereich : `Kurs: ${a.titel}`,
+            rechts: html`${WP.badge(WP.fbStatus(a))} ${schnellKnopf(p)}` }))}</ul>` : ""}
+        ${fertig.length ? html`${unterKopf({ titel: "Alle Werbemittel erledigt", zahl: fertig.length, hinweis: "Noch nicht abgeschlossen" })}
+          <ul class="ue-liste ue-gruppe">${fertig.map((a) => zeile({
+            haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uef-${a.id}">${a.titel}</button>`,
+            meta: a.fachbereich, rechts: html`${WP.badge(statusOf(a))} ${abschlussKnopf(a, "uea")}` }))}</ul>` : ""}
+        ${begonnen.length ? html`${unterKopf({ titel: "Kurs hat bereits begonnen", zahl: begonnen.length, hinweis: "Noch nicht abgeschlossen" })}
+          <ul class="ue-liste ue-gruppe">${begonnen.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return zeile({
+            haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ueb-${a.id}">${a.titel}</button>`,
+            meta: `${a.fachbereich} · Kursbeginn ${terminText(a)} · ${um.fertig}/${um.gesamt} Werbemittel erledigt`,
+            rechts: html`${WP.badge(statusOf(a))} ${abschlussKnopf(a, "ueba")}` }); })}</ul>` : ""}
+        ${alt.length ? html`${unterKopf({ titel: "Vergangene Posts, noch nicht abgehakt", zahl: alt.length, hinweis: "Auf „veröffentlicht“ oder „entfällt“ setzen" })}
+          <ul class="ue-liste ue-gruppe">${alt.map((p) => zeile({ datum: WP.fmtDateWd(p.datum),
+            haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uepa-${p.id}">${p.thema}</button>`,
+            meta: WP.joinList(p.kanaele), rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }))}</ul>` : ""}`
         : "");
       ruhig(3, !fertig.length && !alt.length && !stoppPosts.length && !begonnen.length, "nichts liegen geblieben.");
       // Kurse der nächsten 14 Tage – nur zur Übersicht; Klick auf den Namen öffnet die Anfrage im Eingang
@@ -1210,29 +1218,28 @@
       $("#ue-kurse").innerHTML = kurse.length ? String(html`<div class="tabelle-wrap"><table class="tabelle ue-kurse">
           <caption class="sr">Kurse, die in den nächsten 14 Tagen beginnen</caption>
           <thead><tr><th scope="col">Kursbeginn</th><th scope="col">Kurs</th><th scope="col">Fachbereich</th><th scope="col">Status</th><th scope="col">Werbemittel</th></tr></thead>
-          <tbody>${kurse.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<tr class="${WP.fbStatus(a) ? "gestoppt" : ""}">
+          <tbody>${kurse.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<tr class="${WP.fbStatus(a) ? "gestoppt" : isDringend(a) ? "dringend" : ""}">
             <td class="e-nowrap">${WP.fmtDateWd(a.kursbeginnVon)} <span class="gedimmt klein">(${tageText(a)})</span></td>
             <td class="fb fb-${WP.app.farbe(a.fachbereich)}"><button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uek-${a.id}">${a.titel}</button></td>
             <td>${a.fachbereich}</td>
             <td>${WP.fbStatus(a)
-              ? html`<span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span> <span class="e-stopp klein">vom Fachbereich – nichts mehr zu tun</span>`
-              : html`${WP.badge(statusOf(a))} ${isDringend(a) ? dringendMarke() : ""}`}</td>
+              ? html`<span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span>`
+              : html`${WP.badge(statusOf(a))} ${isDringend(a) ? html`<span class="ue-frist"><span aria-hidden="true">⚠ </span>dringend</span>` : ""}`}</td>
             <td class="e-nowrap">${WP.fbStatus(a) ? html`<span aria-hidden="true">–</span><span class="sr">entfällt</span>` : `${um.fertig}/${um.gesamt} erledigt`}</td></tr>`; })}</tbody>
         </table></div>`)
         : String(html`<p class="gedimmt">In den nächsten 14 Tagen beginnen keine Kurse mit Werbeanfrage.</p>`);
       // Posts der nächsten 7 Tage
       $("#ue-posts-zahl").innerHTML = String(html`${woche.length}<span class="sr"> ${woche.length === 1 ? "Post" : "Posts"}</span>`);
-      $("#ue-posts").innerHTML = woche.length ? String(html`<ul class="ue-liste">${woche.map((p) => html`
-        <li><strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit}` : ""}</strong>
-          <button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uep-${p.id}">${p.thema}</button>
-          <span class="gedimmt klein">${WP.joinList(p.kanaele)}</span> ${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</li>`)}</ul>`)
+      $("#ue-posts").innerHTML = woche.length ? String(html`<ul class="ue-liste">${woche.map((p) => zeile({
+          datum: html`${WP.fmtDateWd(p.datum)}${p.uhrzeit ? html`<span class="ue-zeit">${p.uhrzeit} Uhr</span>` : ""}`,
+          haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uep-${p.id}">${p.thema}</button>`,
+          meta: WP.joinList(p.kanaele), rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }))}</ul>`)
         : String(html`<p class="gedimmt">In den nächsten 7 Tagen sind keine Posts geplant.</p>`);
       // Zuletzt bearbeitet
       const team = letzteAenderungen(6);
-      $("#ue-team").innerHTML = team.length ? String(html`<ul class="ue-liste">${team.map((ev, i) => html`<li>
-          <span class="ue-wer">${ev.von || "?"}</span>
-          <button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${i}">${ev.text}</button>
-          <span class="gedimmt klein">${relZeit(ev.am)}</span></li>`)}</ul>`)
+      $("#ue-team").innerHTML = team.length ? String(html`<ul class="ue-liste">${team.map((ev, i) => zeile({
+          haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${i}">${ev.text}</button>`,
+          meta: html`<strong>${ev.von || "?"}</strong> · ${relZeit(ev.am)}` }))}</ul>`)
         : String(html`<p class="gedimmt">Noch keine Änderungen.</p>`);
     });
   }
@@ -1442,7 +1449,7 @@
         <p style="margin-top:.75rem"><button type="button" class="btn-sek btn-klein" id="d-gesehen">Gesehen</button>
           <span class="klein gedimmt">Entfernt die Markierung, der Status bleibt unverändert.</span></p>
       </div>` : ""}
-      ${WP.fbStatus(a) ? html`<div class="warn-box"><p><span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span> <strong>Vom Fachbereich gesetzt – hier ist nichts mehr zu tun.</strong>
+      ${WP.fbStatus(a) ? html`<div class="warn-box"><p><span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span> <strong>Vom Fachbereich gestoppt – hier ist nichts mehr zu tun.</strong>
         ${offenePostsOf(a).length ? ` Bitte die ${offenePostsOf(a).length} noch geplanten Posts auf „entfällt“ setzen oder umplanen.` : ""}</p></div>` : ""}
       <dl class="eckdaten">
         <div><dt>Status</dt><dd>${WP.badge(st)}</dd></div>
@@ -1491,8 +1498,8 @@
   function naechsterSchritt(a) {
     const st = statusOf(a), um = WP.wmUmsetzung(a, rueckOf(a)), offen = um.gesamt - um.fertig;
     const fb = WP.fbStatus(a);
-    if (fb && isGeaendert(a)) return { text: `Vom Fachbereich: „${fb}“ – nichts mehr zu tun.${offenePostsOf(a).length ? " Geplante Posts prüfen." : ""}`, knopf: ["gesehen", "Gesehen"] };
-    if (fb) return { text: `Vom Fachbereich: „${fb}“ – nichts mehr zu tun.`, fertig: true };
+    if (fb && isGeaendert(a)) return { text: `Vom Fachbereich gestoppt („${fb}“) – nichts mehr zu tun.${offenePostsOf(a).length ? " Geplante Posts prüfen." : ""}`, knopf: ["gesehen", "Gesehen"] };
+    if (fb) return { text: `Vom Fachbereich gestoppt („${fb}“) – nichts mehr zu tun.`, fertig: true };
     if (ERLEDIGT_STATUS.includes(st)) return { text: st === "abgeschlossen" ? "Abgeschlossen" : `Abgeschlossen – ${st}`, fertig: true };
     if (isGeaendert(a)) return { text: "Änderungen prüfen", knopf: ["gesehen", "Gesehen"] };
     if (st === "neu") return { text: "Sichten", knopf: ["einplanen", "Einplanen"] };

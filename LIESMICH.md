@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 0.5 |
+| **Version** | 0.6 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -27,8 +27,10 @@ Beide Tools arbeiten mit demselben Datenordner. Sie laufen **nur in Google Chrom
      Werbeanfragen.html
      Marketing-Planung.html
      LIESMICH.md
-     App-Verknuepfungen-anlegen.cmd   (Desktop-Symbole anlegen, siehe Schritt 3)
-     App-Verknuepfungen-entfernen.cmd (Desktop-Symbole wieder entfernen)
+     Werbeanfragen-installieren.cmd        (Desktop-Symbol für die Fachbereiche, siehe Schritt 3)
+     Werbeanfragen-deinstallieren.cmd
+     Marketing-Planung-installieren.cmd    (Desktop-Symbol für das Marketing)
+     Marketing-Planung-deinstallieren.cmd
      Kurzanleitung.html               (eine Seite für Kolleg*innen – zum Ausdrucken oder Verlinken)
      app\            (Programmdateien, Logo und App-Symbole – nicht verändern)
      daten\          (gemeinsamer Datenordner)
@@ -38,7 +40,8 @@ Beide Tools arbeiten mit demselben Datenordner. Sie laufen **nur in Google Chrom
 
 2. Alle Nutzer*innen brauchen **Lese- und Schreibrechte** auf den Ordner `daten` und alle Unterordner.
 3. **Als App auf den Desktop bringen** (empfohlen):
-   - Jede Person führt einmal `App-Verknuepfungen-anlegen.cmd` per Doppelklick aus. Das legt auf dem Desktop „Werbeanfragen (vhs)“ und „Marketing-Planung (vhs)“ mit eigenem Symbol an. Die beiden Symbole werden dafür nach `%LOCALAPPDATA%hs-Werbeplanung` kopiert, weil Windows Symbole direkt vom Netzlaufwerk oft nicht anzeigt. Sie öffnen die Tools in einem eigenen Chrome-Fenster ohne Adressleiste – wie ein installiertes Programm. Per Rechtsklick → „An Taskleiste anheften“ landen sie in der Taskleiste. Wer nur eines der Tools braucht, löscht das andere Symbol einfach wieder. **Deinstallieren:** `App-Verknuepfungen-entfernen.cmd` per Doppelklick entfernt beide Verknüpfungen vom Desktop, aus dem Startmenü und aus der Taskleiste sowie die lokal abgelegten Symbole. Daten und Programmdateien bleiben unberührt.
+   - Jede App hat ein eigenes Installations-Skript. **Fachbereiche** führen einmal `Werbeanfragen-installieren.cmd` per Doppelklick aus, das **Marketing** `Marketing-Planung-installieren.cmd` (bei Bedarf auch beide). Das legt auf dem Desktop „Werbeanfragen (vhs)“ bzw. „Marketing-Planung (vhs)“ mit eigenem Symbol an. Das Symbol wird dafür nach `%LOCALAPPDATA%\vhs-Werbeplanung` kopiert, weil Windows Symbole direkt vom Netzlaufwerk oft nicht anzeigt. Die Verknüpfung öffnet das Tool in einem eigenen Chrome-Fenster ohne Adressleiste – wie ein installiertes Programm. Per Rechtsklick → „An Taskleiste anheften“ landet sie in der Taskleiste. **Deinstallieren:** Das passende `…-deinstallieren.cmd` entfernt die Verknüpfung vom Desktop, aus dem Startmenü und aus der Taskleiste sowie das lokal abgelegte Symbol. Die andere App, die Daten und die Programmdateien bleiben unberührt.
+   - Tipp: Wer die Marketing-Planung gar nicht sehen soll, bekommt nur den Link auf `Werbeanfragen-installieren.cmd` (z. B. per Mail). Das ist bequem, aber kein Zugriffsschutz: `Marketing-Planung.html` liegt weiterhin im selben Ordner.
    - Ohne Verknüpfung gilt: Die HTML-Dateien müssen sich mit **Chrome** öffnen. Ist ein anderer Browser Standard, die Datei per Rechtsklick → „Öffnen mit“ → Google Chrome öffnen.
 4. **Bitte prüfen:** Die eingetragenen Schulferien (Bayern, Weihnachten 2026/27 bis Weihnachten 2027/28) sind Beispieldaten. Bitte mit dem offiziellen Ferienkalender abgleichen und im Marketing-Tool unter *Redaktionskalender* anpassen.
 5. **Bitte prüfen:** Die Semesterzeiträume (262: 01.09.2026–31.01.2027, 271: 01.02.–31.08.2027, 272: 01.09.2027–31.01.2028, 281: 01.02.–31.08.2028) im Marketing-Tool unter *Stammdaten* kontrollieren.
@@ -63,13 +66,15 @@ Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach 
   - **Termin:** „Einzeltermin“, „Zeitraum“ (von–bis, z. B. „zwischen 19.01. und 15.02.“) oder „Ohne festes Datum“ (Freitext wie „ganzes Semester“).
   - **Werbemittel** wählst du per Klick auf die Kacheln (mehrere möglich), die **Priorität** über die drei Knöpfe.
   - Der **Bildpfad** erscheint, sobald „Bild vorhanden: ja“ gewählt ist. Eine **Anmerkung** steht unter „Weitere Angaben“.
+  - **Hinweise beim Ausfüllen** (nichts wird gesperrt): Liegt der Kursbeginn in der Vergangenheit oder in höchstens 14 Tagen (Frist „dringend“ aus den Stammdaten), erscheint unter dem Datum ein Hinweis. Gibt es im selben Semester schon eine laufende Anfrage mit derselben Kursnummer (gestoppte und abgelehnte zählen nicht), fragt das Tool vor dem Absenden nach („Trotzdem absenden“ oder zurück zum Formular).
   - **Als Vorlage kopieren:** In den Details einer Anfrage öffnet dieser Knopf eine neue Anfrage mit denselben Werten – nur Kursnummer und Termin bleiben leer. Praktisch für Reihen.
 - **Semester:** Die Auswahl „Semester“ (262, 271, … oder „Alle“) zeigt immer genau ein Semester – beim Start das aktuelle. Bei „Alle“ ist die Liste nach Semester gegliedert. Ältere Semester stehen unten in der Auswahl und werden nachgeladen.
 - **Liste:** Standardmäßig sieht man den eigenen Fachbereich. Über die Filter (Fachbereich, Status, Werbemittel, Suche) sind alle Anfragen aller Fachbereiche sichtbar und bearbeitbar.
 - **Status-Reiter:** Über der Liste filtern „Alle · neu · eingeplant · abgeschlossen“ mit Anzahl. Aktive Filter erscheinen als Chips („Fachbereich: Kultur ×“) und lassen sich einzeln entfernen.
 - **Kompakte Liste:** Jede Anfrage ist eine Zeile mit Status, Kursbeginn, Fachbereich, Werbemittel-Symbolen und Anzahl der Posts. Ein Klick auf den Titel klappt Details, den Kommentar des Marketings und die geplanten Posts auf.
 - **Bearbeiten:** jederzeit möglich. Ist die Anfrage schon in Arbeit, erscheint vor dem Speichern ein Hinweis – das Marketing sieht deine Änderung markiert.
-- **Zwei Status:** „Status Marketing“ (neu, eingeplant, abgeschlossen, keine Kapazität) setzt das Marketing. **„Dein Kursstatus“** setzt der Fachbereich direkt in der Liste – ohne Formular, wird sofort gespeichert: *bitte bewerben* (Normalfall), *Kurs bereits voll*, *Kurs ausgefallen* oder *Anfrage zurückgezogen*. Ein gesetzter Kursstatus stoppt die Werbung: Die Zeile wird grau schraffiert, und das Marketing sieht die Anfrage deutlich als „nichts mehr zu tun“ markiert. Zurück auf „bitte bewerben“ macht das rückgängig.
+- **Zwei Status:** „Status Marketing“ (neu, eingeplant, abgeschlossen, keine Kapazität) setzt das Marketing. **„Dein Kursstatus“** setzt der Fachbereich direkt in der Liste – ohne Formular, wird sofort gespeichert: *bitte bewerben* (Normalfall), *Kurs bereits voll*, *Kurs ausgefallen* oder *zurückgezogen*. Ein gesetzter Kursstatus stoppt die Werbung: Die Zeile wird grau schraffiert, und das Marketing sieht die Anfrage deutlich als „vom Fachbereich gestoppt“ markiert. Zurück auf „bitte bewerben“ macht das rückgängig.
+- **Keine Kapazität:** Hat das Marketing eine Anfrage abgelehnt, steht seine Begründung direkt unter der zugeklappten Zeile („Marketing: …“).
 - **Umsetzung der Werbemittel:** In den Details jeder Anfrage siehst du, welche Werbemittel das Marketing schon erledigt hat – grün mit Haken ✓ und Datum, offene ohne Haken. Dazu gehört auch die **Standardwerbung**, die das Marketing bei jeder Anfrage erstellt (z. B. VA-Kalender), gekennzeichnet mit „(Standard)“. In der Liste sind erledigte Werbemittel-Symbole ebenfalls grün mit Haken.
 - **Neu seit deinem letzten Besuch:** Anfragen mit neuer Rückmeldung oder neuen Posts sind gelb umrandet. „Als gesehen markieren“ blendet die Hervorhebung aus.
 
@@ -87,7 +92,7 @@ Die Navigation oben: **Übersicht · Eingang · Kalender · Werbemittel · Ideen
   Darunter über die volle Breite **„Kurse der nächsten 14 Tage“** (Kursbeginn, Kurs, Fachbereich, Status, Stand der Werbemittel – ein Klick auf den Namen öffnet die Anfrage im Eingang), dann Posts der nächsten 7 Tage und **„Zuletzt bearbeitet (Team)“** – so siehst du, woran Kolleg*innen gerade gearbeitet haben, und vermeidest Doppelarbeit. Alle drei Bereiche lassen sich einklappen; das Tool merkt sich das pro PC. Die Kurzanleitung „So funktioniert die Werbeplanung“ ist beim ersten Besuch aufgeklappt.
 - **Nächster Schritt:** Oben in den Details jeder Anfrage steht, was als Nächstes ansteht (z. B. „Einplanen“, „Gesehen“, „SM planen“, „Abschließen“) – mit passendem Knopf.
 - **Dringend:** Eine Anfrage ist dringend, wenn sie noch „neu“ (nicht eingeplant) ist und der Kurs innerhalb von 14 Tagen beginnt. Die Frist lässt sich unter Verwaltung › Stammdaten › Einstellungen ändern. Der Eingang sortiert standardmäßig nach Dringlichkeit und zeigt bei jedem Kurs „in 9 Tagen“ o. Ä.
-- **Eingang:** startet mit dem Reiter **„Offen“** (alles, was noch nicht abgeschlossen ist). Hat der Fachbereich einen Kursstatus gesetzt (voll, ausgefallen, zurückgezogen), steht in der Statusspalte statt der Auswahl ein deutliches Kennzeichen „vom Fachbereich – nichts mehr zu tun“, die Zeile ist grau schraffiert, und noch geplante Posts werden als „prüfen“ gemeldet. Die Übersicht zeigt neu gestoppte Anfragen unter ① Sichten und ihre noch geplanten Posts unter ③ Abschließen; im Kalender sind solche Posts mit ⚠ markiert. Tabelle mit Anfrage, Status, Kursbeginn, Werbemittel (Symbole + Fortschritt) und Priorität. Häufige Filter stehen oben, weitere (Priorität, Kursbeginn, „Nur …“) unter **„Weitere Filter“**. Die Auswahl **Semester** steht vorne in der Filterzeile (Start: aktuelles Semester); bei „Alle“ trennen Zwischenzeilen die Semester. Status-Reiter (u. a. „Offen“) und Filter-Chips helfen beim Eingrenzen.
+- **Eingang:** startet mit dem Reiter **„Offen“** (alles, was noch nicht abgeschlossen ist). Hat der Fachbereich einen Kursstatus gesetzt (voll, ausgefallen, zurückgezogen), steht in der Statusspalte statt der Auswahl der Kursstatus als Kennzeichen (z. B. „Kurs bereits voll“), die Zeile ist grau schraffiert, und noch geplante Posts werden als „prüfen“ gemeldet. Die Übersicht zeigt neu gestoppte Anfragen unter ① Sichten und ihre noch geplanten Posts unter ③ Abschließen; im Kalender sind solche Posts mit ⚠ markiert. Tabelle mit Anfrage, Status, Kursbeginn, Werbemittel (Symbole + Fortschritt) und Priorität. Häufige Filter stehen oben, weitere (Priorität, Kursbeginn, „Nur …“) unter **„Weitere Filter“**. Die Auswahl **Semester** steht vorne in der Filterzeile (Start: aktuelles Semester); bei „Alle“ trennen Zwischenzeilen die Semester. Status-Reiter (u. a. „Offen“) und Filter-Chips helfen beim Eingrenzen.
   - Markierungen: **★ Neu** (noch keine Rückmeldung), **✎ nach Rückmeldung geändert** (Klick zeigt die geänderten Felder; „Gesehen“ entfernt die Markierung), **⚠ dringend**.
 - **Details unter der Zeile:** Ein Klick auf den Titel klappt die Details direkt unter der Tabellenzeile auf. Mit **‹ Vorherige / Nächste ›** blätterst du durch die gefilterte Liste. Hast du etwas eingetragen und nicht gespeichert, fragt das Tool vor dem Wechseln nach. Esc schließt die Details.
   - **Textbausteine** über dem Kommentarfeld fügen häufige Antworten ein („…“ wird markiert, damit du es gleich überschreibst). Pflege unter Verwaltung › Stammdaten › Textbausteine.
@@ -110,6 +115,9 @@ Die Navigation oben: **Übersicht · Eingang · Kalender · Werbemittel · Ideen
 - **Beschädigte Dateien** werden übersprungen; oben rechts erscheint dann „⚠ 1 Datei übersprungen“ – ein Klick zeigt, welche. Alle anderen Einträge funktionieren weiter.
 - **Meldungen** („gespeichert“ usw.) erscheinen kurz unten rechts. Warnungen und Fehler bleiben stehen, bis du sie schließt.
 - **Bedienung per Tastatur:** Tab/Umschalt+Tab zum Wechseln, Enter/Leertaste zum Auslösen, Esc schließt Dialoge. „Zum Inhalt springen“ erscheint mit der ersten Tab-Taste.
+- **Fußzeile:** Unten stehen die Versionsnummer, ein Link zur **Kurzanleitung** und **„Problem melden“** (öffnet eine Mail mit Version und Tool im Betreff).
+- **Neue Version:** Liegt auf dem Laufwerk eine neuere Version, als dein offenes Fenster nutzt, erscheint der Hinweis „Es gibt eine neue Version … Bitte lade das Fenster neu: Taste F5“.
+- **Begriffe:** *Anfrage* = Wunsch eines Fachbereichs nach Werbung für einen Kurs · *Werbemittel* = Flyer, Plakat, Social Media usw. · *Post* = ein geplanter Social-Media-Beitrag im Kalender · *Status Marketing* = neu, eingeplant, abgeschlossen, keine Kapazität (setzt das Marketing) · *Kursstatus* = Kurs bereits voll, Kurs ausgefallen, zurückgezogen (setzt der Fachbereich) · *gestoppt* = Anfrage mit gesetztem Kursstatus, hier ist nichts mehr zu tun.
 - **Keine Netzwerkzugriffe:** Die Tools laden nichts aus dem Internet (prüfbar in Chrome mit F12 → Netzwerk).
 
 ## 6. Technische Hinweise (für die Administration)
@@ -119,11 +127,14 @@ Die Navigation oben: **Übersicht · Eingang · Kalender · Werbemittel · Ideen
 - Gelöscht wird nie physisch (`geloescht: true`). Ausnahme: Ändert sich Semester bzw. Jahr eines Eintrags, wird die Datei in den passenden Ordner verschoben.
 - „Nach Rückmeldung geändert“ wird über die Versionsnummer der Anfrage bestimmt, die die Rückmeldung mitspeichert (`anfrageVersion`). Das ist unabhängig von abweichenden PC-Uhren.
 - Beim Start werden nur das aktuelle und das nächste Semester (plus später angelegte) geladen, parallel mit bis zu 16 Dateien gleichzeitig.
+- `programm.json` im Datenordner enthält die neueste Programmversion, die schon einmal gestartet wurde. Die Tools pflegen sie selbst (nur nach oben). **Bei jedem Update auf dem Laufwerk die Versionsnummer in `app/core.js` (`WP.META.version`) erhöhen**, sonst bemerken offene Fenster das Update nicht. Wird eine ältere Version zurückgespielt (oder öffnet eine Testkopie mit höherer Nummer die echten Daten), erscheint der Hinweis höchstens einmal: Ist nach F5 immer noch die ältere Version aktiv, setzt das Tool die Datei zurück.
+- „Problem melden“ öffnet das Mailprogramm. Die Empfängeradresse steht in `app/core.js` unter `WP.META.supportMail` (derzeit tobias.goetz@vhs-fuerth.de; leer = ohne Empfänger).
+- Antwortet der gemerkte Datenordner beim Start nicht (z. B. Netzlaufwerk getrennt), zeigt das Tool nach wenigen Sekunden die Startseite mit Hinweis, statt leer zu bleiben.
 - Der Ordnerzugriff wird pro Browser in IndexedDB gemerkt; Name und Fachbereich in `localStorage`. Es gibt bewusst keine Passwörter – die Rollentrennung erfolgt nur über die beiden Oberflächen.
 - Das Logo `app/logo.png` ist eine verkleinerte Kopie von `Logo_HQ_pos.png` (unverändert, nur skaliert).
 - Symbole liegen in `app/icons/` (SVG als Favicon, ICO für Favicon und Windows-Verknüpfungen). Werbeanfragen: Megafon auf Hellblau B; Marketing-Planung: Kalender mit Haken auf vhs Blau.
 - Drucken (Strg+P) gibt nur den Inhalt aus – ohne Navigation, Filter und Knöpfe. Gut geeignet für den Kalender (Monat oder Liste), den Eingang und die „Kurse der nächsten 14 Tage“.
-- `App-Verknuepfungen-anlegen.cmd` sucht Chrome (ersatzweise Edge) und legt Verknüpfungen mit `--app=<Pfad zur HTML-Datei>` an. Liegt der Ordner später woanders, das Skript einfach erneut ausführen. `App-Verknuepfungen-entfernen.cmd` löscht nur Verknüpfungen, deren Aufruf tatsächlich auf `Werbeanfragen.html` bzw. `Marketing-Planung.html` zeigt; gleichnamige fremde Verknüpfungen bleiben stehen.
+- Die `…-installieren.cmd` suchen Chrome (ersatzweise Edge) und legen eine Verknüpfung mit `--app=<Pfad zur HTML-Datei>` an. Liegt der Ordner später woanders, das Skript einfach erneut ausführen. Die `…-deinstallieren.cmd` löschen nur eine Verknüpfung, deren Aufruf tatsächlich auf die jeweilige HTML-Datei zeigt; gleichnamige fremde Verknüpfungen bleiben stehen. Den Ordner `%LOCALAPPDATA%\vhs-Werbeplanung` entfernen sie erst, wenn kein Symbol mehr darin liegt.
 - Schrift: Verdana (auf jedem Windows-PC vorhanden). Die Grundgröße ist auf 15 px gesetzt, weil Verdana breiter läuft als Arial.
 - Die Symbole in `app/symbole.js` sind eine Auswahl aus **Lucide Icons** (ISC-Lizenz, Lizenztext im Dateikopf). Sie liegen lokal vor; es wird nichts aus dem Internet geladen. Das Symbol eines Werbemittels steht in `stammdaten.json` im Feld `symbol`, das Merkmal „über Posts geplant“ im Feld `posts` (fehlt es, gelten Social Media und Social Media (bezahlt) als Post-Werbemittel).
 
