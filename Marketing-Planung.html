@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.6">
+<meta name="version" content="0.6.5">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -163,7 +163,7 @@
           <div class="feld"><label for="e-sem">Semester</label><select id="e-sem"></select></div>
           <div class="feld"><label for="e-fach">Fachbereich</label><select id="e-fach"></select></div>
           <div class="feld"><label for="e-wm">Werbemittel</label><select id="e-wm"></select></div>
-          <div class="feld"><label for="e-suche">Suche</label><input type="search" id="e-suche" placeholder="Titel oder Kursnummer"></div>
+          <div class="feld"><label for="e-suche">Suche</label><input type="search" id="e-suche" placeholder="Titel, Kursnr., Person"></div>
           <button type="button" class="btn-sek btn-mehr" id="e-mehr-btn" aria-expanded="false" aria-controls="e-mehr">Weitere Filter<span id="e-mehr-zahl"></span> <span class="pfeil" aria-hidden="true">▾</span></button>
         </div>
         <div class="filter-mehr" id="e-mehr" hidden>
@@ -502,6 +502,8 @@
 "use strict";
 (function () {
   const { html, $, $$ } = WP;
+  const TITEL = document.title; // Fenstertitel ohne Zähler
+  const GEMERKT = WP.filterGemerkt("eingang"); // zuletzt gewählte Filter im Eingang (Fachbereich, Werbemittel, Priorität, Status-Reiter)
   const S = {
     anfragen: [], rueck: new Map(), postsAll: [], posts: [], postsBy: new Map(), termineAll: [], termine: [], ideenAll: [], ideen: [],
     sets: null, extraSems: new Set(), extraYears: new Set(), semFolders: [], stats: null,
@@ -510,7 +512,8 @@
     sdDraft: null, sdBase: null, sdDirty: false,
     detail: null, postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
     eSem: null, // Semester im Eingang oder "alle" (Start: aktuelles Semester)
-    eStatus: "_offen", // Status-Reiter im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen)
+    // Status-Reiter im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen); Start: zuletzt gewählter, sonst „Offen“
+    eStatus: ["", "_offen"].concat(WP.ANFRAGE_STATUS).includes(GEMERKT.status) ? GEMERKT.status : "_offen",
     detailDirty: false, // ungespeicherte Eingaben im Seitenbereich
     wmAuswahl: null, // gewähltes Werbemittel in der Arbeitsliste
     wmSel: new Set(), // ausgewählte Anfragen in der Arbeitsliste
@@ -593,14 +596,7 @@
   const dringendTage = () => WP.dringendTage(WP.app.sd);
   /** Tage bis Kursbeginn (negativ = vorbei), null wenn kein Datum */
   const tageBis = (a) => WP.tageBis(a.kursbeginnVon);
-  function tageText(a) {
-    const t = tageBis(a);
-    if (t == null) return "";
-    if (t === 0) return "heute";
-    if (t === 1) return "morgen";
-    if (t === -1) return "gestern";
-    return t > 0 ? `in ${t} Tagen` : `vor ${-t} Tagen`;
-  }
+  const tageText = (a) => WP.tageText(tageBis(a));
   const ERLEDIGT_STATUS = ["abgeschlossen", "keine Kapazität"].concat(WP.FB_STATUS);
   /** Aktiv = noch zu bearbeiten (nicht abgeschlossen, nicht vom Fachbereich gestoppt) */
   const isAktiv = (a) => !WP.fbStatus(a) && !ERLEDIGT_STATUS.includes(statusOf(a));
@@ -608,6 +604,13 @@
   function isDringend(a) {
     const t = tageBis(a);
     return !WP.fbStatus(a) && statusOf(a) === "neu" && t != null && t >= 0 && t <= dringendTage();
+  }
+  /** Wie lange wartet eine neue Anfrage schon? „wartet seit 12 Tagen“ (aus dem Eingangsdatum) */
+  function wartetText(a) {
+    const d = new Date(a.erstelltAm || "");
+    if (isNaN(d)) return ""; // fehlendes oder ungültiges Eingangsdatum: lieber nichts als „NaN Tage“
+    const t = -WP.tageBis(WP.isoDate(d));
+    return t <= 0 ? "wartet seit heute" : `wartet seit ${t} ${t === 1 ? "Tag" : "Tagen"}`;
   }
   const dringendMarke = () => html`<span class="marke marke-dringend"><span aria-hidden="true">⚠</span> dringend</span>`;
 
@@ -686,8 +689,13 @@
     z.hidden = !n; z.textContent = n; z.setAttribute("aria-label", `${n} neue oder geänderte`);
     renderView();
   }
+  /** Zu sichten (Schritt ① der Übersicht): neue, nach Rückmeldung geänderte und neu gestoppte Anfragen */
+  const zuSichtenZahl = () => S.anfragen.filter((a) => isNeu(a) || (isGeaendert(a) && !WP.fbStatus(a)) || isGestopptNeu(a)).length;
   function renderView() {
     if (!S.sets) return;
+    // Zahl im Fenstertitel – sichtbar auch in der Taskleiste, ohne das Fenster nach vorn zu holen
+    const n = zuSichtenZahl();
+    document.title = n ? `(${n}) ${TITEL}` : TITEL;
     ({ uebersicht: renderUebersicht, eingang: renderEingang, kalender: renderKalender, werbemittel: renderWerbemittel, ideen: renderIdeen, stammdaten: renderStammdaten, export: renderExport, papierkorb: renderPapierkorb })[S.view]();
   }
   function keepFocus(fn) {
@@ -708,9 +716,11 @@
   function buildFilters() {
     const sd = WP.app.sd, sets = S.sets;
     const keep = (id) => $(id).value;
-    setSelect($("#e-fach"), opts(WP.app.names("fachbereiche"), "Alle Fachbereiche"), keep("#e-fach"));
-    setSelect($("#e-prio"), opts(WP.app.names("prioritaeten"), "Alle Prioritäten"), keep("#e-prio"));
-    setSelect($("#e-wm"), opts(WP.app.wmFilterNamen(S.anfragen), "Alle Werbemittel"), keep("#e-wm"));
+    // Beim ersten Aufbau die gemerkten Eingangsfilter, danach die aktuelle Auswahl
+    const start = (id, k) => (S.filterInit ? keep(id) : typeof GEMERKT[k] === "string" ? GEMERKT[k] : "");
+    setSelect($("#e-fach"), opts(WP.app.names("fachbereiche"), "Alle Fachbereiche"), start("#e-fach", "fach"));
+    setSelect($("#e-prio"), opts(WP.app.names("prioritaeten"), "Alle Prioritäten"), start("#e-prio", "prio"));
+    setSelect($("#e-wm"), opts(WP.app.wmFilterNamen(S.anfragen), "Alle Werbemittel"), start("#e-wm", "wm"));
     if (S.eSem !== "alle" && !sets.sems.includes(S.eSem)) S.eSem = sets.cur;
     $("#e-sem").innerHTML = String(WP.semOptionen(sets));
     setSelect($("#k-kanal"), opts(WP.app.names("kanaele"), "Alle Kanäle"), keep("#k-kanal"));
@@ -755,7 +765,7 @@
       if (sonder === "geaendert" && !isGeaendert(a)) return false;
       if (sonder === "dringend" && !isDringend(a)) return false;
       if (sonder === "gestoppt" && !WP.fbStatus(a)) return false;
-      if (q && !(`${a.titel} ${(a.kursnummern || []).join(" ")}`.toLowerCase().includes(q))) return false;
+      if (q && !WP.anfrageSuchtext(a).includes(q)) return false;
       return true;
     });
     const f = SORT[S.sort.key] || SORT.kursbeginn, d = S.sort.dir;
@@ -850,9 +860,10 @@
               : html`<label class="sr" for="st-${a.id}">Status für ${a.titel}</label>
                 <select id="st-${a.id}" data-a="status" data-id="${a.id}" data-fokus="st-${a.id}">
                   ${optionen.map((s) => html`<option ${s === st ? "selected" : ""}>${s}</option>`)}
-                </select>`}</td>
+                </select>
+                ${st === "neu" && wartetText(a) ? html`<div class="e-meta">${wartetText(a)}</div>` : ""}`}</td>
             <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
-            <td>${WP.wmIcons(a.werbemittel, r && r.erledigt)}<div class="e-meta">${um.fertig}/${um.gesamt} erledigt</div></td>
+            <td>${WP.wmIcons(a.werbemittel, r && r.erledigt)}<div class="e-meta">${um.gesamt ? `${um.fertig}/${um.gesamt} erledigt` : "keine Werbemittel"}</div></td>
             <td class="e-opt">${a.prioritaet || "–"}</td>
             <td class="e-aktionen e-opt">
               <button type="button" class="btn-text" data-a="plan" data-id="${a.id}" data-fokus="plan-${a.id}">SM planen<span class="sr">: Social-Media-Post für ${a.titel}</span></button>
@@ -1120,7 +1131,7 @@
     return ev.filter((e) => e.am).sort((x, y) => y.am.localeCompare(x.am)).slice(0, n);
   }
   /** Schritt ③: alles erledigt, aber noch nicht abgeschlossen */
-  const fertigNichtAbgeschlossen = () => S.anfragen.filter((a) => { if (!isAktiv(a) || isGeaendert(a)) return false; const um = WP.wmUmsetzung(a, rueckOf(a)); return um.gesamt > 0 && um.fertig === um.gesamt; });
+  const fertigNichtAbgeschlossen = () => S.anfragen.filter((a) => { if (!isAktiv(a) || isGeaendert(a)) return false; const um = WP.wmUmsetzung(a, rueckOf(a)); return um.fertig === um.gesamt && (um.gesamt > 0 || statusOf(a) !== "neu"); }); // ohne Werbemittel: erst nach dem Sichten
   const vergangenePosts = () => S.posts.filter((p) => p.datum < WP.today() && !["veröffentlicht", "entfällt"].includes(p.status)).sort(byDatum);
 
   const HILFE_KEY = "wp_uebersicht_hilfe";
@@ -1149,7 +1160,9 @@
     const neu = S.anfragen.filter(isNeu), ge = S.anfragen.filter((a) => isGeaendert(a) && !WP.fbStatus(a)), dr = S.anfragen.filter(isDringend);
     const gestoppt = S.anfragen.filter(isGestopptNeu);
     const stoppPosts = S.anfragen.filter((a) => WP.fbStatus(a)).flatMap((a) => offenePostsOf(a).map((p) => ({ p, a }))).sort((x, y) => byDatum(x.p, y.p));
-    const woche = postsNaechsteTage(7), fertig = fertigNichtAbgeschlossen(), alt = vergangenePosts(), wm = offeneWerbemittel();
+    const woche = postsNaechsteTage(7), fertig = fertigNichtAbgeschlossen(), alt = vergangenePosts();
+    // Unter ② alphabetisch – so findet man ein Werbemittel immer an derselben Stelle
+    const wm = offeneWerbemittel().slice().sort((x, y) => x[0].localeCompare(y[0], "de"));
     // Kurs hat schon begonnen, Anfrage ist aber noch offen (und nicht schon oben unter „alle Werbemittel erledigt“)
     const begonnen = S.anfragen.filter((a) => isAktiv(a) && !isGeaendert(a) && !fertig.includes(a) && (a.kursbeginnBis || a.kursbeginnVon) && (a.kursbeginnBis || a.kursbeginnVon) < heute)
       .sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
@@ -1163,7 +1176,7 @@
     };
     keepFocus(() => {
       // ① Sichten
-      const zuSichten = neu.length + ge.length + gestoppt.length;
+      const zuSichten = neu.length + ge.length + gestoppt.length; // = zuSichtenZahl() (Fenstertitel)
       $("#ue-sichten").disabled = !zuSichten;
       ruhig(1, !zuSichten, "alles gesichtet.");
       $("#ue-s1").innerHTML = String(zuSichten ? html`<div class="ue-zahlen">
@@ -1317,7 +1330,11 @@
     if (po) { const p = S.posts.find((x) => x.id === po.dataset.uePost); if (p) openPost(p); }
   });
 
+  /** Fachbereich, Werbemittel, Priorität und Status-Reiter für den nächsten Start merken.
+      Semester, Suche, Datum und „Nur …“ sind Momentaufnahmen und werden nicht gemerkt. */
+  const merkeFilter = () => WP.filterMerken("eingang", { fach: $("#e-fach").value, wm: $("#e-wm").value, prio: $("#e-prio").value, status: S.eStatus });
   $("#e-filter").addEventListener("change", async (e) => {
+    if (["e-fach", "e-wm", "e-prio"].includes(e.target.id)) merkeFilter();
     if (e.target.id === "e-sem") {
       const v = e.target.value;
       S.eSem = v.startsWith("laden:") ? v.slice(6) : v;
@@ -1328,7 +1345,7 @@
   $("#e-suche").addEventListener("input", renderEingang);
   $("#e-tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-status]"); if (!b) return;
-    S.eStatus = b.dataset.status; renderEingang();
+    S.eStatus = b.dataset.status; merkeFilter(); renderEingang();
   });
   $("#e-mehr-btn").addEventListener("click", () => {
     const btn = $("#e-mehr-btn"), offen = btn.getAttribute("aria-expanded") !== "true";
@@ -1503,7 +1520,8 @@
     if (ERLEDIGT_STATUS.includes(st)) return { text: st === "abgeschlossen" ? "Abgeschlossen" : `Abgeschlossen – ${st}`, fertig: true };
     if (isGeaendert(a)) return { text: "Änderungen prüfen", knopf: ["gesehen", "Gesehen"] };
     if (st === "neu") return { text: "Sichten", knopf: ["einplanen", "Einplanen"] };
-    if (um.gesamt && !offen) return { text: "Abschließen", knopf: ["abgeschlossen", "Abschließen"] };
+    // Alles erledigt – oder gar keine Werbemittel (Fachbereich wünscht keine, keine Standardwerbung aktiv)
+    if (!offen) return { text: um.gesamt ? "Abschließen" : "Abschließen – keine Werbemittel vorgesehen", knopf: ["abgeschlossen", "Abschließen"] };
     if (st === "eingeplant" && !um.fertig && !postsOf(a).length && um.liste.some((x) => !x.erledigt && WP.wmPosts(x.name))) return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen`, knopf: ["sm", "SM planen"] };
     return { text: `Umsetzen – noch ${offen} von ${um.gesamt} offen` }; // die Werbemittel stehen direkt darunter
   }
@@ -2020,6 +2038,7 @@
     ["kanaele", "Kanäle", "Für Posts und Ideen."],
     ["prioritaeten", "Prioritäten", "Reihenfolge = Sortierung im Eingang."],
     ["personen", "Marketing-Personen", "Für das Feld „Verantwortlich“."],
+    ["personenFachbereiche", "Fachbereichs-Personen", "Namensvorschläge im Werbeanfragen-Tool. Ist die Liste leer, werden die Namen aus bisherigen Anfragen vorgeschlagen."],
     ["textbausteine", "Textbausteine für Rückmeldungen", "Erscheinen als Knöpfe über dem Kommentarfeld. „…“ wird nach dem Einfügen markiert, damit du es gleich überschreiben kannst."],
   ];
   function resetDraft() {
@@ -2035,6 +2054,7 @@
       case "prioritaeten": return S.anfragen.some((a) => a.prioritaet === name);
       case "kanaele": return S.postsAll.some((p) => (p.kanaele || []).includes(name)) || S.ideenAll.some((i) => (i.kanaele || []).includes(name));
       case "personen": return [...S.rueck.values()].some((r) => r.verantwortlich === name) || S.postsAll.some((p) => p.verantwortlich === name) || S.ideenAll.some((i) => i.verantwortlich === name);
+      case "personenFachbereiche": return S.anfragen.some((a) => a.erstelltVon === name || a.geaendertVon === name);
       case "semester": return S.semFolders.includes(name) || S.anfragen.some((a) => a.semester === name);
       default: return false;
     }
@@ -2307,7 +2327,8 @@
     load,
     isEditing: () => S.sdDirty || S.detailDirty,
     onConnected() { zeigeKuerzelStatus(); showView(location.hash.slice(1) || "uebersicht", false); },
-    onNameChange() { renderAll(); },
+    // „Name ändern“ liest die Stammdaten neu: Entwurf der Stammdaten-Ansicht mitziehen (wenn nichts Ungespeichertes ansteht)
+    onNameChange() { if (!S.sdDirty) resetDraft(); renderAll(); },
   });
 })();
 </script>

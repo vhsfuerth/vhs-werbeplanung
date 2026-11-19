@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.6
+   Version: 0.6.5
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.6", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.6.5", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   // Fußzeile mit Meta-Angaben, Kurzanleitung und „Problem melden“ in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
@@ -41,6 +41,20 @@
   WP.dringendTage = (sd) => +((sd && sd.einstellungen) || {}).dringendTage || 14;
   /** Tage von heute bis zum ISO-Datum (negativ = vergangen), null ohne Datum */
   WP.tageBis = (iso) => (iso ? Math.round((WP.parseDate(iso) - WP.parseDate(WP.today())) / 86400000) : null);
+  /** Tage relativ in Worten: „heute“, „morgen“, „in 9 Tagen“, „vor 3 Tagen“ ("" ohne Wert) */
+  WP.tageText = (t) => {
+    if (t == null) return "";
+    if (t === 0) return "heute";
+    if (t === 1) return "morgen";
+    if (t === -1) return "gestern";
+    return t > 0 ? `in ${t} Tagen` : `vor ${-t} Tagen`;
+  };
+  /** Text, in dem die Suche beider Tools sucht: Titel, Kursnummern, Fachbereich, Person, Werbetext und Anmerkung */
+  WP.anfrageSuchtext = (a) => [a.titel, (a.kursnummern || []).join(" "), a.fachbereich, a.erstelltVon, a.textwunsch, a.anmerkung]
+    .filter(Boolean).join(" ").toLowerCase();
+  /** Zuletzt gewählte Filter je Ansicht im Browser merken (nur Komfort – fehlt der Speicher, gelten die Standardfilter) */
+  WP.filterGemerkt = (key) => { try { const v = JSON.parse(WP.ls.get("wp_filter_" + key) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } };
+  WP.filterMerken = (key, werte) => WP.ls.set("wp_filter_" + key, JSON.stringify(werte));
 
   /** Versionsnummern vergleichen ("0.10" > "0.9"): -1, 0 oder 1 */
   WP.versionVergleich = (a, b) => {
@@ -125,13 +139,15 @@
       kanaele: liste(["Facebook", "Instagram", "WhatsApp", "Newsletter"]),
       prioritaeten: liste(["Hoch", "Mittel", "Niedrig"]),
       personen: [],
+      // Namensvorschläge im Werbeanfragen-Tool (leer = Namen aus bisherigen Anfragen)
+      personenFachbereiche: [],
       // Textbausteine für Rückmeldungen an die Fachbereiche („…“ wird nach dem Einfügen markiert)
       textbausteine: liste(["Kachel ist online.", "Post ist geplant für den …", "Flyer ist in Druck.", "Bild bitte bis … nachliefern.", "Kurs ist bereits voll – keine weitere Werbung nötig."]),
       // Einstellungen, die das Marketing in den Stammdaten pflegt
       einstellungen: { dringendTage: 14 },
     };
   };
-  WP.STAMMDATEN_LISTEN = ["fachbereiche", "werbemittel", "werbemittelMarketing", "werbemittelGesondert", "kanaele", "prioritaeten", "personen", "textbausteine"];
+  WP.STAMMDATEN_LISTEN = ["fachbereiche", "werbemittel", "werbemittelMarketing", "werbemittelGesondert", "kanaele", "prioritaeten", "personen", "personenFachbereiche", "textbausteine"];
 
   /* ================================================================
      2. Hilfsfunktionen
@@ -684,7 +700,8 @@
   WP.ui = {};
 
   /** Meldung im Hinweisbereich. type: info | success | warn | error */
-  WP.ui.message = function ({ type = "info", text, details, keep }) {
+  /** aktion: { text, fn } – ein Knopf in der Meldung (z. B. „Rückgängig“); ein Klick schließt die Meldung */
+  WP.ui.message = function ({ type = "info", text, details, keep, aktion }) {
     const box = document.getElementById("meldungen");
     if (!box) return;
     const el = document.createElement("div");
@@ -693,14 +710,21 @@
       <span class="meldung-icon" aria-hidden="true">${MELDUNG_ICON[type]}</span>
       <div class="meldung-text">
         <p>${text}</p>
+        ${aktion ? html`<button type="button" class="btn-sek btn-klein meldung-aktion">${aktion.text}</button>` : ""}
         ${details ? html`<details><summary>Technische Details</summary><pre>${details}</pre></details>` : ""}
       </div>
       <button type="button" class="btn-icon meldung-zu"><span aria-hidden="true">×</span><span class="sr">Meldung schließen</span></button>`);
     el.querySelector(".meldung-zu").addEventListener("click", () => el.remove());
+    if (aktion) el.querySelector(".meldung-aktion").addEventListener("click", () => { el.remove(); aktion.fn(); });
     box.prepend(el);
     while (box.children.length > 5) box.lastElementChild.remove();
-    // Erfolg und Info verschwinden von selbst, Warnungen und Fehler bleiben bis zum Schließen
-    if ((type === "success" || type === "info") && !keep) setTimeout(() => el.remove(), type === "success" ? 6000 : 10000);
+    // Erfolg und Info verschwinden von selbst, Warnungen und Fehler bleiben bis zum Schließen.
+    // Lesezeit: lange Texte und Meldungen mit Knopf bleiben länger; solange Maus oder Fokus darauf liegt, bleibt sie stehen.
+    if ((type === "success" || type === "info") && !keep) {
+      const ms = Math.max(type === "success" ? 6000 : 10000, text.length * 70, aktion ? 15000 : 0);
+      const weg = () => { if (el.matches(":hover") || el.contains(document.activeElement)) setTimeout(weg, 2000); else el.remove(); };
+      setTimeout(weg, ms);
+    }
     return el;
   };
   WP.ui.error = (text, e) => WP.ui.message({ type: "error", text: text + " " + (e ? WP.friendly(e) : ""), details: e ? `${WP.errText(e)}\n${e.stack || ""}` : null });
@@ -759,10 +783,26 @@
     dlg._opener = a && a !== document.body ? a : null;
     dlg._openerKey = a && a.dataset ? a.dataset.fokus : null;
     if (!dlg.open) dlg.showModal();
+    // Ausgangsstand merken: Was danach anders ist, gilt als ungespeichert. Hilfsdialoge des Kerns
+    // (Rückfragen, Name, Symbolsuche) enthalten keine Daten, die verloren gehen könnten.
+    dlg._stand = dlg.dataset.temp ? null : formStand(dlg);
     const f = focusEl || dlg.querySelector("[autofocus]") || dlg.querySelector("input:not([type=hidden]):not([disabled]), select, textarea, button");
     if (f) f.focus();
   };
   WP.ui.anyDialogOpen = () => !!document.querySelector("dialog[open]");
+  /** Alle Eingaben eines Bereichs als Text – zum Vergleich „hat sich etwas geändert?“ */
+  function formStand(el) {
+    return [...el.querySelectorAll("input, select, textarea")].map((f) => (f.type === "checkbox" || f.type === "radio" ? f.checked : f.value)).join("\u0001");
+  }
+  /** Gibt es ungespeicherte Eingaben? Geöffnete Formular-Dialoge (seit dem Öffnen verändert) und was das Tool selbst meldet. */
+  WP.ui.ungespeichert = () => [...document.querySelectorAll("dialog[open]")].some((d) => d._stand != null && formStand(d) !== d._stand)
+    || !!(WP.app.cfg && WP.app.cfg.isEditing && WP.app.cfg.isEditing());
+  // Fenster schließen oder F5 mit ungespeicherten Eingaben: Chrome fragt mit seiner eigenen Rückfrage nach
+  window.addEventListener("beforeunload", (e) => {
+    if (!WP.ui.ungespeichert()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
 
   function tempDialog(inner, cls) {
     const dlg = document.createElement("dialog");
@@ -865,9 +905,18 @@
     });
   };
 
-  /** Name (und ggf. Standard-Fachbereich) abfragen */
-  WP.ui.askName = function ({ withFach, fachbereiche, allowCancel, vorschlaege }) {
-    const namen = [...new Set((vorschlaege || []).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  /** Name (und ggf. Standard-Fachbereich) abfragen.
+      auswahl: feste Namensliste aus den Stammdaten → Auswahlfeld (plus „selbst eingeben“);
+      vorschlaege: sonst Vorschläge beim Tippen (datalist). */
+  WP.ui.askName = function ({ withFach, fachbereiche, allowCancel, vorschlaege, auswahl }) {
+    const sortiert = (l) => [...new Set((l || []).filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+    const liste = sortiert(auswahl);
+    const namen = liste.length ? liste : sortiert(vorschlaege);
+    const jetzt = WP.user.name();
+    const FREI = "__frei__";
+    // gespeicherten Namen in der Liste finden – Groß-/Kleinschreibung egal („evelyn“ → „Evelyn“)
+    const treffer = jetzt ? liste.find((x) => x.toLowerCase() === jetzt.toLowerCase()) : null;
+    const freiStart = liste.length && jetzt && !treffer;
     return new Promise((resolve) => {
       const dlg = tempDialog(html`
         <form method="dialog" novalidate>
@@ -875,12 +924,25 @@
           <div class="dlg-inhalt">
             <p>Dein Name wird bei jedem Eintrag gespeichert, den du anlegst oder änderst. So sehen alle, wer was bearbeitet hat. Er wird nur in diesem Browser gemerkt und ist jederzeit änderbar.</p>
             <div class="fehlerliste" hidden tabindex="-1"></div>
+            ${liste.length ? html`
+            <div class="feld">
+              <label for="dlg-name-sel">Dein Name <span class="pflicht">(Pflichtfeld)</span></label>
+              <select id="dlg-name-sel" name="namewahl" required>
+                <option value="">Bitte wählen</option>
+                ${liste.map((x) => html`<option ${x === treffer ? "selected" : ""}>${x}</option>`)}
+                <option value="${FREI}" ${freiStart ? "selected" : ""}>Mein Name fehlt – selbst eingeben</option>
+              </select>
+            </div>
+            <div class="feld" id="dlg-name-frei" ${freiStart ? "" : "hidden"}>
+              <label for="dlg-name-in">Name eingeben</label>
+              <input id="dlg-name-in" name="name" type="text" autocomplete="off" value="${freiStart ? jetzt : ""}">
+            </div>` : html`
             <div class="feld">
               <label for="dlg-name-in">Dein Name <span class="pflicht">(Pflichtfeld)</span></label>
-              ${namen.length ? html`<span class="hilfe" id="dlg-name-hilfe">Bitte aus der Liste wählen, wenn dein Name schon dabei ist – so bleibt die Schreibweise überall gleich.</span>` : ""}
-              <input id="dlg-name-in" name="name" type="text" autocomplete="off" required value="${WP.user.name()}" ${namen.length ? html`list="dlg-name-liste" aria-describedby="dlg-name-hilfe"` : ""}>
+              ${namen.length ? html`<span class="hilfe" id="dlg-name-hilfe">Beim Tippen erscheinen bereits verwendete Namen – bitte übernehmen, wenn deiner dabei ist.</span>` : ""}
+              <input id="dlg-name-in" name="name" type="text" autocomplete="off" required value="${jetzt}" ${namen.length ? html`list="dlg-name-liste" aria-describedby="dlg-name-hilfe"` : ""}>
               ${namen.length ? html`<datalist id="dlg-name-liste">${namen.map((x) => html`<option value="${x}"></option>`)}</datalist>` : ""}
-            </div>
+            </div>`}
             ${withFach ? html`
             <div class="feld">
               <label for="dlg-fach-in">Dein Fachbereich <span class="pflicht">(Pflichtfeld)</span></label>
@@ -902,15 +964,23 @@
       if (!allowCancel) dlg.addEventListener("cancel", (e) => e.preventDefault());
       const cancelBtn = dlg.querySelector('[data-a="cancel"]');
       if (cancelBtn) cancelBtn.onclick = () => dlg.close();
+      const sel = form.elements.namewahl;
+      if (sel) sel.addEventListener("change", () => {
+        const frei = sel.value === FREI;
+        dlg.querySelector("#dlg-name-frei").hidden = !frei;
+        if (frei) form.elements.name.focus();
+      });
       form.addEventListener("submit", (e) => {
         WP.form.clear(form);
         const errs = [];
         const n = form.elements.name;
-        if (!n.value.trim()) errs.push({ el: n, msg: "Bitte gib deinen Namen ein." });
+        const ausListe = sel && sel.value && sel.value !== FREI ? sel.value : "";
+        if (sel && !sel.value) errs.push({ el: sel, msg: "Bitte wähle deinen Namen aus der Liste." });
+        else if (!ausListe && !n.value.trim()) errs.push({ el: n, msg: "Bitte gib deinen Namen ein." });
         if (withFach && !form.elements.fach.value) errs.push({ el: form.elements.fach, msg: "Bitte wähle deinen Fachbereich." });
         if (errs.length) { e.preventDefault(); WP.form.show(form, errs); return; }
         // Gleiche Person, gleiche Schreibweise: „evelyn“ wird zu „Evelyn“, wenn es den Namen schon gibt
-        const gleich = namen.find((x) => x.toLowerCase() === n.value.trim().toLowerCase());
+        const gleich = ausListe || namen.find((x) => x.toLowerCase() === n.value.trim().toLowerCase());
         WP.user.setName(gleich || n.value);
         if (withFach) WP.user.setFach(form.elements.fach.value);
         ok = true;
@@ -1169,7 +1239,7 @@
 
       await WP.app.loadStammdaten();
       if (!WP.user.name() || (WP.app.cfg.withFach && !WP.user.fach())) {
-        await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: false, vorschlaege: WP.app.namensVorschlaege() });
+        await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: false, vorschlaege: WP.app.namensVorschlaege(), auswahl: WP.app.namensAuswahl() });
       }
       WP.app.showUser();
       if (WP.app.cfg.onConnected) WP.app.cfg.onConnected();
@@ -1190,7 +1260,8 @@
       }
     },
 
-    async loadStammdaten() {
+    /** opts.behalten: bei einem Lesefehler still die zuletzt geladenen Stammdaten behalten (nur Auffrischen nebenbei) */
+    async loadStammdaten(opts) {
       try {
         const r = await WP.fs.readJSON("stammdaten.json");
         const sd = r.data, def = WP.defaultStammdaten();
@@ -1202,11 +1273,16 @@
         for (const k of WP.WM_LISTEN) sd[k].forEach((x) => { if (!x.symbol) x.symbol = WP.SYMBOL_STANDARD[x.name] || WP.SYMBOL_FALLBACK; });
         WP.app.sd = attach(sd, "stammdaten.json", sd.version);
       } catch (e) {
+        if (opts && opts.behalten && WP.app.sd) return;
         WP.app.sd = attach(WP.defaultStammdaten(), null, 0);
         WP.ui.error("Die Stammdaten (stammdaten.json) konnten nicht gelesen werden. Es werden vorerst die Startwerte verwendet.", e);
       }
     },
 
+    /** Feste Namensliste aus den Stammdaten (Werbeanfragen: „Fachbereichs-Personen“, Marketing: „Personen“) */
+    namensAuswahl() {
+      return WP.app.names(WP.app.cfg.namenListe || "personen", { aktiv: true });
+    },
     /** Namensvorschläge: eigene Liste des Tools (cfg.namen), sonst die Stammdaten-Liste „Personen“ */
     namensVorschlaege() {
       return WP.app.cfg.namen ? WP.app.cfg.namen() : WP.app.names("personen", { aktiv: true });
@@ -1218,7 +1294,10 @@
     },
 
     async changeName() {
-      const ok = await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: true, vorschlaege: WP.app.namensVorschlaege() });
+      // Namenslisten frisch lesen – sie können sich inzwischen geändert haben. Nicht während eines laufenden
+      // Auffrischens, und bei einem Lesefehler (Laufwerk kurz weg) mit den bisherigen Stammdaten weiterarbeiten.
+      if (!WP.app.busy && WP.fs.root) await WP.app.loadStammdaten({ behalten: true });
+      const ok = await WP.ui.askName({ withFach: WP.app.cfg.withFach, fachbereiche: WP.app.names("fachbereiche", { aktiv: true }), allowCancel: true, vorschlaege: WP.app.namensVorschlaege(), auswahl: WP.app.namensAuswahl() });
       if (ok) { WP.app.showUser(); if (WP.app.cfg.onNameChange) WP.app.cfg.onNameChange(); }
     },
 
