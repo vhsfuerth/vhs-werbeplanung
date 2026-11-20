@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.7 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.6.8">
+<meta name="version" content="0.7">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -801,7 +801,7 @@
     const items = [{ value: "", label: "Alle", count: basis.length }, { value: "_offen", label: "Offen", count: zahl("_offen") }];
     WP.ANFRAGE_STATUS.forEach((s) => {
       const n = zahl(s);
-      if (["neu", "eingeplant", "abgeschlossen"].includes(s) || n || S.eStatus === s) items.push({ value: s, label: s, icon: WP.STATUS_ICON[s], count: n });
+      if (["neu", "eingeplant", "abgeschlossen"].includes(s) || n || S.eStatus === s) items.push({ value: s, label: WP.statusText(s), icon: WP.STATUS_ICON[s], count: n });
     });
     $("#e-tabs").innerHTML = String(WP.statusTabs(items, S.eStatus));
     $("#e-sem").value = S.eSem;
@@ -1875,7 +1875,7 @@
     const a = p.anfrageId && S.anfragen.find((x) => x.id === p.anfrageId);
     const stopp = a && WP.fbStatus(a) && !["veröffentlicht", "entfällt"].includes(p.status) ? WP.fbStatus(a) : "";
     return html`<div class="k-post-wrap"><button type="button" class="k-post st-${WP.slug(p.status || "Idee")} ${stopp ? "gestoppt" : ""}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
-      ${stopp ? html`<span class="k-stopp"><span aria-hidden="true">⚠ ${WP.STATUS_ICON[stopp]}</span> ${stopp}</span>` : ""}${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
+      ${stopp ? html`<span class="k-stopp"><span aria-hidden="true">⚠ ${WP.STATUS_ICON[stopp]}</span> ${WP.statusText(stopp)}</span>` : ""}${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
       <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}</span>
     </button>${schnellKnopf(p)}</div>`;
   }

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.7 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.6.8">
+<meta name="version" content="0.7">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -125,7 +125,7 @@
             <strong>abgeschlossen</strong> – alle Werbemittel sind erledigt ·
             <strong>keine Kapazität</strong> – das Marketing kann die Anfrage nicht übernehmen, die Begründung steht unter der Zeile.</dd>
           <dt>Dein Kursstatus</dt><dd>setzt du selbst, direkt in der Liste:
-            <strong>bitte bewerben</strong> ist der Normalfall. <strong>Kurs bereits voll</strong>, <strong>Kurs ausgefallen</strong> oder
+            <strong>Bewerben</strong> ist der Normalfall. <strong>Kurs voll</strong>, <strong>Kurs ausgefallen</strong> oder
             <strong>zurückgezogen</strong> stoppt die Werbung – das Marketing sieht das sofort.</dd>
         </dl>
       </details>
@@ -258,21 +258,14 @@
       <!-- 4 · Text & Bild -->
       <section class="f-schritt" aria-labelledby="a-s4">
         <h3 id="a-s4"><span class="f-nr" aria-hidden="true">4</span> Text und Bild</h3>
+        <div class="feld" id="a-bildpfad-feld">
+          <label for="a-bildpfad">Wo liegt das Bild?</label>
+          <span class="hilfe" id="a-bildpfad-hilfe">Bitte immer angeben, sofern möglich. Ordner auf dem Laufwerk, z. B. O:\Fachbereiche\…</span>
+          <input type="text" id="a-bildpfad" aria-describedby="a-bildpfad-hilfe">
+        </div>
         <div class="feld">
           <label for="a-text">Textwunsch <span class="pflicht">(optional)</span></label>
           <textarea id="a-text" rows="2" placeholder="z. B. siehe Kurstext"></textarea>
-        </div>
-        <fieldset class="f-optionen">
-          <legend>Gibt es schon ein Bild?</legend>
-          <div class="segment">
-            <label><input type="radio" name="a-bild" value="ja"> ja</label>
-            <label><input type="radio" name="a-bild" value="nein" checked> nein</label>
-          </div>
-        </fieldset>
-        <div class="feld" id="a-bildpfad-feld" hidden>
-          <label for="a-bildpfad">Wo liegt das Bild? <span class="pflicht">(optional)</span></label>
-          <span class="hilfe" id="a-bildpfad-hilfe">Ordner auf dem Laufwerk, z. B. O:\Fachbereiche\…</span>
-          <input type="text" id="a-bildpfad" aria-describedby="a-bildpfad-hilfe">
         </div>
         <button type="button" class="btn-link f-mehr" id="a-mehr-btn" aria-expanded="false" aria-controls="a-mehr"><span class="pfeil" aria-hidden="true">▶</span> Weitere Angaben</button>
         <div id="a-mehr" hidden>
@@ -339,7 +332,7 @@
   const statusOf = (a) => WP.fbStatus(a) || mkStatusOf(a);
   /** Status des Marketings, bei denen nichts mehr zu tun ist – solche Zeilen werden dezent abgeschwächt */
   const ERLEDIGT_MK = ["abgeschlossen", "keine Kapazität"];
-  const FBS_OPTIONEN = [["", "bitte bewerben"], ["Kurs bereits voll", "Kurs bereits voll"], ["Kurs ausgefallen", "Kurs ausgefallen"], ["zurückgezogen", "zurückgezogen"]];
+  const FBS_OPTIONEN = [["", "Bewerben"], ["Kurs bereits voll", "Kurs voll"], ["Kurs ausgefallen", "Kurs ausgefallen"], ["zurückgezogen", "zurückgezogen"]];
   function isNeuSeit(a) {
     if (!S.prevVisit) return false;
     const r = S.rueck.get(a.id);
@@ -389,7 +382,7 @@
     const items = [{ value: "", label: "Alle", count: basis.length }];
     WP.ANFRAGE_STATUS.forEach((s) => {
       const n = zahl(s);
-      if (HAUPT_STATUS.includes(s) || n || S.status === s) items.push({ value: s, label: s, icon: WP.STATUS_ICON[s], count: n });
+      if (HAUPT_STATUS.includes(s) || n || S.status === s) items.push({ value: s, label: WP.statusText(s), icon: WP.STATUS_ICON[s], count: n });
     });
     $("#f-tabs").innerHTML = String(WP.statusTabs(items, S.status));
   }
@@ -433,7 +426,7 @@
         <span class="zeile-fbs">
           <label class="sr" for="fbs-${a.id}">Dein Kursstatus für ${a.titel}</label>
           <select id="fbs-${a.id}" class="fbs-select ${fb ? "gesetzt" : ""}" data-a="fbstatus" data-id="${a.id}" data-fokus="fbs-${a.id}">
-            ${FBS_OPTIONEN.map(([v, t]) => html`<option value="${v}" ${v === fb ? "selected" : ""}>${v ? WP.STATUS_ICON[v] + " " : ""}${t}</option>`)}
+            ${FBS_OPTIONEN.map(([v, t]) => html`<option value="${v}" ${v === fb ? "selected" : ""}>${WP.STATUS_ICON[v || "Bewerben"]} ${t}</option>`)}
           </select>
         </span>
         <span class="zeile-termin"><span class="sr">Kursbeginn: </span>${terminText(a)}${!fb && tageZusatz(a) ? html`<small class="zeile-tage">${tageZusatz(a)}</small>` : ""}</span>
@@ -460,7 +453,7 @@
           <h4 id="dw-${a.id}">Wünsche und Material</h4>
           <dl class="kv">
             <dt>Textwunsch</dt><dd>${a.textwunsch || html`<span class="gedimmt">–</span>`}</dd>
-            <dt>Bild</dt><dd>${a.bildVorhanden ? "vorhanden" : "nicht vorhanden"}${a.bildpfad ? html`<code class="pfad">${a.bildpfad}</code>` : ""}</dd>
+            <dt>Bild</dt><dd>${a.bildpfad ? html`<code class="pfad">${a.bildpfad}</code>` : a.bildVorhanden ? "vorhanden (ohne Pfad)" : "nicht angegeben"}</dd>
             <dt>Anmerkung</dt><dd>${a.anmerkung || html`<span class="gedimmt">–</span>`}</dd>
           </dl>
         </section>
@@ -616,9 +609,7 @@
 
     // 4 · Text & Bild
     $("#a-text").value = v.textwunsch || "";
-    form.querySelector(`input[name="a-bild"][value="${v.bildVorhanden ? "ja" : "nein"}"]`).checked = true;
     $("#a-bildpfad").value = v.bildpfad || "";
-    bildFeld();
     $("#a-anm").value = v.anmerkung || "";
     setMehr(!!v.anmerkung);
 
@@ -652,7 +643,6 @@
   }
   $("#a-von").addEventListener("input", datumHinweis);
   $("#a-von").addEventListener("change", datumHinweis);
-  function bildFeld() { $("#a-bildpfad-feld").hidden = (form.querySelector('input[name="a-bild"]:checked') || {}).value !== "ja"; }
   function setMehr(offen) { $("#a-mehr-btn").setAttribute("aria-expanded", offen); $("#a-mehr").hidden = !offen; }
   function setSemFeld(offen) { $("#a-sem-aendern").setAttribute("aria-expanded", offen); $("#a-sem-feld").hidden = !offen; }
   function semAnzeige() {
@@ -677,8 +667,9 @@
       terminNotiz: $("#a-notiz-feld").hidden ? "" : $("#a-notiz").value.trim(),
       werbemittel: $$('input[name="wm"]:checked', form).map((c) => c.value),
       textwunsch: $("#a-text").value.trim(),
-      bildVorhanden: form.querySelector('input[name="a-bild"]:checked').value === "ja",
-      bildpfad: $("#a-bildpfad-feld").hidden ? "" : $("#a-bildpfad").value.trim(),
+      // Nur noch der Pfad wird abgefragt; „Bild vorhanden“ ergibt sich daraus (die Marketing-Planung zeigt es weiter an)
+      bildpfad: $("#a-bildpfad").value.trim(),
+      bildVorhanden: !!$("#a-bildpfad").value.trim(),
       prioritaet: (form.querySelector('input[name="a-prio"]:checked') || {}).value || "",
       anmerkung: $("#a-anm").value.trim(),
     };
@@ -795,7 +786,7 @@
       const saved = await WP.data.save({ path: a._path, data: { fbStatus: value, zurueckgezogen: false }, base: a });
       replace(saved); render();
       const text = value
-        ? `„${a.titel}“: ${value}. Das Marketing sieht das deutlich markiert und bewirbt den Kurs nicht weiter.`
+        ? `„${a.titel}“: ${WP.statusText(value)}. Das Marketing sieht das deutlich markiert und bewirbt den Kurs nicht weiter.`
         : `„${a.titel}“ wird wieder beworben.`;
       WP.ui.message({ type: "success", text, aktion: rueckgaengig ? null : {
         text: "Rückgängig",
@@ -1007,7 +998,6 @@
   });
   form.addEventListener("change", (e) => {
     if (e.target.name === "a-terminart") terminFelder();
-    if (e.target.name === "a-bild") bildFeld();
   });
   $("#a-mehr-btn").addEventListener("click", () => {
     const offen = $("#a-mehr").hidden;

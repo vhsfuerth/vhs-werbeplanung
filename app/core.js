@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.6.8
+   Version: 0.7
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.6.8", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.7", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   // Fußzeile mit Meta-Angaben, Kurzanleitung und „Problem melden“ in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
@@ -72,7 +72,7 @@
   WP.MK_STATUS = ["neu", "eingeplant", "abgeschlossen", "keine Kapazität"];
   WP.FB_STATUS = ["Kurs bereits voll", "Kurs ausgefallen", "zurückgezogen"];
   WP.ANFRAGE_STATUS = WP.MK_STATUS.concat(WP.FB_STATUS);
-  /** Status des Fachbereichs ("" = bitte bewerben). Ältere Dateien kennen nur zurueckgezogen: true. */
+  /** Status des Fachbereichs ("" = Bewerben). Ältere Dateien kennen nur zurueckgezogen: true. */
   WP.fbStatus = (a) => (a && (a.fbStatus || (a.zurueckgezogen ? "zurückgezogen" : ""))) || "";
   WP.POST_STATUS = ["Idee", "in Arbeit", "fertig/geplant", "veröffentlicht", "entfällt"];
   WP.IDEE_STATUS = ["offen", "übernommen", "verworfen"];
@@ -81,10 +81,14 @@
   // Symbole ergänzen die Farbe, damit der Status nie nur über Farbe erkennbar ist.
   WP.STATUS_ICON = {
     "neu": "●", "eingeplant": "◆", "abgeschlossen": "✓",
-    "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "Kurs bereits voll": "▣", "zurückgezogen": "↩",
+    "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "Kurs bereits voll": "▣", "zurückgezogen": "↩", "Bewerben": "➤",
     "Idee": "○", "in Arbeit": "◐", "fertig/geplant": "◆", "veröffentlicht": "✓", "entfällt": "⊘",
     "offen": "○", "übernommen": "✓", "verworfen": "⊘",
   };
+
+  // Kurze Anzeigenamen. Gespeichert bleibt der bisherige Wert, damit vorhandene Dateien und Filter weiter passen.
+  WP.STATUS_TEXT = { "Kurs bereits voll": "Kurs voll" };
+  WP.statusText = (s) => WP.STATUS_TEXT[s] || s;
 
   WP.FARBEN = {
     "blau": "vhs Blau", "gelb": "vhs Gelb", "orange-hell": "vhs Orange hell", "rot": "vhs Rot",
@@ -405,7 +409,7 @@
   };
 
   WP.badge = (status, extraClass) =>
-    WP.html`<span class="badge st-${WP.slug(status)} ${extraClass || ""}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[status] || "•"}</span> ${status}</span>`;
+    WP.html`<span class="badge st-${WP.slug(status)} ${extraClass || ""}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[status] || "•"}</span> ${WP.statusText(status)}</span>`;
 
   /* ================================================================
      3. Semesterlogik
