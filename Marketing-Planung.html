@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.6.5">
+<meta name="version" content="0.6.8">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -805,6 +805,10 @@
     });
     $("#e-tabs").innerHTML = String(WP.statusTabs(items, S.eStatus));
     $("#e-sem").value = S.eSem;
+    // Anzahl der Anfragen: Semester über alle geladenen, Fachbereich im gewählten Semester
+    WP.optionenZahlen($("#e-sem"), (v) => (v === "alle" ? S.anfragen.length : v.startsWith("laden:") ? null : S.anfragen.filter((a) => a.semester === v).length));
+    const imSem = S.anfragen.filter((a) => S.eSem === "alle" || a.semester === S.eSem);
+    WP.optionenZahlen($("#e-fach"), (v) => (v ? imSem.filter((a) => a.fachbereich === v).length : imSem.length));
     const mehr = WP.filterChips($("#e-chips"), [
       { id: "e-fach", label: "Fachbereich", def: "" },
       { id: "e-wm", label: "Werbemittel", def: "" },
@@ -842,7 +846,7 @@
           const r = rueckOf(a), st = mkStatusOf(a), fb = WP.fbStatus(a), neu = isNeu(a), ge = isGeaendert(a), n = postsOf(a).length;
           const um = WP.wmUmsetzung(a, r), aktiv = S.detail && S.detail.id === a.id, op = fb ? offenePostsOf(a).length : 0;
           const optionen = WP.MK_STATUS.includes(st) ? WP.MK_STATUS : WP.MK_STATUS.concat([st]); // alter Wert bleibt wählbar
-          return html`${semKopf}<tr class="${(neu || ge) && !fb ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${aktiv ? "aktiv" : ""}">
+          return html`${semKopf}<tr class="${(neu || ge) && !fb ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${!fb && ["abgeschlossen", "keine Kapazität"].includes(st) ? "st-erledigt" : ""} ${aktiv ? "aktiv" : ""}">
             <td class="fb fb-${WP.app.farbe(a.fachbereich)} e-anfrage">
               <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" aria-expanded="${!!aktiv}" ${aktiv ? 'aria-current="true" aria-controls="e-detail"' : ""}>${a.titel}</button>
               <div class="e-meta">${a.fachbereich}${a.kursnummern && a.kursnummern.length ? ` · ${a.kursnummern.join(", ")}` : ""}${n ? ` · ${n} ${n === 1 ? "Post" : "Posts"}` : ""}</div>
@@ -958,7 +962,9 @@
     const mitPosts = !!name && WP.wmPosts(name);
     if (S.wmSort.key === "posts" && !mitPosts) S.wmSort = { key: "dringlichkeit", dir: 1 };
     const wf = WM_SORT[S.wmSort.key] || WM_SORT.dringlichkeit, wd = S.wmSort.dir;
-    zeilen.sort((p, q) => { const u = wf(p), v = wf(q); return (u < v ? -1 : u > v ? 1 : 0) * wd || (p.a.titel || "").localeCompare(q.a.titel || ""); });
+    // Standardsortierung: zuerst nach Fälligkeit gruppieren (Zwischenzeilen), darin nach Dringlichkeit
+    const gegliedert = S.wmSort.key === "dringlichkeit" && wd > 0;
+    zeilen.sort((p, q) => { const u = wf(p), v = wf(q); return (gegliedert ? faelligkeit(p.a) - faelligkeit(q.a) : 0) || (u < v ? -1 : u > v ? 1 : 0) * wd || (p.a.titel || "").localeCompare(q.a.titel || ""); });
     const offenZahl = zeilen.filter((z) => !z.x.erledigt).length;
     // Auswahl auf sichtbare Zeilen begrenzen
     const sichtbar = new Set(zeilen.map((z) => z.a.id));
@@ -976,7 +982,8 @@
         <thead><tr>
           <th scope="col" class="w-check"><input type="checkbox" id="w-alle" data-fokus="w-alle"><label for="w-alle" class="sr">Alle auswählen</label></th>
           ${th("titel", "Anfrage", "", S.wmSort, "wsort")}${th("fachbereich", "Fachbereich", "", S.wmSort, "wsort")}${th("kursbeginn", "Kursbeginn", "", S.wmSort, "wsort")}${th("hinweise", "Hinweise", "", S.wmSort, "wsort")}${mitPosts ? th("posts", "Posts", "", S.wmSort, "wsort") : ""}${th("umsetzung", name, "", S.wmSort, "wsort")}</tr></thead>
-        <tbody>${zeilen.map(({ a, x }) => html`<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""}">
+        <tbody>${zeilen.map(({ a, x }, i) => html`${gegliedert && (i === 0 || faelligkeit(zeilen[i - 1].a) !== faelligkeit(a))
+          ? html`<tr class="faellig-kopf"><th colspan="${mitPosts ? 7 : 6}" scope="colgroup">${FAELLIG_TEXT[faelligkeit(a)]()} <small>· ${zeilen.filter((z) => faelligkeit(z.a) === faelligkeit(a)).length}</small></th></tr>` : ""}<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""}">
           <td class="w-check"><input type="checkbox" id="w-cb-${a.id}" data-w-sel="${a.id}" data-fokus="wcb-${a.id}" ${S.wmSel.has(a.id) ? "checked" : ""}>
             <label for="w-cb-${a.id}" class="sr">„${a.titel}“ auswählen</label></td>
           <td class="fb fb-${WP.app.farbe(a.fachbereich)}">
@@ -995,6 +1002,20 @@
     });
     wAktionenAktualisieren();
   }
+  /** Fälligkeitsgruppe der Arbeitsliste nach Kursbeginn: 0 = innerhalb der Frist „dringend“, 1 = nächste 6 Wochen,
+      2 = später, 3 = ohne Datum, 4 = Kurs hat schon begonnen */
+  function faelligkeit(a) {
+    const von = WP.tageBis(a.kursbeginnVon), bis = WP.tageBis(a.kursbeginnBis);
+    if (von == null && bis == null) return 3;
+    if ((bis != null ? bis : von) < 0) return 4; // begonnen wie überall: „bis“, sonst „von“ liegt in der Vergangenheit
+    // Zeitraum läuft schon oder nur „bis …“ bekannt: Der Kurs kann jederzeit beginnen → wie „heute“
+    const t = von == null || von < 0 ? 0 : von;
+    return t <= dringendTage() ? 0 : t <= 42 ? 1 : 2;
+  }
+  const FAELLIG_TEXT = [
+    () => `Kursbeginn in den nächsten ${dringendTage()} Tagen`, () => "Kursbeginn in den nächsten 6 Wochen",
+    () => "Kursbeginn später", () => "Ohne Kursbeginn", () => "Kurs hat bereits begonnen",
+  ];
   /** Knopfleiste der Arbeitsliste an die Auswahl anpassen (ohne Neuaufbau der Tabelle) */
   function wAktionenAktualisieren() {
     const zeilen = S.wmZeilen || [];
@@ -1249,10 +1270,15 @@
           meta: WP.joinList(p.kanaele), rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }))}</ul>`)
         : String(html`<p class="gedimmt">In den nächsten 7 Tagen sind keine Posts geplant.</p>`);
       // Zuletzt bearbeitet
-      const team = letzteAenderungen(6);
-      $("#ue-team").innerHTML = team.length ? String(html`<ul class="ue-liste">${team.map((ev, i) => zeile({
-          haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${i}">${ev.text}</button>`,
-          meta: html`<strong>${ev.von || "?"}</strong> · ${relZeit(ev.am)}` }))}</ul>`)
+      // nach Tagen gegliedert: Heute · Gestern · Früher – in den Zeilen dann nur Uhrzeit bzw. Datum
+      const team = letzteAenderungen(6).map((ev, i) => Object.assign(ev, { i }));
+      const gestern = WP.addDays(heute, -1);
+      const tagVon = (ev) => { const t = WP.isoDate(new Date(ev.am)); return t === heute ? "Heute" : t === gestern ? "Gestern" : "Früher"; };
+      const tage = ["Heute", "Gestern", "Früher"].map((t) => [t, team.filter((ev) => tagVon(ev) === t)]).filter(([, l]) => l.length);
+      $("#ue-team").innerHTML = team.length ? String(html`${tage.map(([t, l]) => html`<h4 class="ue-tag-h">${t}</h4>
+        <ul class="ue-liste">${l.map((ev) => zeile({
+          haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${ev.i}">${ev.text}</button>`,
+          meta: html`<strong>${ev.von || "?"}</strong> · ${t === "Früher" ? WP.fmtTs(ev.am) : `${WP.fmtTime(new Date(ev.am))} Uhr`}` }))}</ul>`)}`)
         : String(html`<p class="gedimmt">Noch keine Änderungen.</p>`);
     });
   }
@@ -1853,6 +1879,8 @@
       <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}</span>
     </button>${schnellKnopf(p)}</div>`;
   }
+  // Arbeitsliste: Die Knopfleiste haftet oben – der Tabellenkopf haftet direkt darunter (Höhe als CSS-Variable)
+  new ResizeObserver(() => { $("#w-liste").style.setProperty("--kopf-oben", `${$("#w-aktionen").offsetHeight}px`); }).observe($("#w-aktionen"));
   /* ---------- Post schnell ändern (Status mit einem Klick, verschieben) ---------- */
   const scDlg = $("#dlg-schnell");
   function openSchnell(p) {
@@ -1889,6 +1917,8 @@
   function monatHtml(y, m) {
     return WP.kal.monat({
       y, m, schreiben: true, posts: S.posts.filter(postFilter), termine: S.termine, postKnopf,
+      // Kursbeginn eingeplanter oder schon beworbener Kurse (nicht gestoppt) – Lücken vor dem Start fallen auf
+      kursstarts: S.anfragen.filter((a) => a.kursbeginnVon && !WP.fbStatus(a) && (statusOf(a) === "eingeplant" || postsOf(a).length)),
       terminKnopf: (t, iso) => html`<button type="button" class="k-termin art-${WP.slug(t.art)}" data-a="termin" data-id="${t.id}" data-fokus="kt-${t.id}-${iso}"><span class="sr">${t.art}: </span>${t.titel}</button>`,
     });
   }
@@ -1907,11 +1937,11 @@
       <h3>Posts im ${WP.MONATE[m]} ${y} (${list.length})</h3>
       ${list.length ? html`<div class="tabelle-wrap"><table class="tabelle">
         <thead><tr><th scope="col">Datum</th><th scope="col">Uhrzeit</th><th scope="col">Thema</th><th scope="col">Kanäle</th><th scope="col">Verantwortlich</th><th scope="col">Status</th><th scope="col">Anfrage</th><th scope="col">Notiz</th></tr></thead>
-        <tbody>${list.map((p) => { const a = p.anfrageId && anfrage(p.anfrageId); return html`<tr>
+        <tbody>${WP.kal.mitWochen(list, (p) => p.datum, (p) => { const a = p.anfrageId && anfrage(p.anfrageId); return html`<tr>
           <td>${WP.fmtDateWd(p.datum)}</td><td>${p.uhrzeit || "–"}</td>
           <td><button type="button" class="titel-knopf" data-a="post" data-id="${p.id}" data-fokus="lp-${p.id}">${p.thema}</button></td>
           <td>${WP.joinList(p.kanaele) || "–"}</td><td>${p.verantwortlich || "–"}</td><td class="e-nowrap">${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</td>
-          <td>${a ? a.titel : "–"}</td><td>${p.notiz || ""}</td></tr>`; })}</tbody></table></div>`
+          <td>${a ? a.titel : "–"}</td><td>${p.notiz || ""}</td></tr>`; }, 8)}</tbody></table></div>`
         : html`<p class="info-box">In diesem Monat sind (mit diesen Filtern) keine Posts geplant.</p>`}
       <h3 style="margin-top:1.25rem">Termine im ${WP.MONATE[m]} ${y} (${termine.length})</h3>
       ${termine.length ? html`<div class="tabelle-wrap"><table class="tabelle">
@@ -1944,7 +1974,8 @@
       if (b.dataset.a === "csv-monat") exportPosts(monatsPosts(S.kal.y, S.kal.m), `Posts_${S.kal.y}-${String(S.kal.m + 1).padStart(2, "0")}`);
       return;
     }
-    // Klick auf die freie Fläche eines Tages legt einen neuen Post an (Tastatur: Plus-Knopf)
+    // Klick auf die freie Fläche eines Tages legt einen neuen Post an (Tastatur: Plus-Knopf) – nicht auf „Kursstart“
+    if (e.target.closest(".k-kursstart")) return;
     const td = e.target.closest("td[data-datum]");
     if (td) { td.querySelector(".tag-neu").focus(); openPost(null, { datum: td.dataset.datum }); }
   });

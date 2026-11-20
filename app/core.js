@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.6.5
+   Version: 0.6.8
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.6.5", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.6.8", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   // Fußzeile mit Meta-Angaben, Kurzanleitung und „Problem melden“ in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
@@ -263,6 +263,9 @@
       const proTag = new Map();
       o.posts.forEach((p) => { if (!proTag.has(p.datum)) proTag.set(p.datum, []); proTag.get(p.datum).push(p); });
       proTag.forEach((l) => l.sort(WP.kal.byDatum));
+      // Kursstarts (o.kursstarts: Anfragen) als dezente Markierung am Tag des Kursbeginns
+      const starts = new Map();
+      (o.kursstarts || []).forEach((a) => { if (!starts.has(a.kursbeginnVon)) starts.set(a.kursbeginnVon, []); starts.get(a.kursbeginnVon).push(a); });
       const terminKnopf = o.terminKnopf || WP.kal.terminText;
       const rows = [];
       for (let w = 0; w < weeks; w++) {
@@ -279,6 +282,7 @@
             </div>
             <div class="tag-eintraege">
               ${tm.map((t) => terminKnopf(t, iso))}
+              ${(starts.get(iso) || []).map((a) => html`<span class="k-kursstart"><span aria-hidden="true">▸</span> <span class="sr">Kursbeginn: </span><span aria-hidden="true">Kursstart: </span>${a.titel}</span>`)}
               ${ps.map(o.postKnopf)}
             </div>
           </td>`);
@@ -297,8 +301,37 @@
         <span><span class="legende-feld" style="background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(155,170,190,.4) 5px 10px)"></span>Ferien</span>
         <span><span class="legende-feld" style="background:#FAB90F"></span>vhs-Termin</span>
         <span><span class="legende-feld" style="background:#E9EDF2"></span>Wochenende</span>
+        <span><span class="k-kursstart-legende" aria-hidden="true">▸</span> Kursstart (eingeplante oder beworbene Kurse)</span>
         ${WP.POST_STATUS.map((s) => WP.html`<span><span aria-hidden="true">${WP.STATUS_ICON[s]}</span> ${s}</span>`)}
       </div>`,
+  };
+  /** Kalenderwoche nach ISO 8601 (Woche beginnt Montag): { kw, montag, sonntag } als ISO-Daten */
+  WP.kw = (iso) => {
+    const d = WP.parseDate(iso), wt = (d.getDay() + 6) % 7; // 0 = Montag
+    const mo = new Date(d.getFullYear(), d.getMonth(), d.getDate() - wt);
+    const don = new Date(mo.getFullYear(), mo.getMonth(), mo.getDate() + 3); // Donnerstag bestimmt das Jahr der Woche
+    const jan4 = new Date(don.getFullYear(), 0, 4);
+    const kw = 1 + Math.round(((don - jan4) / 86400000 - 3 + ((jan4.getDay() + 6) % 7)) / 7);
+    return { kw, montag: WP.isoDate(mo), sonntag: WP.addDays(WP.isoDate(mo), 6) };
+  };
+  /** Tabellenzeilen mit Zwischenzeile je Kalenderwoche. datum(x): ISO-Datum der Zeile, zeile(x): Zeilen-HTML, spalten: colspan */
+  WP.kal.mitWochen = (liste, datum, zeile, spalten) => {
+    const heute = WP.kw(WP.today()).montag;
+    let letzte = null;
+    return liste.map((x) => {
+      const w = WP.kw(datum(x)), neu = w.montag !== letzte;
+      letzte = w.montag;
+      return WP.html`${neu ? WP.html`<tr class="kw-kopf ${w.montag === heute ? "aktuell" : ""}"><th colspan="${spalten}" scope="colgroup">KW ${w.kw} · ${WP.fmtDate(w.montag).slice(0, 6)}–${WP.fmtDate(w.sonntag)}${w.montag === heute ? " · diese Woche" : ""}</th></tr>` : ""}${zeile(x)}`;
+    });
+  };
+  /** Anzahl hinter die Optionen eines Auswahlfelds schreiben: „Kultur (4)“. zahl(value) → Zahl oder null (dann ohne Zahl) */
+  WP.optionenZahlen = (sel, zahl) => {
+    for (const o of sel.options) {
+      // Optionen ohne value-Attribut nehmen ihren Text als Wert – den Wert festschreiben, bevor die Zahl dazukommt
+      if (o.dataset.label == null) { o.value = o.value; o.dataset.label = o.textContent; }
+      const n = zahl(o.value);
+      o.textContent = n == null ? o.dataset.label : `${o.dataset.label} (${n})`;
+    }
   };
   /** erl: Eintrag aus rueckmeldung.erledigt ({am, von}) – dann grün mit Haken */
   const erlTitel = (name, erl) => (erl ? `${name}: erledigt am ${WP.fmtTs(erl.am)}${erl.von ? ` (${erl.von})` : ""}` : name);
@@ -348,7 +381,7 @@
     box.innerHTML = aktiv.length ? String(WP.html`<span class="chips-label">Aktive Filter:</span>
       ${aktiv.map((d) => {
         const el = document.getElementById(d.id);
-        const text = d.fmt ? d.fmt(el) : el.type === "checkbox" ? "ja" : el.tagName === "SELECT" ? el.selectedOptions[0].textContent : el.value;
+        const text = d.fmt ? d.fmt(el) : el.type === "checkbox" ? "ja" : el.tagName === "SELECT" ? (el.selectedOptions[0].dataset.label || el.selectedOptions[0].textContent) : el.value; // ohne Anzahl „(4)“
         return WP.html`<button type="button" class="chip" data-chip="${d.id}" data-fokus="chip-${d.id}">${d.label}: <strong>${text}</strong><span aria-hidden="true" class="chip-x">×</span><span class="sr"> – Filter entfernen</span></button>`;
       })}
       <button type="button" class="btn-link klein" data-chip="__alle">Alle zurücksetzen</button>`) : "";

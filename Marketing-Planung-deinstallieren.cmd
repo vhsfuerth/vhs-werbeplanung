@@ -1,6 +1,6 @@
 @echo off
 rem vhs Fuerth - Werbeplanung: entfernt die Desktop-Verknuepfung fuer Marketing-Planung.
-rem Autor: Tobias Goetz - Version 0.6.5 - Lizenz: MIT
+rem Autor: Tobias Goetz - Version 0.6.8 - Lizenz: MIT
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$f='%~f0'; iex ((Get-Content -LiteralPath $f -Raw -Encoding UTF8) -split ('#PS'+'-START#'),2)[1]"
 echo.
 pause

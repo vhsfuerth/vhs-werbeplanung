@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.5 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.6.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.6.5">
+<meta name="version" content="0.6.8">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -302,6 +302,8 @@
     edit: null, filterInit: false,
     status: WP.ANFRAGE_STATUS.includes(GEMERKT.status) ? GEMERKT.status : "", offen: new Set(), // Status-Reiter und aufgeklappte Zeilen
     frisch: null, // gerade gesendete bzw. gespeicherte Anfrage: einmal kurz hervorheben
+    begonnenOffen: false, // Bereich „Bereits begonnen“ am Listenende aufgeklappt (nur durch Klick auf die Überschrift)
+    ziel: null, // Anfrage, zu der gerade gesprungen wird („Zur Anfrage“ im Kalender)
     sem: null, // gewähltes Semester oder "alle" (Start: aktuelles Semester)
     view: "anfragen", posts: [], termine: [], extraYears: new Set(),
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
@@ -335,6 +337,8 @@
   const mkStatusOf = (a) => (S.rueck.get(a.id) || {}).status || "neu";
   /** Gesamtstatus: Der Kursstatus des Fachbereichs hat Vorrang */
   const statusOf = (a) => WP.fbStatus(a) || mkStatusOf(a);
+  /** Status des Marketings, bei denen nichts mehr zu tun ist – solche Zeilen werden dezent abgeschwächt */
+  const ERLEDIGT_MK = ["abgeschlossen", "keine Kapazität"];
   const FBS_OPTIONEN = [["", "bitte bewerben"], ["Kurs bereits voll", "Kurs bereits voll"], ["Kurs ausgefallen", "Kurs ausgefallen"], ["zurückgezogen", "zurückgezogen"]];
   function isNeuSeit(a) {
     if (!S.prevVisit) return false;
@@ -418,7 +422,7 @@
     const neu = isNeuSeit(a), offen = S.offen.has(a.id);
     const erl = (r && r.erledigt) || {}, um = WP.wmUmsetzung(a, r);
     return html`
-    <li class="zeile fb-${WP.app.farbe(a.fachbereich)} ${neu ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${S.frisch === a.id ? "frisch" : ""}">
+    <li class="zeile fb-${WP.app.farbe(a.fachbereich)} ${neu ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${!fb && ERLEDIGT_MK.includes(st) ? "st-erledigt" : ""} ${S.frisch === a.id ? "frisch" : ""}">
       <div class="zeile-kopf">
         <h${h} class="zeile-h">
           <button type="button" class="zeile-auf" aria-expanded="${offen}" aria-controls="z-${a.id}" data-a="auf" data-id="${a.id}" data-fokus="auf-${a.id}">
@@ -503,18 +507,34 @@
     const list = filtered(basis);
     const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
     $("#f-sem").value = S.sem;
+    // Anzahl der Anfragen in den Auswahlfeldern: Semester über alle geladenen, Fachbereich im gewählten Semester
+    WP.optionenZahlen($("#f-sem"), (v) => (v === "alle" ? S.anfragen.length : v.startsWith("laden:") ? null : S.anfragen.filter((a) => a.semester === v).length));
+    const imSem = S.anfragen.filter((a) => S.sem === "alle" || a.semester === S.sem);
+    WP.optionenZahlen($("#f-fach"), (v) => (v ? imSem.filter((a) => a.fachbereich === v).length : imSem.length));
     renderTabs(basis);
     renderChips();
     // Bei „Alle Semester“ nach Semester gliedern – sonst gehört die Liste genau zu einem Semester
     const gruppen = S.sem === "alle"
       ? S.sets.sems.map((s) => [s, list.filter((a) => a.semester === s)]).filter(([, l]) => l.length)
       : [[null, list]];
+    // Kurse, die schon begonnen haben, stehen eingeklappt am Ende – oben steht, was als Nächstes kommt
+    const heute = WP.today();
+    const begonnen = (a) => { const d = a.kursbeginnBis || a.kursbeginnVon; return !!d && d < heute; };
+    const block = (l, ebene, label) => {
+      const vor = l.filter((a) => !begonnen(a)), weg = l.filter(begonnen);
+      const offen = S.begonnenOffen || weg.some((a) => a.id === S.frisch || a.id === S.ziel);
+      return html`${vor.length ? html`<ul class="zeilen" aria-label="${label}">${vor.map((a) => zeile(a, ebene))}</ul>` : ""}
+        ${weg.length ? html`<details class="begonnen" ${offen ? "open" : ""}>
+          <summary>Bereits begonnen <span class="st-zahl">${weg.length}</span> <span class="begonnen-hinweis">– Kursbeginn liegt in der Vergangenheit</span></summary>
+          <ul class="zeilen" aria-label="${label}, bereits begonnen">${weg.map((a) => zeile(a, ebene))}</ul>
+        </details>` : ""}`;
+    };
     $("#liste").innerHTML = list.length ? String(html`
       <div class="zeilen-kopf" aria-hidden="true"><span>Titel</span><span>Status Marketing</span><span>Dein Kursstatus</span><span>Kursbeginn</span><span>Fachbereich</span><span>Werbemittel</span><span>Posts</span><span></span></div>
       ${gruppen.map(([s, l]) => s
         ? html`<h3 class="sem-gruppe">Semester ${s} <small>· ${l.length} ${l.length === 1 ? "Anfrage" : "Anfragen"}</small></h3>
-          <ul class="zeilen" aria-label="Anfragen Semester ${s}">${l.map((a) => zeile(a, 4))}</ul>`
-        : html`<ul class="zeilen" aria-label="Anfragen Semester ${S.sem}">${l.map((a) => zeile(a))}</ul>`)}`)
+          ${block(l, 4, `Anfragen Semester ${s}`)}`
+        : block(l, 3, `Anfragen Semester ${S.sem}`))}`)
       : String(S.anfragen.length === 0
         ? html`<div class="leer">
             <p class="leer-titel">Es gibt noch keine Anfragen.</p>
@@ -847,6 +867,12 @@
       <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}${a ? html`<span class="sr">, zur Anfrage „${a.titel}“</span>` : ""}</span>
     </button>`;
   }
+  /** Kursbeginn im Kalender: eingeplante oder schon beworbene Kurse, nicht gestoppt; folgt dem Fachbereichsfilter */
+  function kursstarts() {
+    const f = $("#k-fach").value;
+    return S.anfragen.filter((a) => a.kursbeginnVon && !WP.fbStatus(a) && (!f || a.fachbereich === f)
+      && (mkStatusOf(a) === "eingeplant" || (S.postsBy.get(a.id) || []).length));
+  }
   function renderKalender() {
     const { y, m, ansicht } = S.kal;
     $("#k-titel").textContent = `${WP.MONATE[m]} ${y}`;
@@ -855,7 +881,7 @@
     const posts = S.posts.filter(postFilter);
     const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
     $("#k-inhalt").innerHTML = String(ansicht === "monat"
-      ? WP.kal.monat({ y, m, posts, termine: S.termine, postKnopf })
+      ? WP.kal.monat({ y, m, posts, termine: S.termine, postKnopf, kursstarts: kursstarts() })
       : listeHtml(posts, y, m));
     if (fokus) { const el = document.querySelector(`[data-fokus="${CSS.escape(fokus)}"]`); if (el) el.focus(); }
   }
@@ -865,11 +891,11 @@
       <h3>Posts im ${WP.MONATE[m]} ${y} (${list.length})</h3>
       ${list.length ? html`<div class="tabelle-wrap"><table class="tabelle">
         <thead><tr><th scope="col">Datum</th><th scope="col">Uhrzeit</th><th scope="col">Thema</th><th scope="col">Kanäle</th><th scope="col">Status</th><th scope="col">Anfrage</th></tr></thead>
-        <tbody>${list.map((p) => { const a = anfrageVon(p); return html`<tr>
+        <tbody>${WP.kal.mitWochen(list, (p) => p.datum, (p) => { const a = anfrageVon(p); return html`<tr>
           <td class="e-nowrap">${WP.fmtDateWd(p.datum)}</td><td>${p.uhrzeit || "–"}</td>
           <td><button type="button" class="titel-knopf" data-a="post" data-id="${p.id}" data-fokus="lp-${p.id}">${p.thema}</button></td>
           <td>${WP.joinList(p.kanaele) || "–"}</td><td class="e-nowrap">${WP.badge(p.status || "Idee")}</td>
-          <td>${a ? html`${a.titel}<div class="klein gedimmt">${a.fachbereich}</div>` : html`<span class="gedimmt">–</span>`}</td></tr>`; })}</tbody></table></div>`
+          <td>${a ? html`${a.titel}<div class="klein gedimmt">${a.fachbereich}</div>` : html`<span class="gedimmt">–</span>`}</td></tr>`; }, 6)}</tbody></table></div>`
         : html`<p class="info-box">In diesem Monat sind (mit diesen Filtern) keine Posts geplant.</p>`}
       <h3 style="margin-top:1.25rem">Termine im ${WP.MONATE[m]} ${y} (${termine.length})</h3>
       ${termine.length ? html`<div class="tabelle-wrap"><table class="tabelle">
@@ -912,7 +938,9 @@
     $("#f-fach").value = ""; $("#f-wm").value = ""; $("#f-suche").value = "";
     S.sem = S.sets.sems.includes(a.semester) ? a.semester : "alle";
     S.status = ""; S.nurNeu = false; S.offen.add(a.id);
+    S.ziel = a.id; // liegt sie unter „Bereits begonnen“, wird der Bereich dafür aufgeklappt
     navigiere("anfragen");
+    S.ziel = null;
     const b = document.querySelector(`[data-a="auf"][data-id="${CSS.escape(a.id)}"]`);
     if (b) { b.focus(); b.scrollIntoView({ block: "center" }); }
   }
@@ -953,6 +981,9 @@
     if (b.dataset.a === "edit") openForm(a);
     if (b.dataset.a === "vorlage") openForm(a, "vorlage");
   });
+  // Nur ein Klick auf die Überschrift merkt sich auf/zu (Enter/Leertaste lösen ebenfalls „click“ aus).
+  // Automatisches Öffnen für eine gesuchte Anfrage zählt nicht – danach startet der Bereich wieder zugeklappt.
+  $("#liste").addEventListener("click", (e) => { const s = e.target.closest("details.begonnen > summary"); if (s) S.begonnenOffen = !s.parentElement.open; });
   $("#neu-seit").addEventListener("click", (e) => {
     if (e.target.id === "btn-nurneu") { S.nurNeu = !S.nurNeu; render(); $("#btn-nurneu")?.focus(); }
     if (e.target.id === "btn-gesehen") { S.prevVisit = new Date().toISOString(); S.nurNeu = false; render(); $("#btn-neu").focus(); }

@@ -956,3 +956,31 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 /* aufgeklappt steht der Kommentar ohnehin in den Details */
 .zeile-kopf:has(.zeile-auf[aria-expanded="true"]) + .zeile-begruendung { display: none; }
 .fuss a { color: var(--text-2); }
+
+/* ---------- Übersicht 0.7 ---------- */
+/* Tabellenkopf bleibt beim Scrollen stehen (wirkt, wo die Tabelle nicht in einem eigenen Scrollbereich liegt) */
+.tabelle thead th { position: sticky; top: 0; z-index: 1; }
+/* Arbeitsliste: Kopf direkt unter der ebenfalls haftenden Knopfleiste (Höhe setzt das Skript) */
+#w-liste .tabelle thead th { top: var(--kopf-oben, 0px); }
+/* Eingang und Arbeitsliste: breit genug → kein eigener Scrollbereich, damit der Kopf an der Seite haften kann */
+@media (min-width: 1100px) { #e-tabelle, #w-liste { overflow-x: visible; } }
+/* Erledigt (abgeschlossen, keine Kapazität): dezent abgeschwächt – Grau #5A6672 hat 5,9 : 1 auf Weiß */
+.tabelle tr.st-erledigt > td, .zeile.st-erledigt .zeile-kopf { color: #5A6672; }
+.tabelle tr.st-erledigt .titel-knopf, .zeile.st-erledigt .zeile-auf { color: #5A6672; font-weight: normal; }
+/* Fachbereichs-Liste: bereits begonnene Kurse eingeklappt am Ende */
+details.begonnen { border-top: 1px solid var(--linie); }
+details.begonnen > summary { cursor: pointer; padding: .6rem .5rem; font-weight: bold; color: var(--vhs-blau); }
+details.begonnen > summary:hover { background: var(--vhs-blau-10); }
+.begonnen-hinweis { font-weight: normal; font-size: .85rem; color: var(--text-2); }
+/* Kalender: Kursstart */
+.k-kursstart { display: block; font-size: .78rem; color: var(--text-2); border-left: 3px solid var(--vhs-blau-20); padding: 0 .3rem; margin: .1rem 0; overflow-wrap: anywhere; }
+.k-kursstart-legende { color: var(--text-2); }
+/* Kalender-Liste: Zwischenzeile je Kalenderwoche */
+.tabelle tr.kw-kopf > th { position: static; background: var(--flaeche); color: var(--vhs-blau); font-size: .9rem; padding: .35rem .6rem; }
+.tabelle tr.kw-kopf.aktuell > th { background: #FFF3CC; border-left: 4px solid var(--vhs-gelb); }
+/* Arbeitsliste: Zwischenzeile je Fälligkeit */
+.tabelle tr.faellig-kopf > th { position: static; background: var(--flaeche); color: var(--vhs-blau); font-size: .95rem; padding: .4rem .6rem; }
+.tabelle tr.faellig-kopf small { font-weight: normal; }
+/* Übersicht › Zuletzt bearbeitet: Tagesüberschriften */
+.ue-tag-h { margin: .75rem 0 .25rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.ue-tag-h:first-child { margin-top: 0; }
