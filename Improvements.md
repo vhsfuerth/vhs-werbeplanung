@@ -10,87 +10,20 @@ Ziel: Die Werbeplanung soll ruhiger, hochwertiger und „aus einem Guss“ wirke
 
 Wo ein Punkt vom vhs-Styleguide (DVV-Markenpaket) abweicht, steht es dabei.
 
-### 1. Ruhigere Schrift: Systemschrift statt Verdana
+> **Punkte 1–4 sind umgesetzt** (Schrift Segoe UI mit 16 px und gleich breiten Ziffern, Fett nur für Überschriften und Titel, 8-px-Rundungen und 1-px-Rahmen, Karten mit weichem Schatten und Abstandsraster). Die Liste im Werbeanfragen-Tool schaltet dafür erst unter 1200 statt 1100 Pixel Fensterbreite auf die gestapelte Ansicht um.
 
-**Heute:** Verdana ist sehr breit und wirkt „büroartig“. Deshalb läuft die ganze Seite mit 15 statt 16 Pixel, Tabellen werden schnell eng, lange Titel brechen oft um.
-**Vorschlag:** Für die Oberfläche „Segoe UI“ (auf jedem Windows-PC vorhanden, keine Schrift-Datei nötig), Verdana als Ersatz. Grundgröße wieder 16 Pixel, Zahlen in Tabellen und Kalender mit gleich breiten Ziffern (`font-variant-numeric: tabular-nums`), damit Daten und Uhrzeiten sauber untereinander stehen.
-**Styleguide:** leichte Abweichung – Verdana ist die Ersatzschrift für Office/Web; die Logo- und Titelschrift bleibt unverändert.
-**Nutzen:** Deutlich moderneres Schriftbild, mehr Platz in Tabellen, weniger Zeilenumbrüche.
+> **Punkte 5–7 sind umgesetzt:** Textzeichen wie ▶ ⚠ ★ ● ◆ ✓ sind durch Linien-Symbole im Lucide-Stil ersetzt (CSS-Klassen `ik ik-…`, zeichnen in der Textfarbe, auch im Darkmode). Nebenaktionen sind „tonal“ (hell hinterlegt, ohne Rahmen), „Bearbeiten“ in der Fachbereichs-Liste ist ein schlichter Textknopf. Status-Marken sind weiche Pillen ohne Rahmen, 22 px hoch. Ausnahme: In Auswahllisten (z. B. „Dein Kursstatus“) bleiben Textzeichen, weil Auswahllisten keine Grafiken anzeigen können.
 
-### 2. Weniger Fettdruck, klarere Hierarchie
+> **Punkt 8 ist umgesetzt:** Eine weiße Kopfleiste über die volle Fensterbreite (ca. 73 statt 120 Pixel): Logo, Tool-Name, Reiter mit gelber Unterstreichung auf einem 4-px-Streifen in Markenblau, rechts Stand, Aktualisieren, Name und ein Symbol-Knopf für Hell/Dunkel. Damit die Marketing-Planung mit ihren sechs Reitern einzeilig bleibt, werden unter 1600 Pixel der Tool-Name und unter 1360 Pixel „Stand“ nur optisch ausgeblendet (für Screenreader bleiben sie). Unter ca. 1260 Pixel bricht die Leiste in zwei Zeilen um.
 
-**Heute:** Titel, Knöpfe, Beschriftungen, Status-Marken, Spaltenköpfe und Hinweise sind fast alle fett. Dadurch sticht nichts mehr hervor.
-**Vorschlag:** Fett nur noch für Überschriften und den Titel einer Anfrage. Beschriftungen, Knöpfe und Marken halbfett (600), Spaltenköpfe in kleiner Schrift mit etwas Buchstabenabstand in Text-Grau. Hierarchie über Größe und Farbe statt über Gewicht.
-**Nutzen:** Ruhigeres Gesamtbild; das Auge findet sofort den Titel und die Überschrift.
-
-### 3. Einheitliche Rundungen, feinere Rahmen
-
-**Heute:** Gemischte Formen: eckige Felder (4 px), Pillen-Knöpfe (Ablaufleiste, Status-Reiter, Umschalter), 2-Pixel-Rahmen an vielen Knöpfen und Kacheln.
-**Vorschlag:** Zwei feste Rundungen: 8 px für Karten, Felder und Knöpfe, „Pille“ nur für Status-Marken und Filter-Chips. Rahmen auf 1 px; Eingabefelder behalten einen klar sichtbaren Rahmen (≥ 3 : 1). Als feste Werte (`--radius`, `--radius-gross`) in den Variablen.
-**Nutzen:** Alles sieht nach demselben System aus – der wichtigste Schritt zu „professionell“.
-
-### 4. Karten mit Schatten statt Rahmen, mehr Weißraum
-
-**Heute:** Jeder Bereich ist ein weißer Kasten mit grauem Rahmen auf hellgrauem Grund; Abstände sind teils knapp.
-**Vorschlag:** Bereiche ohne Rahmen, dafür ein sehr weicher Schatten (`0 1px 2px` + `0 4px 12px` in Blau mit 6–8 % Deckkraft) und etwas mehr Innenabstand (24 statt 20 Pixel). Abstände nach einem festen 4/8-Pixel-Raster (Variablen `--abstand-1 … -6`). Im dunklen Modus statt Schatten eine etwas hellere Fläche.
-**Nutzen:** Leichter, „luftiger“ Eindruck; die Seite wirkt geordneter.
-
-### 5. Ein einheitlicher Symbolsatz statt Unicode-Zeichen
-
-**Heute:** Für die Werbemittel gibt es saubere Linien-Symbole (SVG). Daneben stehen viele Textzeichen: ▶ ▾ › ⚠ ★ ● ◆ ✓ ✕ ⊘ ▣ ↩ ☀ ☾. Diese sehen je nach Schrift unterschiedlich groß aus und passen stilistisch nicht zu den SVG-Symbolen.
-**Vorschlag:** Die vorhandene Symbol-Sammlung (`symbole.js`, gleiche Linienstärke) um rund 15 Oberflächen-Symbole ergänzen (Pfeile, Warnung, Stern, Haken, Status) und die Textzeichen ersetzen. Bedeutung bleibt gleich, die Symbole bleiben `aria-hidden` mit Text daneben.
-**Nutzen:** Sehr sichtbarer Qualitätssprung – Symbole wirken wie aus einem Guss und sind überall gleich groß.
-
-### 6. Klare Knopf-Hierarchie: weniger Kästen in den Listen
-
-**Heute:** Viele Knöpfe sind umrandete Kästen mit fettem Text – z. B. „Bearbeiten“ in jeder Zeile, „Abschließen“, „Weitere Filter“. In langen Listen entsteht eine Wand aus Rahmen.
-**Vorschlag:** Drei Stufen: *Hauptaktion* gefüllt (ein Knopf je Bereich), *Nebenaktion* hell hinterlegt ohne Rahmen (blaues 10 %-Feld, „tonal“), *Zeilenaktion* als schlichter Textknopf, der erst beim Überfahren einen Hintergrund bekommt. Größe und Klickfläche bleiben (≥ 24 × 24 px, WCAG 2.5.8).
-**Nutzen:** Listen wirken aufgeräumt; die eine wichtige Aktion je Ansicht fällt sofort auf.
-
-### 7. Status-Marken als „weiche Pillen“
-
-**Heute:** Status-Marken haben Rahmen, Hintergrund, Symbol und fetten Text zugleich – sie sind lauter als der Titel daneben.
-**Vorschlag:** Ohne Rahmen, Hintergrund etwas zarter, Schrift halbfett, einheitliche Höhe (22 px), Symbol als SVG (Punkt 5). Ausnahme bleiben die bewusst auffälligen Marken „dringend“ und gestoppte Kurse.
-**Nutzen:** Status ist weiter auf einen Blick erkennbar, drängt sich aber nicht vor.
-
-### 8. Kompakter Kopfbereich in einer Leiste
-
-**Heute:** Oben zwei Leisten übereinander (weiß mit Logo und Titel, darunter das blaue Band mit Navigation) – zusammen rund 120 Pixel Höhe auf jeder Seite.
-**Vorschlag:** Eine weiße Kopfleiste von ca. 64 Pixeln: Logo, Tool-Name klein daneben, Navigation als Reiter mit blauer Unterstreichung, rechts Stand, Aktualisieren, Name und Hell/Dunkel als dezente Symbol-Knöpfe. Ein schmaler blauer Streifen (4 px) unter der Leiste hält die Markenfarbe.
-**Styleguide:** Abweichung – das vollflächige blaue Band entfällt; Logo steht weiterhin mit Schutzzone auf Weiß.
-**Nutzen:** Mehr Platz für Inhalte, wirkt wie eine moderne Web-Anwendung.
-
-### 9. Tabellen: mehr Luft, feinere Linien, Hover
-
-**Heute:** Tabellenköpfe mit blauer Fläche, kräftige Trennlinien, Zeilen dicht.
-**Vorschlag:** Kopf ohne Fläche (nur kleine graue Schrift und eine feine Linie darunter), Zeilenhöhe etwas größer, Trennlinien in 1 px Hellgrau, beim Überfahren ein zarter Hintergrund. Zahlen und Daten rechtsbündig bzw. mit gleich breiten Ziffern (Punkt 1).
-**Nutzen:** Lesbarer, hochwertiger, typisch für professionelle Software.
-
-### 10. Farbakzente sparsamer einsetzen
-
-**Heute:** Gelb erscheint an vielen Stellen gleichzeitig (Navigation, Zähler, „Neu“, Hinweise, Termin), Orange und Rot ebenfalls häufig.
-**Vorschlag:** Klare Rollen: Blau = Bedienung und Auswahl, Gelb = nur „neu/aktuell“ (z. B. aktiver Reiter, „★ Neu“), Orange = nur „dringend“, Rot = nur Fehler und gestoppt. Zähler in Navigation und Reitern neutral (Blau statt Gelb).
-**Styleguide:** innerhalb der Markenfarben, nur deren Verwendung wird strenger.
-**Nutzen:** Farbe bekommt wieder Bedeutung – Auffälliges ist wirklich wichtig.
-
-### 11. Sanfte Übergänge
-
-**Heute:** Hover-Farben, aufklappende Bereiche und Menüs wechseln schlagartig (Ausnahme: Details der Anfrage seit 0.8).
-**Vorschlag:** Einheitlich 120–150 ms Übergang für Hintergründe, Rahmen und Pfeile; Menüs und Meldungen blenden kurz ein. Bei „Bewegung reduzieren“ (Windows) entfällt alles.
-**Nutzen:** Die Oberfläche fühlt sich „hochwertig“ und weniger hart an.
-
-### 12. Leere Zustände mit Symbol und klarem nächsten Schritt
-
-**Heute:** Leere Listen zeigen meist nur einen grauen Satz („Keine Anfragen für diese Filter gefunden.“).
-**Vorschlag:** Einheitlicher Leer-Baustein: großes, blasses Symbol, kurzer Satz und – wo sinnvoll – ein Knopf („Filter zurücksetzen“, „Neue Anfrage“). Kein neuer Inhalt, nur einheitliche Gestaltung.
-**Nutzen:** Wirkt gestaltet statt „leer“, und man weiß sofort, wie es weitergeht.
+> **Punkte 9–12 sind umgesetzt:** Tabellenköpfe ohne Fläche mit feiner Linie und mehr Zeilenhöhe; feste Farbrollen (Zähler und Menüs blau, „geändert“ blau, „keine Kapazität“ grau – Gelb nur noch für aktiv/aktuell/neu, Orange nur für dringend); sanfte Übergänge von 120–150 ms, Menüs und Meldungen blenden kurz ein (bei „Bewegung reduzieren“ ohne); einheitlicher Leer-Baustein mit Symbol, Satz und – wo sinnvoll – Knopf (z. B. „Alle Filter zurücksetzen“ unter „Anfragen“).
 
 ### Empfohlene Reihenfolge
 
-1. Punkte 1–4 (Schrift, Gewichte, Rundungen, Flächen) – zentral in `style.css`, größte Wirkung bei kleinstem Risiko.
-2. Punkte 5–7 (Symbole, Knöpfe, Status-Marken).
-3. Punkt 8 (Kopfbereich) – größter sichtbarer Umbau, mit dem Styleguide abstimmen.
-4. Punkte 9–12 als Feinschliff.
+1. ~~Punkte 1–4 (Schrift, Gewichte, Rundungen, Flächen)~~ – erledigt.
+2. ~~Punkte 5–7 (Symbole, Knöpfe, Status-Marken)~~ – erledigt.
+3. ~~Punkt 8 (Kopfbereich)~~ – erledigt; Abweichung vom Styleguide (blaues Band entfällt) bitte mit dem Marketing abstimmen.
+4. ~~Punkte 9–12 als Feinschliff~~ – erledigt.
 
 ---
 

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.8.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.9 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.8.2">
+<meta name="version" content="0.9">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -21,8 +21,11 @@
   <div class="kopf-innen">
     <a class="logo-wrap" href="#anfragen" title="Zur Startseite (Anfragen)"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH – zur Startseite (Anfragen)"></a>
     <div class="kopf-titel">
-      <p class="rolle">Für die Fachbereiche</p>
-      <h1>Werbeanfragen – Fachbereiche</h1>
+      <img class="app-symbol" src="app/icons/anfragen.svg" alt="" width="36" height="36">
+      <div class="kopf-titel-text">
+        <p class="rolle">Für die Fachbereiche</p>
+        <h1>Werbeanfragen</h1>
+      </div>
     </div>
   </div>
   <div class="band">
@@ -39,7 +42,7 @@
         <button type="button" class="btn-hell btn-klein" id="btn-refresh">Aktualisieren</button>
         <div class="menue">
           <button type="button" class="btn-hell btn-klein" id="btn-einstellungen" aria-expanded="false" aria-controls="einstellungen">
-            <span aria-hidden="true">⚙</span> <span id="info-name-kurz"></span><span class="sr"> – Einstellungen: Name und Datenordner</span> <span aria-hidden="true">▾</span>
+            <span class="ik ik-zahnrad" aria-hidden="true"></span> <span id="info-name-kurz"></span><span class="sr"> – Einstellungen: Name und Datenordner</span> <span class="ik ik-chevron-runter" aria-hidden="true"></span>
           </button>
           <div class="menue-panel" id="einstellungen" hidden>
             <p class="menue-zeile"><span class="klein gedimmt">Du arbeitest als</span><strong id="info-name"></strong><button type="button" class="btn-sek btn-klein" id="btn-name">Ändern<span class="sr"> (Name)</span></button></p>
@@ -91,7 +94,7 @@
     <section class="panel ansicht" id="v-anfragen" aria-labelledby="h-anfragen">
       <div class="abschnitt-kopf">
         <h2 id="h-anfragen" tabindex="-1">Anfragen</h2>
-        <button type="button" class="btn-prim" id="btn-neu"><span aria-hidden="true">+</span> Neue Anfrage</button>
+        <button type="button" class="btn-prim" id="btn-neu"><span class="ik ik-plus" aria-hidden="true"></span> Neue Anfrage</button>
       </div>
 
       <div id="neu-seit"></div>
@@ -106,6 +109,10 @@
           <select id="f-fach"></select>
         </div>
         <div class="feld">
+          <label for="f-status">Status</label>
+          <select id="f-status"></select>
+        </div>
+        <div class="feld">
           <label for="f-wm">Werbemittel</label>
           <select id="f-wm"></select>
         </div>
@@ -115,7 +122,6 @@
         </div>
       </form>
       <div class="chips" id="f-chips"></div>
-      <div class="st-tabs" id="f-tabs" role="group" aria-label="Nach Status filtern"></div>
       <details class="status-hilfe">
         <summary>Was bedeuten die Status?</summary>
         <dl>
@@ -140,9 +146,9 @@
       </div>
       <p class="hilfe">Hier siehst du, welche Social-Media-Posts das Marketing plant. Ändern kann sie nur das Marketing – wende dich bei Fragen dorthin oder schreib es in die Anmerkung deiner Anfrage.</p>
       <div class="kal-kopf">
-        <button type="button" class="btn-text" id="k-zurueck"><span aria-hidden="true">‹</span> Vorheriger Monat</button>
+        <button type="button" class="btn-text" id="k-zurueck"><span class="ik ik-chevron-links" aria-hidden="true"></span> Vorheriger Monat</button>
         <h3 id="k-titel" aria-live="polite"></h3>
-        <button type="button" class="btn-text" id="k-vor">Nächster Monat <span aria-hidden="true">›</span></button>
+        <button type="button" class="btn-text" id="k-vor">Nächster Monat <span class="ik ik-chevron-rechts" aria-hidden="true"></span></button>
         <button type="button" class="btn-text" id="k-heute">Heute</button>
         <div class="ansicht-wahl" role="group" aria-label="Darstellung">
           <button type="button" id="k-monat" aria-pressed="true">Monat</button>
@@ -164,7 +170,7 @@
 <dialog class="dlg dlg-klein" id="dlg-post" aria-labelledby="pi-h">
   <div class="dlg-kopf">
     <h2 id="pi-h">Post</h2>
-    <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Schließen</span></button>
+    <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Schließen</span></button>
   </div>
   <div class="dlg-inhalt" id="pi-inhalt"></div>
   <div class="dlg-fuss">
@@ -178,7 +184,7 @@
   <form id="f-anfrage" novalidate>
     <div class="dlg-kopf">
       <h2 id="dlg-anfrage-h">Neue Anfrage</h2>
-      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
     </div>
     <div class="dlg-inhalt">
       <div class="fehlerliste" hidden tabindex="-1"></div>
@@ -267,7 +273,7 @@
           <label for="a-text">Textwunsch <span class="pflicht">(optional)</span></label>
           <textarea id="a-text" rows="2" placeholder="z. B. siehe Kurstext"></textarea>
         </div>
-        <button type="button" class="btn-link f-mehr" id="a-mehr-btn" aria-expanded="false" aria-controls="a-mehr"><span class="pfeil" aria-hidden="true">▶</span> Weitere Angaben</button>
+        <button type="button" class="btn-link f-mehr" id="a-mehr-btn" aria-expanded="false" aria-controls="a-mehr"><span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> Weitere Angaben</button>
         <div id="a-mehr" hidden>
           <div class="feld">
             <label for="a-anm">Anmerkung ans Marketing <span class="pflicht">(optional)</span></label>
@@ -288,12 +294,12 @@
 (function () {
   const { html, $, $$ } = WP;
   const BESUCH_KEY = "wp_letzter_besuch_fachbereich";
-  const GEMERKT = WP.filterGemerkt("anfragen"); // zuletzt gewählte Filter (Fachbereich, Werbemittel, Status-Reiter)
+  const GEMERKT = WP.filterGemerkt("anfragen"); // zuletzt gewählte Filter (Fachbereich, Werbemittel, Status-Auswahl)
   const S = {
     anfragen: [], rueck: new Map(), postsBy: new Map(), sets: null, extraSems: new Set(),
     prevVisit: WP.ls.get(BESUCH_KEY), visitSaved: false, nurNeu: false,
     edit: null, filterInit: false,
-    status: WP.ANFRAGE_STATUS.includes(GEMERKT.status) ? GEMERKT.status : "", offen: new Set(), // Status-Reiter und aufgeklappte Zeilen
+    status: WP.ANFRAGE_STATUS.includes(GEMERKT.status) ? GEMERKT.status : "", offen: new Set(), // Status-Auswahl und aufgeklappte Zeilen
     frisch: null, // gerade gesendete bzw. gespeicherte Anfrage: einmal kurz hervorheben
     begonnenOffen: false, // Bereich „Bereits begonnen“ am Listenende aufgeklappt (nur durch Klick auf die Überschrift)
     ziel: null, // Anfrage, zu der gerade gesprungen wird („Zur Anfrage“ im Kalender)
@@ -365,7 +371,7 @@
     wm.value = [...wm.options].some((o) => o.value === keepWm) ? keepWm : "";
   }
 
-  /** Alle Filter außer Status (Grundlage für die Zahlen an den Status-Reitern); ohneSem: Semester nicht filtern */
+  /** Alle Filter außer Status (Grundlage für die Zahlen an den Status-Auswahl); ohneSem: Semester nicht filtern */
   function filteredOhneStatus(ohneSem) {
     const fach = $("#f-fach").value, wm = $("#f-wm").value;
     const q = $("#f-suche").value.trim().toLowerCase();
@@ -390,11 +396,12 @@
       const n = zahl(s);
       if (HAUPT_STATUS.includes(s) || n || S.status === s) items.push({ value: s, label: WP.statusText(s), icon: WP.STATUS_ICON[s], count: n });
     });
-    $("#f-tabs").innerHTML = String(WP.statusTabs(items, S.status));
+    $("#f-status").innerHTML = String(WP.statusOptionen(items, S.status));
   }
   function renderChips() {
     WP.filterChips($("#f-chips"), [
       { id: "f-fach", label: "Fachbereich", def: "" },
+      { id: "f-status", label: "Status", def: "", fmt: (el) => WP.statusText(el.value) },
       { id: "f-wm", label: "Werbemittel", def: "" },
       { id: "f-suche", label: "Suche", def: "" },
     ]);
@@ -425,10 +432,10 @@
       <div class="zeile-kopf">
         <h${h} class="zeile-h">
           <button type="button" class="zeile-auf" aria-expanded="${String(!!offen)}" aria-controls="z-${a.id}" data-a="auf" data-id="${a.id}" data-fokus="auf-${a.id}">
-            <span class="pfeil" aria-hidden="true">▶</span><span class="zeile-titel">${a.titel}</span>
+            <span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span><span class="zeile-titel">${a.titel}</span>
           </button>
         </h${h}>
-        <span class="zeile-status"><span class="sr">Status Marketing: </span>${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span aria-hidden="true">★</span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
+        <span class="zeile-status"><span class="sr">Status Marketing: </span>${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
         <span class="zeile-fbs">
           <label class="sr" for="fbs-${a.id}">Dein Kursstatus für ${a.titel}</label>
           <select id="fbs-${a.id}" class="fbs-select ${fb ? "gesetzt" : ""}" data-a="fbstatus" data-id="${a.id}" data-fokus="fbs-${a.id}">
@@ -468,7 +475,7 @@
         <div class="u-balken" aria-hidden="true"><span style="width:${um.gesamt ? Math.round(100 * um.fertig / um.gesamt) : 0}%"></span></div>
         <ul class="umsetzung">${um.liste.map((x) => html`
           <li class="${x.erledigt ? "erledigt" : ""}">
-            ${x.erledigt ? html`<span class="wm-ok" aria-hidden="true">✓</span>` : WP.symbol(WP.wmSymbol(x.name))}
+            ${x.erledigt ? html`<span class="wm-ok" aria-hidden="true"><span class="ik ik-haken"></span></span>` : WP.symbol(WP.wmSymbol(x.name))}
             <span class="u-text">
               <span class="u-name">${x.name}${x.gewuenscht ? "" : html` <small class="gedimmt">(Standard)</small>`}</span>
               <span class="u-status">${x.erledigt ? `erledigt am ${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}` : "offen"}</span>
@@ -534,17 +541,17 @@
           ${block(l, 4, `Anfragen Semester ${s}`)}`
         : block(l, 3, `Anfragen Semester ${S.sem}`))}`)
       : String(S.anfragen.length === 0
-        ? html`<div class="leer">
+        ? html`<div class="leer">${WP.symbol("megaphone", "leer-ikon")}
             <p class="leer-titel">Es gibt noch keine Anfragen.</p>
             <p>Melde hier Kurse und Veranstaltungen an, die das Marketing bewerben soll. Das dauert etwa zwei Minuten.</p>
-            <button type="button" class="btn-prim" data-leer="neu"><span aria-hidden="true">+</span> Erste Anfrage anlegen</button>
+            <button type="button" class="btn-prim" data-leer="neu"><span class="ik ik-plus" aria-hidden="true"></span> Erste Anfrage anlegen</button>
           </div>`
-        : html`<div class="leer">
+        : html`<div class="leer">${WP.symbol("inbox", "leer-ikon")}
             <p class="leer-titel">Keine Anfragen für diese Auswahl${S.sem !== "alle" ? ` im Semester ${S.sem}` : ""}.</p>
             <p>Wähle ein anderes Semester oder andere Filter – oder lege eine neue Anfrage an.</p>
             <div class="leiste" style="justify-content:center">
               <button type="button" class="btn-sek" data-leer="filter">Alle Filter zurücksetzen</button>
-              <button type="button" class="btn-prim" data-leer="neu"><span aria-hidden="true">+</span> Neue Anfrage</button>
+              <button type="button" class="btn-prim" data-leer="neu"><span class="ik ik-plus" aria-hidden="true"></span> Neue Anfrage</button>
             </div>
           </div>`);
     $("#treffer").textContent = `${list.length} ${list.length === 1 ? "Anfrage" : "Anfragen"} angezeigt (von ${S.anfragen.length} geladenen). Titel anklicken für Details.`;
@@ -554,7 +561,7 @@
     const neuAlle = S.anfragen.filter(isNeuSeit);
     $("#neu-seit").innerHTML = neuAlle.length || S.nurNeu ? String(html`
       <div class="warn-box leiste" style="background:var(--t-gelb-hell)">
-        <span><span aria-hidden="true">★</span> <strong>${neuAlle.length} ${neuAlle.length === 1 ? "Anfrage hat" : "Anfragen haben"} Neuigkeiten</strong>
+        <span><span class="ik ik-stern" aria-hidden="true"></span> <strong>${neuAlle.length} ${neuAlle.length === 1 ? "Anfrage hat" : "Anfragen haben"} Neuigkeiten</strong>
           seit deinem letzten Besuch am ${WP.fmtTs(S.prevVisit)}.</span>
         <button type="button" class="btn-sek btn-klein" id="btn-nurneu" aria-pressed="${String(!!S.nurNeu)}">${S.nurNeu ? "Wieder alle anzeigen" : "Nur diese anzeigen"}</button>
         <button type="button" class="btn-sek btn-klein" id="btn-gesehen">Als gesehen markieren</button>
@@ -605,9 +612,9 @@
     const wm = WP.app.names("werbemittel", { aktiv: true, keep: v.werbemittel || [] });
     $("#a-wm").innerHTML = String(html`${wm.map((w, i) => html`
       <label class="wm-kachel"><input type="checkbox" name="wm" value="${w}" id="a-wm-${i}" ${(v.werbemittel || []).includes(w) ? "checked" : ""}>
-        ${WP.symbol(WP.wmSymbol(w), "sym-gross")}<span>${w}</span><span class="wm-haken" aria-hidden="true">✓</span></label>`)}`);
+        ${WP.symbol(WP.wmSymbol(w), "sym-gross")}<span>${w}</span><span class="wm-haken" aria-hidden="true"><span class="ik ik-haken"></span></span></label>`)}`);
     const nm = (k) => WP.app.names(k, { aktiv: true }).join(", ");
-    $("#a-wm-info").innerHTML = String(html`<span aria-hidden="true">ⓘ</span> Standardwerbung: ${nm("werbemittelMarketing")}. Gesondert abgefragt: ${nm("werbemittelGesondert")}.`);
+    $("#a-wm-info").innerHTML = String(html`<span class="ik ik-info" aria-hidden="true"></span> Standardwerbung: ${nm("werbemittelMarketing")}. Gesondert abgefragt: ${nm("werbemittelGesondert")}.`);
     const prios = WP.app.names("prioritaeten", { aktiv: true, keep: v.prioritaet });
     const prio = v.prioritaet || (prios.includes("Mittel") ? "Mittel" : prios[0]);
     $("#a-prio").innerHTML = String(html`${prios.map((p) => html`<label><input type="radio" name="a-prio" value="${p}" ${p === prio ? "checked" : ""}> ${p}</label>`)}`);
@@ -860,7 +867,7 @@
     const kan = p.kanaele || [], a = anfrageVon(p);
     return html`<button type="button" class="k-post st-${WP.slug(p.status || "Idee")}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
       ${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
-      <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}${a ? html`<span class="sr">, zur Anfrage „${a.titel}“</span>` : ""}</span>
+      <span class="meta">${WP.statusIk(p.status || "Idee")} ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}${a ? html`<span class="sr">, zur Anfrage „${a.titel}“</span>` : ""}</span>
     </button>`;
   }
   /** Kursbeginn im Kalender: eingeplante oder schon beworbene Kurse, nicht gestoppt; folgt dem Fachbereichsfilter */
@@ -892,7 +899,7 @@
           <td><button type="button" class="titel-knopf" data-a="post" data-id="${p.id}" data-fokus="lp-${p.id}">${p.thema}</button></td>
           <td>${WP.joinList(p.kanaele) || "–"}</td><td class="e-nowrap">${WP.badge(p.status || "Idee")}</td>
           <td>${a ? html`${a.titel}<div class="klein gedimmt">${a.fachbereich}</div>` : html`<span class="gedimmt">–</span>`}</td></tr>`; }, 6)}</tbody></table></div>`
-        : html`<p class="info-box">In diesem Monat sind (mit diesen Filtern) keine Posts geplant.</p>`}
+        : WP.leer({ symbol: "calendar-days", titel: "In diesem Monat sind (mit diesen Filtern) keine Posts geplant." })}
       <h3 style="margin-top:1.25rem">Termine im ${WP.MONATE[m]} ${y} (${termine.length})</h3>
       ${termine.length ? html`<div class="tabelle-wrap"><table class="tabelle">
         <thead><tr><th scope="col">Zeitraum</th><th scope="col">Bezeichnung</th><th scope="col">Art</th></tr></thead>
@@ -1010,10 +1017,11 @@
     if (offen) $("#a-anm").focus();
   });
 
-  /** Fachbereich, Werbemittel und Status-Reiter für den nächsten Start merken (Semester und Suche nicht) */
+  /** Fachbereich, Werbemittel und Status-Auswahl für den nächsten Start merken (Semester und Suche nicht) */
   const merkeFilter = () => WP.filterMerken("anfragen", { fach: $("#f-fach").value, wm: $("#f-wm").value, status: S.status });
   $("#filter").addEventListener("change", async (e) => {
-    if (["f-fach", "f-wm"].includes(e.target.id)) merkeFilter();
+    if (e.target.id === "f-status") S.status = e.target.value;
+    if (["f-fach", "f-wm", "f-status"].includes(e.target.id)) merkeFilter();
     if (e.target.id === "f-sem") {
       const v = e.target.value;
       S.sem = v.startsWith("laden:") ? v.slice(6) : v;
@@ -1022,10 +1030,6 @@
     render();
   });
   $("#f-suche").addEventListener("input", render);
-  $("#f-tabs").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-status]"); if (!b) return;
-    S.status = b.dataset.status; merkeFilter(); render();
-  });
 
   WP.app.start({
     withFach: true,

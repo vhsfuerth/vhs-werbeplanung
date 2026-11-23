@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.8.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.9 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.8.2">
+<meta name="version" content="0.9">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -21,8 +21,11 @@
   <div class="kopf-innen">
     <a class="logo-wrap" href="#uebersicht" title="Zur Startseite (Übersicht)"><img class="logo" src="app/logo.png" alt="vhs – Volkshochschule Fürth gGmbH – zur Startseite (Übersicht)"></a>
     <div class="kopf-titel">
-      <p class="rolle">Für das Marketing</p>
-      <h1>Werbeplanung – Marketing</h1>
+      <img class="app-symbol" src="app/icons/planung.svg" alt="" width="36" height="36">
+      <div class="kopf-titel-text">
+        <p class="rolle">Für das Marketing</p>
+        <h1>Werbeplanung</h1>
+      </div>
     </div>
   </div>
   <div class="band">
@@ -35,7 +38,7 @@
           <li><a href="#werbemittel" data-view="werbemittel">Werbemittel</a></li>
           <li><a href="#ideen" data-view="ideen">Ideen</a></li>
           <li class="nav-menue">
-            <button type="button" id="btn-verwaltung" aria-expanded="false" aria-controls="verwaltung-menue"><span aria-hidden="true">⚙</span> Verwaltung<span class="sr" id="verwaltung-aktiv"></span> <span aria-hidden="true">▾</span></button>
+            <button type="button" id="btn-verwaltung" aria-expanded="false" aria-controls="verwaltung-menue"><span class="ik ik-zahnrad" aria-hidden="true"></span> Verwaltung<span class="sr" id="verwaltung-aktiv"></span> <span class="ik ik-chevron-runter" aria-hidden="true"></span></button>
             <ul class="nav-menue-panel" id="verwaltung-menue" hidden>
               <li><a href="#stammdaten" data-view="stammdaten">Stammdaten</a></li>
               <li><a href="#export" data-view="export">Export und Sicherung</a></li>
@@ -50,7 +53,7 @@
         <button type="button" class="btn-hell btn-klein" id="btn-refresh">Aktualisieren</button>
         <div class="menue">
           <button type="button" class="btn-hell btn-klein" id="btn-einstellungen" aria-expanded="false" aria-controls="einstellungen">
-            <span aria-hidden="true">⚙</span> <span id="info-name-kurz"></span><span class="sr"> – Einstellungen: Name und Datenordner</span> <span aria-hidden="true">▾</span>
+            <span class="ik ik-zahnrad" aria-hidden="true"></span> <span id="info-name-kurz"></span><span class="sr"> – Einstellungen: Name und Datenordner</span> <span class="ik ik-chevron-runter" aria-hidden="true"></span>
           </button>
           <div class="menue-panel" id="einstellungen" hidden>
             <p class="menue-zeile"><span class="klein gedimmt">Du arbeitest als</span><strong id="info-name"></strong><button type="button" class="btn-sek btn-klein" id="btn-name">Ändern<span class="sr"> (Name)</span></button></p>
@@ -108,7 +111,7 @@
           <h2 id="h-uebersicht" tabindex="-1">Übersicht</h2>
           <div class="ue-kopf-rechts">
             <p class="gedimmt" id="ue-datum"></p>
-            <button type="button" class="btn-text ue-hilfe-btn" id="ue-hilfe-btn" aria-expanded="false" aria-controls="ue-hilfe"><span class="pfeil" aria-hidden="true">▶</span> So funktioniert die Werbeplanung</button>
+            <button type="button" class="btn-text ue-hilfe-btn" id="ue-hilfe-btn" aria-expanded="false" aria-controls="ue-hilfe"><span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> So funktioniert die Werbeplanung</button>
           </div>
         </div>
         <!-- Ablaufleiste: Stand der drei Arbeitsschritte auf einen Blick, Klick springt zum Schritt -->
@@ -136,7 +139,7 @@
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">2</span>
           <div><h3 id="ue-s2-h" tabindex="-1">Umsetzen<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Werbemittel erstellen und abhaken, Social-Media-Posts planen. Dringendes zuerst.</p><p class="ue-nichts" id="ue-s2-nichts" hidden></p></div>
-          <button type="button" class="btn-sek" data-ue="werbemittel">Werbemittel abhaken <span aria-hidden="true">›</span></button>
+          <button type="button" class="btn-sek" data-ue="werbemittel">Werbemittel abhaken <span class="ik ik-chevron-rechts" aria-hidden="true"></span></button>
         </div>
         <div id="ue-s2"></div>
       </section>
@@ -146,15 +149,15 @@
           <span class="f-nr" aria-hidden="true">3</span>
           <div><h3 id="ue-s3-h" tabindex="-1">Abschließen<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Was fertig oder schon angelaufen ist, abschließen; vergangene Posts abhaken.</p><p class="ue-s3-warn" id="ue-s3-warn" hidden></p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
           <!-- Schritt ③ ist eher Aufräumen: standardmäßig zugeklappt (Zustand pro PC gemerkt) -->
-          <button type="button" class="btn-text ue-s3-klapp" id="ue-s3-klapp" data-fokus="ue-s3-klapp" aria-expanded="false" aria-controls="ue-s3"><span class="pfeil" aria-hidden="true">▶</span> <span id="ue-s3-klapp-text">Anzeigen</span></button>
+          <button type="button" class="btn-text ue-s3-klapp" id="ue-s3-klapp" data-fokus="ue-s3-klapp" aria-expanded="false" aria-controls="ue-s3"><span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> <span id="ue-s3-klapp-text">Anzeigen</span></button>
         </div>
         <div id="ue-s3" hidden></div>
       </section>
 
-      <section class="panel" aria-labelledby="ue-kurse-h"><h3 class="ue-klapp-h" id="ue-kurse-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-kurse" data-klapp="kurse"><span class="pfeil" aria-hidden="true">▶</span> Kurse der nächsten 14 Tage <span class="st-zahl" id="ue-kurse-zahl"></span></button></h3><div id="ue-kurse"></div></section>
+      <section class="panel" aria-labelledby="ue-kurse-h"><h3 class="ue-klapp-h" id="ue-kurse-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-kurse" data-klapp="kurse"><span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> Kurse der nächsten 14 Tage <span class="st-zahl" id="ue-kurse-zahl"></span></button></h3><div id="ue-kurse"></div></section>
       <div class="ue-raster">
-        <section class="panel" aria-labelledby="ue-posts-h"><h3 class="ue-klapp-h" id="ue-posts-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-posts" data-klapp="posts"><span class="pfeil" aria-hidden="true">▶</span> Posts der nächsten 7 Tage <span class="st-zahl" id="ue-posts-zahl"></span></button></h3><div id="ue-posts"></div></section>
-        <section class="panel" aria-labelledby="ue-team-h"><h3 class="ue-klapp-h" id="ue-team-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-team" data-klapp="team"><span class="pfeil" aria-hidden="true">▶</span> Zuletzt bearbeitet (Team)</button></h3><div id="ue-team"></div></section>
+        <section class="panel" aria-labelledby="ue-posts-h"><h3 class="ue-klapp-h" id="ue-posts-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-posts" data-klapp="posts"><span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> Posts der nächsten 7 Tage <span class="st-zahl" id="ue-posts-zahl"></span></button></h3><div id="ue-posts"></div></section>
+        <section class="panel" aria-labelledby="ue-team-h"><h3 class="ue-klapp-h" id="ue-team-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-team" data-klapp="team"><span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> Zuletzt bearbeitet (Team)</button></h3><div id="ue-team"></div></section>
       </div>
     </section>
 
@@ -168,9 +171,10 @@
         <div class="filter">
           <div class="feld"><label for="e-sem">Semester</label><select id="e-sem"></select></div>
           <div class="feld"><label for="e-fach">Fachbereich</label><select id="e-fach"></select></div>
+          <div class="feld"><label for="e-status">Status</label><select id="e-status"></select></div>
           <div class="feld"><label for="e-wm">Werbemittel</label><select id="e-wm"></select></div>
           <div class="feld"><label for="e-suche">Suche</label><input type="search" id="e-suche" placeholder="Titel, Kursnr., Person"></div>
-          <button type="button" class="btn-sek btn-mehr" id="e-mehr-btn" aria-expanded="false" aria-controls="e-mehr">Weitere Filter<span id="e-mehr-zahl"></span> <span class="pfeil" aria-hidden="true">▾</span></button>
+          <button type="button" class="btn-sek btn-mehr" id="e-mehr-btn" aria-expanded="false" aria-controls="e-mehr">Weitere Filter<span id="e-mehr-zahl"></span> <span class="pfeil ik ik-chevron-runter" aria-hidden="true"></span></button>
         </div>
         <div class="filter-mehr" id="e-mehr" hidden>
           <div class="feld"><label for="e-prio">Priorität</label><select id="e-prio"></select></div>
@@ -188,7 +192,6 @@
         </div>
       </form>
       <div class="chips" id="e-chips"></div>
-      <div class="st-tabs" id="e-tabs" role="group" aria-label="Nach Status filtern"></div>
       <div class="e-split" id="e-split">
         <div class="e-liste">
           <p class="treffer" id="e-treffer" role="status"></p>
@@ -199,10 +202,10 @@
           <form id="f-rueck" novalidate>
             <div class="d-kopf">
               <div class="d-nav">
-                <button type="button" class="btn-text" id="d-vor"><span aria-hidden="true">‹</span> Vorherige<span class="sr"> Anfrage</span></button>
+                <button type="button" class="btn-text" id="d-vor"><span class="ik ik-chevron-links" aria-hidden="true"></span> Vorherige<span class="sr"> Anfrage</span></button>
                 <span class="klein gedimmt" id="d-pos"></span>
-                <button type="button" class="btn-text" id="d-nach">Nächste<span class="sr"> Anfrage</span> <span aria-hidden="true">›</span></button>
-                <button type="button" class="btn-icon d-zu" id="d-zu"><span aria-hidden="true">×</span><span class="sr">Details schließen</span></button>
+                <button type="button" class="btn-text" id="d-nach">Nächste<span class="sr"> Anfrage</span> <span class="ik ik-chevron-rechts" aria-hidden="true"></span></button>
+                <button type="button" class="btn-icon d-zu" id="d-zu"><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Details schließen</span></button>
               </div>
               <h2 id="d-h" tabindex="-1">Anfrage</h2>
             </div>
@@ -221,14 +224,14 @@
       <div class="abschnitt-kopf">
         <h2 id="h-kalender" tabindex="-1">Redaktionskalender</h2>
         <div class="leiste">
-          <button type="button" class="btn-prim" id="k-neu-post"><span aria-hidden="true">+</span> Neuer Post</button>
-          <button type="button" class="btn-sek" id="k-neu-termin"><span aria-hidden="true">+</span> Neuer Termin</button>
+          <button type="button" class="btn-prim" id="k-neu-post"><span class="ik ik-plus" aria-hidden="true"></span> Neuer Post</button>
+          <button type="button" class="btn-sek" id="k-neu-termin"><span class="ik ik-plus" aria-hidden="true"></span> Neuer Termin</button>
         </div>
       </div>
       <div class="kal-kopf">
-        <button type="button" class="btn-text" id="k-zurueck"><span aria-hidden="true">‹</span> Vorheriger Monat</button>
+        <button type="button" class="btn-text" id="k-zurueck"><span class="ik ik-chevron-links" aria-hidden="true"></span> Vorheriger Monat</button>
         <h3 id="k-titel" aria-live="polite"></h3>
-        <button type="button" class="btn-text" id="k-vor">Nächster Monat <span aria-hidden="true">›</span></button>
+        <button type="button" class="btn-text" id="k-vor">Nächster Monat <span class="ik ik-chevron-rechts" aria-hidden="true"></span></button>
         <button type="button" class="btn-text" id="k-heute">Heute</button>
         <div class="ansicht-wahl" role="group" aria-label="Darstellung">
           <button type="button" id="k-monat" aria-pressed="true">Monat</button>
@@ -270,7 +273,7 @@
         <h2 id="h-ideen" tabindex="-1">Ideenspeicher</h2>
         <div class="leiste">
           <button type="button" class="btn-text" id="i-csv">Als CSV</button>
-          <button type="button" class="btn-prim" id="i-neu"><span aria-hidden="true">+</span> Neue Idee</button>
+          <button type="button" class="btn-prim" id="i-neu"><span class="ik ik-plus" aria-hidden="true"></span> Neue Idee</button>
         </div>
       </div>
       <form class="filter" onsubmit="return false" aria-label="Ideen filtern">
@@ -289,7 +292,7 @@
       </div>
       <div id="sd-inhalt"></div>
       <div class="sticky-leiste" id="sd-leiste" hidden>
-        <strong><span aria-hidden="true">●</span> Es gibt ungespeicherte Änderungen.</strong>
+        <strong><span class="ik ik-punkt" aria-hidden="true"></span> Es gibt ungespeicherte Änderungen.</strong>
         <button type="button" class="btn-prim" id="sd-speichern">Stammdaten speichern</button>
         <button type="button" class="btn-sek" id="sd-verwerfen">Änderungen verwerfen</button>
       </div>
@@ -332,7 +335,7 @@
   <form id="f-post" novalidate>
     <div class="dlg-kopf">
       <h2 id="po-h">Neuer Post</h2>
-      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
     </div>
     <div class="dlg-inhalt">
       <div class="fehlerliste" hidden tabindex="-1"></div>
@@ -413,7 +416,7 @@
 <dialog class="dlg dlg-klein" id="dlg-schnell" aria-labelledby="sc-h">
   <div class="dlg-kopf">
     <h2 id="sc-h">Post schnell ändern</h2>
-    <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Schließen</span></button>
+    <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Schließen</span></button>
   </div>
   <div class="dlg-inhalt">
     <p id="sc-info"></p>
@@ -434,7 +437,7 @@
   <form id="f-termin" novalidate>
     <div class="dlg-kopf">
       <h2 id="te-h">Neuer Termin</h2>
-      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
     </div>
     <div class="dlg-inhalt">
       <div class="fehlerliste" hidden tabindex="-1"></div>
@@ -471,7 +474,7 @@
   <form id="f-idee" novalidate>
     <div class="dlg-kopf">
       <h2 id="id-h">Neue Idee</h2>
-      <button type="button" class="btn-icon" data-schliessen><span aria-hidden="true">×</span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
     </div>
     <div class="dlg-inhalt">
       <div class="fehlerliste" hidden tabindex="-1"></div>
@@ -510,7 +513,7 @@
 (function () {
   const { html, $, $$ } = WP;
   const TITEL = document.title; // Fenstertitel ohne Zähler
-  const GEMERKT = WP.filterGemerkt("eingang"); // zuletzt gewählte Filter im Eingang (Fachbereich, Werbemittel, Priorität, Status-Reiter)
+  const GEMERKT = WP.filterGemerkt("eingang"); // zuletzt gewählte Filter im Eingang (Fachbereich, Werbemittel, Priorität, Status-Auswahl)
   const S = {
     anfragen: [], rueck: new Map(), postsAll: [], posts: [], postsBy: new Map(), termineAll: [], termine: [], ideenAll: [], ideen: [],
     sets: null, extraSems: new Set(), extraYears: new Set(), semFolders: [], stats: null,
@@ -520,7 +523,7 @@
     detail: null, detailOrt: "eingang", // Details stehen im Eingang oder in der Werbemittel-Arbeitsliste
     postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
     eSem: null, // Semester im Eingang oder "alle" (Start: aktuelles Semester)
-    // Status-Reiter im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen); Start: zuletzt gewählter, sonst „Offen“
+    // Status-Auswahl im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen); Start: zuletzt gewählter, sonst „Offen“
     eStatus: ["", "_offen"].concat(WP.ANFRAGE_STATUS).includes(GEMERKT.status) ? GEMERKT.status : "_offen",
     detailDirty: false, // ungespeicherte Eingaben im Seitenbereich
     wmAuswahl: null, // gewähltes Werbemittel in der Arbeitsliste
@@ -620,9 +623,18 @@
     const t = -WP.tageBis(WP.isoDate(d));
     return t <= 0 ? "wartet seit heute" : `wartet seit ${t} ${t === 1 ? "Tag" : "Tagen"}`;
   }
-  const dringendMarke = () => html`<span class="marke marke-dringend"><span aria-hidden="true">⚠</span> dringend</span>`;
+  const dringendMarke = () => html`<span class="marke marke-dringend"><span class="ik ik-warnung" aria-hidden="true"></span> dringend</span>`;
 
   function snapshot(a) { const s = {}; WP.ANFRAGE_FELDER.forEach(([k]) => { s[k] = a[k] == null ? "" : a[k]; }); return s; }
+  /** Kursbeginn für Tabellen: Datum in einer Zeile, Terminhinweis darunter – höchstens zwei Zeilen, voller Text im Tooltip.
+      (In den Details steht der Hinweis vollständig.) */
+  function terminZelle(a) {
+    let d = a.kursbeginnVon ? WP.fmtDate(a.kursbeginnVon) : "";
+    if (a.kursbeginnBis) d = (d ? `${d} – ` : "bis ") + WP.fmtDate(a.kursbeginnBis);
+    const n = (a.terminNotiz || "").trim();
+    if (!d && !n) return html`–`;
+    return html`${d ? html`<span class="e-nowrap">${d}</span>` : ""}${n ? html`<span class="termin-notiz" title="${n}">${n}</span>` : ""}`;
+  }
   function terminText(a) {
     let t = a.kursbeginnVon ? WP.fmtDate(a.kursbeginnVon) : "";
     if (a.kursbeginnBis) t = (t ? `${t} – ` : "bis ") + WP.fmtDate(a.kursbeginnBis);
@@ -756,7 +768,7 @@
   };
   const SORT_LABEL = { hinweis: "Hinweis", status: "Status", kursbeginn: "Kursbeginn", titel: "Titel", fachbereich: "Fachbereich", prioritaet: "Priorität", semester: "Semester", posts: "Anzahl Posts", eingang: "Eingangsdatum", dringlichkeit: "Dringlichkeit (dringende zuerst, dann Kursbeginn)" };
   const passtStatus = (a, st) => (st === "_offen" ? isAktiv(a) : !st || statusOf(a) === st);
-  /** ohneStatus / ohneSem: diesen Filter weglassen (für die Zahlen an Status-Reitern und Semesterleiste) */
+  /** ohneStatus / ohneSem: diesen Filter weglassen (für die Zahlen an Status-Auswahl und Semesterleiste) */
   function filteredAnfragen(ohneStatus, ohneSem) {
     const st = ohneStatus ? "" : S.eStatus, fach = $("#e-fach").value, prio = $("#e-prio").value, sem = ohneSem ? "alle" : S.eSem, wm = $("#e-wm").value;
     const von = $("#e-von").value, bis = $("#e-bis").value, q = $("#e-suche").value.trim().toLowerCase(), sonder = $("#e-sonder").value;
@@ -811,7 +823,7 @@
       const n = zahl(s);
       if (["neu", "eingeplant", "abgeschlossen"].includes(s) || n || S.eStatus === s) items.push({ value: s, label: WP.statusText(s), icon: WP.STATUS_ICON[s], count: n });
     });
-    $("#e-tabs").innerHTML = String(WP.statusTabs(items, S.eStatus));
+    $("#e-status").innerHTML = String(WP.statusOptionen(items, S.eStatus));
     $("#e-sem").value = S.eSem;
     // Anzahl der Anfragen: Semester über alle geladenen, Fachbereich im gewählten Semester
     WP.optionenZahlen($("#e-sem"), (v) => (v === "alle" ? S.anfragen.length : v.startsWith("laden:") ? null : S.anfragen.filter((a) => a.semester === v).length));
@@ -819,6 +831,7 @@
     WP.optionenZahlen($("#e-fach"), (v) => (v ? imSem.filter((a) => a.fachbereich === v).length : imSem.length));
     const mehr = WP.filterChips($("#e-chips"), [
       { id: "e-fach", label: "Fachbereich", def: "" },
+      { id: "e-status", label: "Status", def: "_offen", fmt: (el) => (el.value === "_offen" ? "Offen" : el.value ? WP.statusText(el.value) : "Alle") },
       { id: "e-wm", label: "Werbemittel", def: "" },
       { id: "e-suche", label: "Suche", def: "" },
       { id: "e-prio", label: "Priorität", def: "" },
@@ -862,20 +875,20 @@
               ${(() => { const z = zuletzt(a); return z ? html`<div class="e-meta">zuletzt: ${z.von || "?"} · ${relZeit(z.am)}</div>` : ""; })()}
               ${isDringend(a) || neu || ge ? html`<div class="e-marken">
                 ${isDringend(a) ? dringendMarke() : ""}
-                ${neu ? html`<span class="marke marke-neu"><span aria-hidden="true">★</span> Neu</span>` : ""}
-                ${ge ? html`<button type="button" class="marke marke-geaendert" data-a="diff" data-id="${a.id}" data-fokus="diff-${a.id}"><span aria-hidden="true">✎</span> nach Rückmeldung geändert<span class="sr">: ${a.titel} – Änderungen anzeigen</span></button>` : ""}
+                ${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu</span>` : ""}
+                ${ge ? html`<button type="button" class="marke marke-geaendert" data-a="diff" data-id="${a.id}" data-fokus="diff-${a.id}"><span class="ik ik-stift" aria-hidden="true"></span> nach Rückmeldung geändert<span class="sr">: ${a.titel} – Änderungen anzeigen</span></button>` : ""}
               </div>` : ""}
             </td>
             <td>${fb
               ? html`<span class="fb-stopp">${WP.badge(fb)}</span>
                 ${st !== "neu" ? html`<div class="e-meta">Marketing war: ${st}</div>` : ""}
-                ${op ? html`<div class="e-meta e-warn"><span aria-hidden="true">⚠</span> ${op} ${op === 1 ? "geplanter Post" : "geplante Posts"} prüfen</div>` : ""}`
+                ${op ? html`<div class="e-meta e-warn"><span class="ik ik-warnung" aria-hidden="true"></span> ${op} ${op === 1 ? "geplanter Post" : "geplante Posts"} prüfen</div>` : ""}`
               : html`<label class="sr" for="st-${a.id}">Status für ${a.titel}</label>
                 <select id="st-${a.id}" data-a="status" data-id="${a.id}" data-fokus="st-${a.id}">
                   ${optionen.map((s) => html`<option ${s === st ? "selected" : ""}>${s}</option>`)}
                 </select>
                 ${st === "neu" && wartetText(a) ? html`<div class="e-meta">${wartetText(a)}</div>` : ""}`}</td>
-            <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
+            <td class="e-termin">${terminZelle(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
             <td>${WP.wmIcons(a.werbemittel, r && r.erledigt)}<div class="e-meta">${um.gesamt ? `${um.fertig}/${um.gesamt} erledigt` : "keine Werbemittel"}</div></td>
             <td class="e-opt">${a.prioritaet || "–"}</td>
             <td class="e-aktionen e-opt">
@@ -883,7 +896,8 @@
             </td>
           </tr>${aktiv ? html`<tr class="e-detail-zeile"><td colspan="6" id="e-detail-platz"></td></tr>` : ""}`;
         })}</tbody>
-      </table>`) : String(html`<p class="info-box">Keine Anfragen für diese Filter gefunden.</p>`);
+      </table>`) : String(WP.leer({ symbol: "inbox", titel: "Keine Anfragen für diese Filter gefunden.", text: "Ändere die Auswahl oben oder setze alle Filter zurück.",
+        knopf: html`<button type="button" class="btn-sek" data-leer-filter>Alle Filter zurücksetzen</button>` }));
     });
     const platz = $("#e-detail-platz");
     if (hier && platz && !det.hidden) platz.appendChild(det);
@@ -940,8 +954,8 @@
   function wmHinweise(a) {
     const um = WP.wmUmsetzung(a, rueckOf(a)), marken = [];
     if (isDringend(a)) marken.push(dringendMarke());
-    if (statusOf(a) === "neu") marken.push(html`<span class="marke marke-neu"><span aria-hidden="true">●</span> noch nicht gesichtet</span>`);
-    if (isGeaendert(a)) marken.push(html`<span class="marke marke-geaendert"><span aria-hidden="true">✎</span> geändert</span>`);
+    if (statusOf(a) === "neu") marken.push(html`<span class="marke marke-neu"><span class="ik ik-punkt" aria-hidden="true"></span> noch nicht gesichtet</span>`);
+    if (isGeaendert(a)) marken.push(html`<span class="marke marke-geaendert"><span class="ik ik-stift" aria-hidden="true"></span> geändert</span>`);
     return html`${marken.length ? html`<div class="e-marken">${marken}</div>` : ""}
       <div class="e-meta">Anfrage gesamt: ${um.fertig} von ${um.gesamt} erledigt</div>
       <div class="mini-balken" aria-hidden="true"><span style="width:${um.gesamt ? Math.round(100 * um.fertig / um.gesamt) : 0}%"></span></div>`;
@@ -1005,15 +1019,17 @@
             <button type="button" class="titel-knopf" data-w-open="${a.id}" data-fokus="wo-${a.id}" aria-expanded="${String(wAktiv(a))}" ${wAktiv(a) ? html`aria-current="true" aria-controls="e-detail"` : ""}>${a.titel}</button>
             ${a.kursnummern && a.kursnummern.length ? html`<div class="e-meta">${a.kursnummern.join(", ")}</div>` : ""}</td>
           <td>${a.fachbereich}</td>
-          <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
+          <td class="e-termin">${terminZelle(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
           <td>${wmHinweise(a)}</td>
           ${mitPosts ? html`<td>${wmPostsZelle(a)}</td>` : ""}
           <td>${x.erledigt
-            ? html`<span class="wm-chip erledigt"><span class="wm-ok" aria-hidden="true">✓</span>erledigt</span><div class="e-meta">${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}</div>`
+            ? html`<span class="wm-chip erledigt"><span class="wm-ok" aria-hidden="true"><span class="ik ik-haken"></span></span>erledigt</span><div class="e-meta">${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}</div>`
             : html`<span class="gedimmt">offen</span>`}
             <div class="e-meta">${x.gewuenscht ? "gewünscht" : "Standardwerbung"}</div></td>
         </tr>${wAktiv(a) ? html`<tr class="e-detail-zeile"><td colspan="${mitPosts ? 7 : 6}" id="w-detail-platz"></td></tr>` : ""}`)}</tbody></table>`)
-        : String(html`<div class="leer"><p class="leer-titel">${name ? `Alles erledigt: kein offenes „${name}“.` : "Keine aktiven Anfragen."}</p></div>`);
+        : String(name && zeigeErledigte ? WP.leer({ symbol: "inbox", titel: `Keine aktiven Anfragen mit „${name}“.` })
+          : name ? WP.leer({ symbol: "calendar-check", titel: `Alles erledigt: kein offenes „${name}“.`, text: "Mit „Erledigte auch zeigen“ siehst du, was schon abgehakt ist." })
+          : WP.leer({ symbol: "inbox", titel: "Keine aktiven Anfragen." }));
     });
     // Ist die Zeile nicht (mehr) sichtbar, bleiben die Details über der Liste stehen
     const platz = $("#w-detail-platz");
@@ -1204,7 +1220,7 @@
   });
   /** Abschnittskopf innerhalb eines Schritts: Titel + Anzahl, Erklärzeile, Aktion rechts */
   const unterKopf = ({ titel, zahl, hinweis, aktion, warn }) => html`<div class="ue-sub${warn ? " ue-sub-warn" : ""}">
-      <h4>${warn ? html`<span class="ue-sub-icon" aria-hidden="true">⚠</span>` : ""}${titel} <span class="ue-anzahl">${zahl}</span></h4>
+      <h4>${warn ? html`<span class="ue-sub-icon ik ik-warnung" aria-hidden="true"></span>` : ""}${titel} <span class="ue-anzahl">${zahl}</span></h4>
       ${hinweis ? html`<p class="ue-sub-hinweis">${hinweis}</p>` : ""}
       ${aktion ? html`<div class="ue-sub-aktion">${aktion}</div>` : ""}</div>`;
   /** Einheitliche Listenzeile: [Datum] | Titel + graue Zusatzzeile | Status und Knöpfe */
@@ -1249,7 +1265,7 @@
       const sec = $(`#ue-s${nr}`).closest(".ue-schritt"), hinweis = $(`#ue-s${nr}-nichts`);
       sec.classList.toggle("ruhig", leer);
       sec.classList.toggle("jetzt", nr === jetzt);
-      sec.querySelector(".ue-schritt-kopf > .f-nr").textContent = leer ? "✓" : String(nr);
+      sec.querySelector(".ue-schritt-kopf > .f-nr").innerHTML = leer ? String(WP.ik("haken")) : String(nr);
       sec.querySelector("[data-jetzt]").textContent = nr === jetzt ? " – hier weitermachen" : "";
       hinweis.hidden = !leer;
       hinweis.textContent = leer ? `Nichts zu tun – ${text}` : "";
@@ -1258,12 +1274,12 @@
       // Ablaufleiste: ① → ② → ③ mit Stand, Klick springt zum Schritt
       const ablauf = [
         { nr: 1, name: "Sichten", stand: html`${zuSichten} zu sichten` },
-        { nr: 2, name: "Umsetzen", stand: html`${dr.length ? html`<span class="ue-ablauf-warn"><span aria-hidden="true">⚠ </span>${dr.length} dringend</span> · ` : ""}${wmZahl} Werbemittel offen` },
+        { nr: 2, name: "Umsetzen", stand: html`${dr.length ? html`<span class="ue-ablauf-warn"><span class="ik ik-warnung" aria-hidden="true"></span> ${dr.length} dringend</span> · ` : ""}${wmZahl} Werbemittel offen` },
         { nr: 3, name: "Abschließen", stand: html`${zahl3} offen` },
       ];
       $("#ue-ablauf").innerHTML = String(html`${ablauf.map((s) => html`<li class="${leer[s.nr] ? "ruhig" : ""}${s.nr === jetzt ? " jetzt" : ""}">
         <button type="button" class="ue-ablauf-knopf" data-ue-sprung="${s.nr}" data-fokus="ue-sprung-${s.nr}" ${s.nr === jetzt ? html`aria-current="step"` : ""}>
-          <span class="f-nr" aria-hidden="true">${leer[s.nr] ? "✓" : s.nr}</span>
+          <span class="f-nr" aria-hidden="true">${leer[s.nr] ? WP.ik("haken") : s.nr}</span>
           <span><span class="sr">Schritt ${s.nr}: </span><strong>${s.name}</strong><span class="ue-ablauf-stand">${leer[s.nr] ? "nichts zu tun" : s.stand}</span></span>
         </button></li>`)}`);
       // ① Sichten
@@ -1280,7 +1296,7 @@
       $("#ue-s2").innerHTML = String(html`
         ${drSort.length ? html`${unterKopf({ titel: "Dringend", zahl: drSort.length, warn: true,
             hinweis: `Kursbeginn in höchstens ${dringendTage()} Tagen, noch nicht eingeplant`,
-            aktion: html`<button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Unter „Anfragen“ anzeigen <span aria-hidden="true">›</span><span class="sr"> (alle dringenden)</span></button>` })}
+            aktion: html`<button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Unter „Anfragen“ anzeigen <span class="ik ik-chevron-rechts" aria-hidden="true"></span><span class="sr"> (alle dringenden)</span></button>` })}
           <ul class="ue-liste ue-gruppe">${drSort.slice(0, 6).map((a) => zeile({ klasse: "dringend", datum: beginnSpalte(a), fach: a.fachbereich,
             haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ued-${a.id}">${a.titel}</button>`,
             meta: mitNotiz(a, a.fachbereich),
@@ -1288,7 +1304,7 @@
           ${drSort.length > 6 ? html`<p class="ue-mehr"><button type="button" class="btn-link" data-ue="dringend" data-fokus="ue-dringend-mehr">… und ${drSort.length - 6} weitere unter „Anfragen“ anzeigen</button></p>` : ""}` : ""}
         ${wm.length ? html`${unterKopf({ titel: "Offene Werbemittel", zahl: wmZahl, hinweis: "Klick auf ein Werbemittel zeigt alle offenen Anfragen dazu" })}
           <ul class="ue-wm-liste">${wm.map(([name, n, nDr]) => html`
-          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken${nDr ? "," : ""}</span>${nDr ? html`<span class="ue-wm-dringend"><span aria-hidden="true">⚠ </span>davon ${nDr} dringend</span>` : ""}</span></button></li>`)}</ul>`
+          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken${nDr ? "," : ""}</span>${nDr ? html`<span class="ue-wm-dringend"><span class="ik ik-warnung" aria-hidden="true"></span> davon ${nDr} dringend</span>` : ""}</span></button></li>`)}</ul>`
           : ""}`);
       // ③ Abschließen
       const abschlussKnopf = (a, pre) => html`<button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="${pre}-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button>`;
@@ -1315,7 +1331,7 @@
       ruhig(3, leer[3], "nichts liegen geblieben.");
       // Zugeklappt bleibt Wichtiges sichtbar: geplante Posts zu gestoppten Kursen als Hinweis im Kopf
       abschlussZahl = zahl3;
-      $("#ue-s3-warn").textContent = stoppPosts.length ? `⚠ ${stoppPosts.length} geplante${stoppPosts.length === 1 ? "r Post" : " Posts"} zu gestoppten Kursen – bitte prüfen` : "";
+      $("#ue-s3-warn").innerHTML = stoppPosts.length ? String(html`${WP.ik("warnung")} ${stoppPosts.length} geplante${stoppPosts.length === 1 ? "r Post" : " Posts"} zu gestoppten Kursen – bitte prüfen`) : "";
       abschlussZeigen();
       // Kurse der nächsten 14 Tage – nur zur Übersicht; Klick auf den Namen öffnet die Anfrage im Eingang
       const bis14 = WP.addDays(heute, 14); // kalendarisch, auch über die Zeitumstellung hinweg
@@ -1331,10 +1347,10 @@
             <td>${a.fachbereich}</td>
             <td>${WP.fbStatus(a)
               ? html`<span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span>`
-              : html`${WP.badge(statusOf(a))} ${isDringend(a) ? html`<span class="ue-frist"><span aria-hidden="true">⚠ </span>dringend</span>` : ""}`}</td>
+              : html`${WP.badge(statusOf(a))} ${isDringend(a) ? html`<span class="ue-frist"><span class="ik ik-warnung" aria-hidden="true"></span> dringend</span>` : ""}`}</td>
             <td class="e-nowrap">${WP.fbStatus(a) ? html`<span aria-hidden="true">–</span><span class="sr">entfällt</span>` : html`${um.fertig}/${um.gesamt} erledigt${balken(um)}`}</td></tr>`; })}</tbody>
         </table></div>`)
-        : String(html`<p class="gedimmt">In den nächsten 14 Tagen beginnen keine Kurse mit Werbeanfrage.</p>`);
+        : String(WP.leer({ symbol: "calendar-days", titel: "In den nächsten 14 Tagen beginnen keine Kurse mit Werbeanfrage.", klein: true }));
       // Posts der nächsten 7 Tage
       $("#ue-posts-zahl").innerHTML = String(html`${woche.length}<span class="sr"> ${woche.length === 1 ? "Post" : "Posts"}</span>`);
       // nach Tagen gegliedert: Heute · Morgen · Wochentag – in der Zeile nur noch die Uhrzeit
@@ -1345,7 +1361,7 @@
           datum: p.uhrzeit ? `${p.uhrzeit} Uhr` : "",
           haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uep-${p.id}">${p.thema}</button>`,
           meta: html`${WP.joinList(p.kanaele)}${a ? html`<span class="sr">, Fachbereich ${a.fachbereich}</span>` : ""}`, rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }); })}</ul>`)}`)
-        : String(html`<p class="gedimmt">In den nächsten 7 Tagen sind keine Posts geplant.</p>`);
+        : String(WP.leer({ symbol: "calendar-days", titel: "In den nächsten 7 Tagen sind keine Posts geplant.", klein: true }));
       // Zuletzt bearbeitet
       // nach Tagen gegliedert: Heute · Gestern · Früher – in den Zeilen dann nur Uhrzeit bzw. Datum
       const team = letzteAenderungen(6).map((ev, i) => Object.assign(ev, { i }));
@@ -1356,8 +1372,8 @@
         <ul class="ue-liste">${l.map((ev) => zeile({
           haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${ev.i}">${ev.text}</button>`,
           meta: html`<strong>${ev.von && ev.von === WP.user.name() ? "du" : ev.von || "?"}</strong> · ${t === "Früher" ? WP.fmtTs(ev.am) : `${WP.fmtTime(new Date(ev.am))} Uhr`}${VORHER_BESUCH && ev.am > VORHER_BESUCH && ev.von !== WP.user.name()
-            ? html` <span class="marke marke-neu"><span aria-hidden="true">★</span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}` }))}</ul>`)}`)
-        : String(html`<p class="gedimmt">Noch keine Änderungen.</p>`);
+            ? html` <span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}` }))}</ul>`)}`)
+        : String(WP.leer({ symbol: "users", titel: "Noch keine Änderungen.", klein: true }));
     });
   }
   /** Eingang mit bestimmter Auswahl öffnen (von der Übersicht aus) */
@@ -1441,11 +1457,12 @@
     if (po) { const p = S.posts.find((x) => x.id === po.dataset.uePost); if (p) openPost(p); }
   });
 
-  /** Fachbereich, Werbemittel, Priorität und Status-Reiter für den nächsten Start merken.
+  /** Fachbereich, Werbemittel, Priorität und Status-Auswahl für den nächsten Start merken.
       Semester, Suche, Datum und „Nur …“ sind Momentaufnahmen und werden nicht gemerkt. */
   const merkeFilter = () => WP.filterMerken("eingang", { fach: $("#e-fach").value, wm: $("#e-wm").value, prio: $("#e-prio").value, status: S.eStatus });
   $("#e-filter").addEventListener("change", async (e) => {
-    if (["e-fach", "e-wm", "e-prio"].includes(e.target.id)) merkeFilter();
+    if (e.target.id === "e-status") S.eStatus = e.target.value;
+    if (["e-fach", "e-wm", "e-prio", "e-status"].includes(e.target.id)) merkeFilter();
     if (e.target.id === "e-sem") {
       const v = e.target.value;
       S.eSem = v.startsWith("laden:") ? v.slice(6) : v;
@@ -1454,16 +1471,14 @@
     renderEingang();
   });
   $("#e-suche").addEventListener("input", renderEingang);
-  $("#e-tabs").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-status]"); if (!b) return;
-    S.eStatus = b.dataset.status; merkeFilter(); renderEingang();
-  });
   $("#e-mehr-btn").addEventListener("click", () => {
     const btn = $("#e-mehr-btn"), offen = btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", offen); $("#e-mehr").hidden = !offen;
     if (offen) $("#e-prio").focus();
   });
   $("#e-tabelle").addEventListener("click", (e) => {
+    // Zurück auf die Startwerte (Status „Offen“, aktuelles Semester) – nicht auf „Alle“, sonst merkt sich das Tool „Alle“
+    if (e.target.closest("[data-leer-filter]")) { gehZuEingang({ status: "_offen", sem: S.sets.cur }); merkeFilter(); $("#h-eingang").focus(); return; }
     const s = e.target.closest("[data-sort]");
     if (s) { const k = s.dataset.sort; S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : 1 }; renderEingang(); return; }
     const b = e.target.closest("button[data-a]"); if (!b) return;
@@ -1594,7 +1609,7 @@
         ${ns.knopf ? html`<button type="button" class="btn-prim btn-klein" data-ns="${ns.knopf[0]}">${ns.knopf[1]}</button>` : ""}
       </div>
       ${ge ? html`<div class="warn-box">
-        <h3 id="d-diff-h" tabindex="-1"><span aria-hidden="true">✎</span> Nach deiner Rückmeldung geändert</h3>
+        <h3 id="d-diff-h" tabindex="-1"><span class="ik ik-stift" aria-hidden="true"></span> Nach deiner Rückmeldung geändert</h3>
         <p>${a.geaendertVon} hat die Anfrage am ${WP.fmtTs(a.geaendertAm)} geändert. Die letzte Rückmeldung stammt vom ${WP.fmtTs(r.geaendertAm)}.</p>
         ${diffs.length ? WP.diffTable(diffs, "Stand deiner Rückmeldung", "Jetzt") : html`<p>Es wurden keine inhaltlichen Felder geändert.</p>`}
         <p style="margin-top:.75rem"><button type="button" class="btn-sek btn-klein" id="d-gesehen">Gesehen</button>
@@ -1634,7 +1649,7 @@
         <div class="feld breit"><label for="d-kommentar">Kommentar</label>
           <span class="hilfe" id="d-kommentar-hilfe">Sieht der Fachbereich bei seiner Anfrage.</span>
           ${(() => { const bs = WP.app.names("textbausteine", { aktiv: true }); return bs.length ? html`<div class="bausteine" role="group" aria-label="Textbaustein in den Kommentar einfügen">
-            ${bs.map((t) => html`<button type="button" class="baustein" data-baustein="${t}"><span aria-hidden="true">+</span> ${t}</button>`)}</div>` : ""; })()}
+            ${bs.map((t) => html`<button type="button" class="baustein" data-baustein="${t}"><span class="ik ik-plus" aria-hidden="true"></span> ${t}</button>`)}</div>` : ""; })()}
           <textarea id="d-kommentar" rows="3" aria-describedby="d-kommentar-hilfe">${(r && r.kommentar) || ""}</textarea></div>
       </div>
       ${r ? html`<p class="klein gedimmt">Letzte Rückmeldung: ${r.geaendertVon}, ${WP.fmtTs(r.geaendertAm)}</p>` : ""}
@@ -1978,14 +1993,14 @@
     return (!k || (p.kanaele || []).includes(k)) && (!v || p.verantwortlich === v) && (!s || p.status === s);
   }
   const termineAm = (iso) => WP.kal.termineAm(S.termine, iso);
-  const schnellKnopf = (p) => html`<button type="button" class="k-schnell" data-a="schnell" data-id="${p.id}" data-fokus="ks-${p.id}"><span aria-hidden="true">▾</span><span class="sr">Status oder Datum ändern: ${p.thema}</span></button>`;
+  const schnellKnopf = (p) => html`<button type="button" class="k-schnell" data-a="schnell" data-id="${p.id}" data-fokus="ks-${p.id}"><span class="ik ik-chevron-runter" aria-hidden="true"></span><span class="sr">Status oder Datum ändern: ${p.thema}</span></button>`;
   function postKnopf(p) {
     const kan = (p.kanaele || []);
     const a = p.anfrageId && S.anfragen.find((x) => x.id === p.anfrageId);
     const stopp = a && WP.fbStatus(a) && !["veröffentlicht", "entfällt"].includes(p.status) ? WP.fbStatus(a) : "";
     return html`<div class="k-post-wrap"><button type="button" class="k-post st-${WP.slug(p.status || "Idee")} ${stopp ? "gestoppt" : ""}" data-a="post" data-id="${p.id}" data-fokus="kp-${p.id}">
-      ${stopp ? html`<span class="k-stopp"><span aria-hidden="true">⚠ ${WP.STATUS_ICON[stopp]}</span> ${WP.statusText(stopp)}</span>` : ""}${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
-      <span class="meta"><span aria-hidden="true">${WP.STATUS_ICON[p.status] || "○"}</span> ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}</span>
+      ${stopp ? html`<span class="k-stopp">${WP.ik("warnung")} ${WP.statusIk(stopp)} ${WP.statusText(stopp)}</span>` : ""}${p.uhrzeit ? html`<span class="zeit">${p.uhrzeit}</span> ` : ""}${p.thema}
+      <span class="meta">${WP.statusIk(p.status || "Idee")} ${p.status || "Idee"}${kan.length ? html` · <span aria-hidden="true">${kan.map(WP.kanalKurz).join(", ")}</span><span class="sr">Kanäle: ${kan.join(", ")}</span>` : ""}</span>
     </button>${schnellKnopf(p)}</div>`;
   }
   // Arbeitsliste: Die Knopfleiste haftet oben – der Tabellenkopf haftet direkt darunter (Höhe als CSS-Variable)
@@ -1995,7 +2010,7 @@
   function openSchnell(p) {
     S.schnellPost = p;
     $("#sc-info").innerHTML = String(html`<strong>${p.thema}</strong><br>${WP.fmtDateLong(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""} · jetzt: ${WP.badge(p.status || "Idee")}`);
-    $("#sc-status").innerHTML = String(html`${WP.POST_STATUS.map((s) => html`<button type="button" class="st-tab st-${WP.slug(s)}" data-sc-status="${s}" aria-pressed="${String(s === (p.status || "Idee"))}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[s]}</span>${s}</button>`)}`);
+    $("#sc-status").innerHTML = String(html`${WP.POST_STATUS.map((s) => html`<button type="button" class="st-tab st-${WP.slug(s)}" data-sc-status="${s}" aria-pressed="${String(s === (p.status || "Idee"))}">${WP.statusIk(s, "badge-icon")}${s}</button>`)}`);
     $("#sc-datum").value = p.datum;
     WP.ui.open(scDlg, scDlg.querySelector('[data-sc-status="veröffentlicht"]'));
   }
@@ -2051,7 +2066,7 @@
           <td><button type="button" class="titel-knopf" data-a="post" data-id="${p.id}" data-fokus="lp-${p.id}">${p.thema}</button></td>
           <td>${WP.joinList(p.kanaele) || "–"}</td><td>${p.verantwortlich || "–"}</td><td class="e-nowrap">${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}</td>
           <td>${a ? a.titel : "–"}</td><td>${p.notiz || ""}</td></tr>`; }, 8)}</tbody></table></div>`
-        : html`<p class="info-box">In diesem Monat sind (mit diesen Filtern) keine Posts geplant.</p>`}
+        : WP.leer({ symbol: "calendar-days", titel: "In diesem Monat sind (mit diesen Filtern) keine Posts geplant." })}
       <h3 style="margin-top:1.25rem">Termine im ${WP.MONATE[m]} ${y} (${termine.length})</h3>
       ${termine.length ? html`<div class="tabelle-wrap"><table class="tabelle">
         <thead><tr><th scope="col">Zeitraum</th><th scope="col">Bezeichnung</th><th scope="col">Art</th></tr></thead>
@@ -2112,7 +2127,7 @@
             <button type="button" class="btn-sek btn-klein" data-a="post" data-id="${i.id}" data-fokus="ip-${i.id}">In Post übernehmen<span class="sr">: ${i.titel}</span></button>
             <button type="button" class="btn-text" data-a="edit" data-id="${i.id}" data-fokus="ie-${i.id}">Bearbeiten<span class="sr">: ${i.titel}</span></button>
           </div>
-        </article>`)}`) : String(html`<p class="info-box">Keine Ideen mit diesem Status.</p>`);
+        </article>`)}`) : String(WP.leer({ symbol: "lightbulb", titel: "Keine Ideen mit diesem Status.", text: "Neue Ideen sammelst du mit „+ Neue Idee“." }));
     });
   }
   function openIdee(i) {
@@ -2211,7 +2226,7 @@
       <section class="panel" aria-labelledby="sd-h-${key}">
         <h3 class="aufklapp-h" id="sd-h-${key}">
           <button type="button" class="aufklapp" aria-expanded="${String(!!offen)}" aria-controls="sd-body-${key}" data-a="aufklappen" data-key="${key}" data-fokus="auf-${key}">
-            <span class="pfeil" aria-hidden="true">▶</span> ${label} <span class="aufklapp-info">${info}</span>
+            <span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span> ${label} <span class="aufklapp-info">${info}</span>
           </button>
         </h3>
         <div class="aufklapp-inhalt" id="sd-body-${key}" ${offen ? "" : "hidden"}>${inhalt}</div>
@@ -2442,7 +2457,7 @@
         <thead><tr><th scope="col">Art</th><th scope="col">Bezeichnung</th><th scope="col">Datum</th><th scope="col">Gelöscht von</th><th scope="col">Gelöscht am</th><th scope="col">Aktion</th></tr></thead>
         <tbody>${items.map((it) => html`<tr><td>${it.art}</td><td>${it.titel}</td><td>${it.datum}</td><td>${it.rec.geaendertVon}</td><td>${WP.fmtTs(it.rec.geaendertAm)}</td>
           <td><button type="button" class="btn-text" data-id="${it.rec.id}" data-art="${it.art}" data-fokus="pk-${it.rec.id}">Wiederherstellen<span class="sr">: ${it.titel}</span></button></td></tr>`)}</tbody>
-      </table>`) : String(html`<p class="info-box">Der Papierkorb ist leer.</p>`);
+      </table>`) : String(WP.leer({ symbol: "inbox", titel: "Der Papierkorb ist leer." }));
     });
   }
   $("#p-tabelle").addEventListener("click", async (e) => {

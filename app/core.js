@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.8.2
+   Version: 0.9
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.8.2", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.9", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -31,14 +31,15 @@
   const THEMA_KEY = "wp_thema";
   const themaGemerkt = () => { try { const t = localStorage.getItem(THEMA_KEY); return t === "dunkel" || t === "hell" ? t : null; } catch (e) { return null; } };
   const systemDunkel = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  WP.thema = () => themaGemerkt() || (systemDunkel && systemDunkel.matches ? "dunkel" : "hell");
+  let themaSitzung = null; // Wahl dieser Sitzung – falls der Browser-Speicher gesperrt ist
+  WP.thema = () => themaGemerkt() || themaSitzung || (systemDunkel && systemDunkel.matches ? "dunkel" : "hell");
   function themaAnwenden() {
     const dunkel = WP.thema() === "dunkel";
     document.documentElement.dataset.theme = dunkel ? "dark" : "light";
     const b = document.getElementById("btn-thema");
     if (b) {
       b.setAttribute("aria-pressed", String(dunkel));
-      b.querySelector(".btn-thema-icon").textContent = dunkel ? "☾" : "☀";
+      b.querySelector(".btn-thema-icon").className = `btn-thema-icon ik ik-${dunkel ? "mond" : "sonne"}`;
     }
   }
   themaAnwenden();
@@ -46,18 +47,17 @@
   // Andere offene Fenster (z. B. das zweite Tool) ziehen beim Umschalten mit
   window.addEventListener("storage", (e) => { if (e.key === THEMA_KEY) themaAnwenden(); });
   document.addEventListener("DOMContentLoaded", () => {
-    const kopf = document.querySelector(".kopf-innen");
+    const kopf = document.querySelector(".band-innen") || document.querySelector(".kopf-innen"); // rechts in der Kopfleiste
     if (!kopf) return;
     const b = document.createElement("button");
     b.type = "button"; b.className = "btn-thema"; b.id = "btn-thema";
-    b.innerHTML = '<span class="btn-thema-icon" aria-hidden="true">☀</span> Dunkler Modus';
-    b.title = "Zwischen hellem und dunklem Erscheinungsbild umschalten";
+    b.innerHTML = '<span class="btn-thema-icon ik ik-sonne" aria-hidden="true"></span><span class="sr">Dunkler Modus</span>';
+    b.title = "Dunkler Modus (zwischen hell und dunkel umschalten)";
     b.addEventListener("click", () => {
       const neu = WP.thema() === "dunkel" ? "hell" : "dunkel";
+      themaSitzung = neu;
       try { localStorage.setItem(THEMA_KEY, neu); } catch (e) { /* ohne Speicher gilt die Wahl nur bis zum Schließen */ }
-      document.documentElement.dataset.theme = neu === "dunkel" ? "dark" : "light"; // falls localStorage gesperrt ist
-      themaAnwenden();
-      if (!themaGemerkt()) { document.documentElement.dataset.theme = neu === "dunkel" ? "dark" : "light"; b.setAttribute("aria-pressed", String(neu === "dunkel")); }
+      themaAnwenden(); // setzt Darstellung, aria-pressed und Symbol einheitlich
     });
     kopf.appendChild(b);
     themaAnwenden();
@@ -117,6 +117,20 @@
   WP.TERMIN_ARTEN = ["Ferien", "vhs-Termin", "Sonstiges"];
 
   // Symbole ergänzen die Farbe, damit der Status nie nur über Farbe erkennbar ist.
+  // Symbol je Status als Name eines Oberflächen-Symbols (.ik-…); STATUS_ICON bleibt für reine Textstellen (Auswahllisten)
+  WP.STATUS_IK = {
+    "neu": "punkt", "eingeplant": "raute", "abgeschlossen": "haken",
+    "keine Kapazität": "kreuz", "Kurs ausgefallen": "verboten", "Kurs bereits voll": "voll", "zurückgezogen": "zurueck", "Bewerben": "pfeil-rechts",
+    "Idee": "kreis", "in Arbeit": "halb", "fertig/geplant": "raute", "veröffentlicht": "haken", "entfällt": "verboten",
+    "offen": "kreis", "übernommen": "haken", "verworfen": "verboten",
+  };
+  /** Dekoratives Symbol (der Text steht immer daneben) */
+  WP.ik = (name, cls) => WP.raw(`<span class="ik ik-${name}${cls ? " " + cls : ""}" aria-hidden="true"></span>`);
+  WP.statusIk = (status, cls) => WP.ik(WP.STATUS_IK[status] || "punkt", cls);
+  /** Einheitlicher Leer-Zustand: blasses Symbol (aus symbole.js), kurzer Satz, optional Erklärung und Knopf.
+      klein: kompakte Variante für Bereiche der Übersicht */
+  WP.leer = ({ symbol = "inbox", titel, text, knopf, klein } = {}) => WP.html`<div class="leer${klein ? " leer-klein" : ""}">
+      ${WP.symbol(symbol, "leer-ikon")}<p class="leer-titel">${titel}</p>${text ? WP.html`<p class="leer-text">${text}</p>` : ""}${knopf || ""}</div>`;
   WP.STATUS_ICON = {
     "neu": "●", "eingeplant": "◆", "abgeschlossen": "✓",
     "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "Kurs bereits voll": "▣", "zurückgezogen": "↩", "Bewerben": "➤",
@@ -320,11 +334,11 @@
             <div class="tag-kopf">
               <span class="tag-nr">${date.getDate()}<span class="sr">. ${WP.MONATE[date.getMonth()]}, ${WP.WOCHENTAGE[date.getDay()]}</span></span>
               ${iso === today ? html`<span class="heute-text">Heute</span>` : ""}
-              ${o.schreiben ? html`<button type="button" class="tag-neu" data-a="neu" data-datum="${iso}" data-fokus="neu-${iso}"><span aria-hidden="true">+</span><span class="sr">Neuer Post am ${WP.fmtDateLong(iso)}</span></button>` : ""}
+              ${o.schreiben ? html`<button type="button" class="tag-neu" data-a="neu" data-datum="${iso}" data-fokus="neu-${iso}"><span class="ik ik-plus" aria-hidden="true"></span><span class="sr">Neuer Post am ${WP.fmtDateLong(iso)}</span></button>` : ""}
             </div>
             <div class="tag-eintraege">
               ${tm.map((t) => terminKnopf(t, iso))}
-              ${(starts.get(iso) || []).map((a) => html`<span class="k-kursstart"><span aria-hidden="true">▸</span> <span class="sr">Kursbeginn: </span><span aria-hidden="true">Kursstart: </span>${a.titel}</span>`)}
+              ${(starts.get(iso) || []).map((a) => html`<span class="k-kursstart"><span class="ik ik-chevron-rechts" aria-hidden="true"></span> <span class="sr">Kursbeginn: </span><span aria-hidden="true">Kursstart: </span>${a.titel}</span>`)}
               ${ps.map(o.postKnopf)}
             </div>
           </td>`);
@@ -343,8 +357,8 @@
         <span><span class="legende-feld" style="background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(155,170,190,.4) 5px 10px)"></span>Ferien</span>
         <span><span class="legende-feld" style="background:#FAB90F"></span>vhs-Termin</span>
         <span><span class="legende-feld" style="background:var(--kal-we)"></span>Wochenende</span>
-        <span><span class="k-kursstart-legende" aria-hidden="true">▸</span> Kursstart (eingeplante oder beworbene Kurse)</span>
-        ${WP.POST_STATUS.map((s) => WP.html`<span><span aria-hidden="true">${WP.STATUS_ICON[s]}</span> ${s}</span>`)}
+        <span><span class="k-kursstart-legende ik ik-chevron-rechts" aria-hidden="true"></span> Kursstart (eingeplante oder beworbene Kurse)</span>
+        ${WP.POST_STATUS.map((s) => WP.html`<span>${WP.statusIk(s)} ${s}</span>`)}
       </div>`,
   };
   /** Kalenderwoche nach ISO 8601 (Woche beginnt Montag): { kw, montag, sonntag } als ISO-Daten */
@@ -377,13 +391,13 @@
   };
   /** erl: Eintrag aus rueckmeldung.erledigt ({am, von}) – dann grün mit Haken */
   const erlTitel = (name, erl) => (erl ? `${name}: erledigt am ${WP.fmtTs(erl.am)}${erl.von ? ` (${erl.von})` : ""}` : name);
-  WP.wmChip = (name, erl) => WP.html`<span class="wm-chip ${erl ? "erledigt" : ""}" title="${erlTitel(name, erl)}">${erl ? WP.html`<span class="wm-ok" aria-hidden="true">✓</span>` : WP.symbol(WP.wmSymbol(name))}${name}${erl ? WP.html`<span class="sr"> (erledigt)</span>` : ""}</span>`;
+  WP.wmChip = (name, erl) => WP.html`<span class="wm-chip ${erl ? "erledigt" : ""}" title="${erlTitel(name, erl)}">${erl ? WP.html`<span class="wm-ok" aria-hidden="true"><span class="ik ik-haken"></span></span>` : WP.symbol(WP.wmSymbol(name))}${name}${erl ? WP.html`<span class="sr"> (erledigt)</span>` : ""}</span>`;
   /** erledigtMap: rueckmeldung.erledigt (optional) */
   WP.wmChips = (arr, erledigtMap) => (arr && arr.length ? WP.html`<span class="wm-chips">${arr.map((n) => WP.wmChip(n, erledigtMap && erledigtMap[n]))}</span>` : "–");
   /** Nur Symbole (kompakt) – Name als Tooltip und für Screenreader; erledigte grün mit Haken */
   WP.wmIcons = (arr, erledigtMap) => (arr && arr.length ? WP.html`<span class="wm-icons"><span class="sr">Werbemittel: </span>${arr.map((n, i) => {
     const erl = erledigtMap && erledigtMap[n];
-    return WP.html`<span class="wm-icon ${erl ? "erledigt" : ""}" title="${erlTitel(n, erl)}">${WP.symbol(WP.wmSymbol(n))}${erl ? WP.html`<span class="wm-icon-ok" aria-hidden="true">✓</span>` : ""}<span class="sr">${n}${erl ? " (erledigt)" : ""}${i < arr.length - 1 ? ", " : ""}</span></span>`;
+    return WP.html`<span class="wm-icon ${erl ? "erledigt" : ""}" title="${erlTitel(n, erl)}">${WP.symbol(WP.wmSymbol(n))}${erl ? WP.html`<span class="wm-icon-ok" aria-hidden="true"><span class="ik ik-haken"></span></span>` : ""}<span class="sr">${n}${erl ? " (erledigt)" : ""}${i < arr.length - 1 ? ", " : ""}</span></span>`;
   })}</span>` : "");
 
   /**
@@ -407,11 +421,8 @@
     <option value="alle">Alle</option>
     ${sets.aeltere.length ? WP.html`<optgroup label="Ältere (werden nachgeladen)">${sets.aeltere.slice().reverse().map((s) => WP.html`<option value="laden:${s}">${s}</option>`)}</optgroup>` : ""}`;
 
-  /** Status-Reiter: Umschaltknöpfe mit Anzahl (aria-pressed) */
-  WP.statusTabs = (items, current) => WP.html`${items.map((it) => WP.html`
-    <button type="button" class="st-tab ${it.value && it.value !== "_offen" ? "st-" + WP.slug(it.value) : ""}" aria-pressed="${String(it.value === current)}" data-status="${it.value}" data-fokus="tab-${it.value || "alle"}">
-      ${it.icon ? WP.html`<span class="badge-icon" aria-hidden="true">${it.icon}</span>` : ""}${it.label} <span class="st-zahl">${it.count}<span class="sr"> ${it.count === 1 ? "Anfrage" : "Anfragen"}</span></span>
-    </button>`)}`;
+  /** Status-Filter als Auswahlfeld: „Offen (10)“, „● neu (4)“ … (Textzeichen, weil Auswahllisten keine Grafiken zeigen) */
+  WP.statusOptionen = (items, current) => WP.html`${items.map((it) => WP.html`<option value="${it.value}" ${it.value === current ? "selected" : ""}>${it.icon ? `${it.icon} ` : ""}${it.label} (${it.count})</option>`)}`;
 
   /**
    * Chips für aktive Filter. defs: [{id, label, def, fmt}] – def = Standardwert des Feldes.
@@ -424,7 +435,7 @@
       ${aktiv.map((d) => {
         const el = document.getElementById(d.id);
         const text = d.fmt ? d.fmt(el) : el.type === "checkbox" ? "ja" : el.tagName === "SELECT" ? (el.selectedOptions[0].dataset.label || el.selectedOptions[0].textContent) : el.value; // ohne Anzahl „(4)“
-        return WP.html`<button type="button" class="chip" data-chip="${d.id}" data-fokus="chip-${d.id}">${d.label}: <strong>${text}</strong><span aria-hidden="true" class="chip-x">×</span><span class="sr"> – Filter entfernen</span></button>`;
+        return WP.html`<button type="button" class="chip" data-chip="${d.id}" data-fokus="chip-${d.id}">${d.label}: <strong>${text}</strong><span class="chip-x" aria-hidden="true"><span class="ik ik-kreuz"></span></span><span class="sr"> – Filter entfernen</span></button>`;
       })}
       <button type="button" class="btn-link klein" data-chip="__alle">Alle zurücksetzen</button>`) : "";
     if (!box._wpBound) {
@@ -447,7 +458,7 @@
   };
 
   WP.badge = (status, extraClass) =>
-    WP.html`<span class="badge st-${WP.slug(status)} ${extraClass || ""}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[status] || "•"}</span> ${WP.statusText(status)}</span>`;
+    WP.html`<span class="badge st-${WP.slug(status)} ${extraClass || ""}">${WP.statusIk(status, "badge-icon")} ${WP.statusText(status)}</span>`;
 
   /* ================================================================
      3. Semesterlogik
@@ -772,6 +783,7 @@
 
   const html = WP.html;
   const MELDUNG_ICON = { info: "i", success: "✓", warn: "!", error: "!" };
+  const MELDUNG_IK = { success: "haken", warn: "warnung", error: "kreuz" }; // „i“ bleibt als Buchstabe
   WP.ui = {};
 
   /** Meldung im Hinweisbereich. type: info | success | warn | error */
@@ -782,13 +794,13 @@
     const el = document.createElement("div");
     el.className = `meldung meldung-${type}`;
     el.innerHTML = String(html`
-      <span class="meldung-icon" aria-hidden="true">${MELDUNG_ICON[type]}</span>
+      <span class="meldung-icon" aria-hidden="true">${MELDUNG_IK[type] ? WP.ik(MELDUNG_IK[type]) : MELDUNG_ICON[type]}</span>
       <div class="meldung-text">
         <p>${text}</p>
         ${aktion ? html`<button type="button" class="btn-sek btn-klein meldung-aktion">${aktion.text}</button>` : ""}
         ${details ? html`<details><summary>Technische Details</summary><pre>${details}</pre></details>` : ""}
       </div>
-      <button type="button" class="btn-icon meldung-zu"><span aria-hidden="true">×</span><span class="sr">Meldung schließen</span></button>`);
+      <button type="button" class="btn-icon meldung-zu"><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Meldung schließen</span></button>`);
     el.querySelector(".meldung-zu").addEventListener("click", () => el.remove());
     if (aktion) el.querySelector(".meldung-aktion").addEventListener("click", () => { el.remove(); aktion.fn(); });
     box.prepend(el);
@@ -812,7 +824,7 @@
     if (!btn) return;
     const n = WP.ui._fileErrors.length;
     btn.hidden = !n;
-    btn.innerHTML = String(html`<span aria-hidden="true">⚠</span> ${n === 1 ? "1 Datei" : `${n} Dateien`} übersprungen<span class="sr"> – Einzelheiten anzeigen</span>`);
+    btn.innerHTML = String(html`<span class="ik ik-warnung" aria-hidden="true"></span> ${n === 1 ? "1 Datei" : `${n} Dateien`} übersprungen<span class="sr"> – Einzelheiten anzeigen</span>`);
   };
   WP.ui.showFileErrors = function () {
     const errors = WP.ui._fileErrors || [];
@@ -953,7 +965,7 @@
         ? `Dieser Eintrag wurde zwischenzeitlich von ${cur.geaendertVon || "einer anderen Person"} geändert (${WP.fmtTs(cur.geaendertAm)}). Deine Änderungen wurden nicht gespeichert, damit nichts überschrieben wird.`
         : "Dieser Eintrag wurde zwischenzeitlich verschoben oder ist nicht mehr vorhanden. Deine Änderungen wurden nicht gespeichert.";
       const dlg = tempDialog(html`
-        <div class="dlg-kopf"><h2 id="${id}"><span aria-hidden="true">⚠</span> Eintrag wurde zwischenzeitlich geändert</h2></div>
+        <div class="dlg-kopf"><h2 id="${id}"><span class="ik ik-warnung" aria-hidden="true"></span> Eintrag wurde zwischenzeitlich geändert</h2></div>
         <div class="dlg-inhalt">
           <p>${text}</p>
           <p>Mit „Neu laden“ siehst du den aktuellen Stand. Deine Eingaben kannst du danach erneut eintragen.</p>
@@ -1074,7 +1086,7 @@
       const dlg = tempDialog(html`
         <form method="dialog" novalidate>
           <div class="dlg-kopf"><h2 id="dlg-sym-h">${titel}</h2>
-            <button type="button" class="btn-icon" data-a="cancel"><span aria-hidden="true">×</span><span class="sr">Abbrechen</span></button></div>
+            <button type="button" class="btn-icon" data-a="cancel"><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Abbrechen</span></button></div>
           <div class="dlg-inhalt">
             <div class="feld">
               <label for="dlg-sym-suche">Symbol suchen</label>
@@ -1142,7 +1154,7 @@
         const id = (el.id || el.name || "f") + "-fehler";
         const p = document.createElement("p");
         p.className = "fehlertext"; p.id = id;
-        p.innerHTML = String(html`<span aria-hidden="true">✕ </span>${msg}`);
+        p.innerHTML = String(html`<span class="ik ik-kreuz" aria-hidden="true"></span> ${msg}`);
         if (el.tagName === "FIELDSET") el.querySelector("legend").after(p);
         else el.before(p);
         el.dataset.descOrig = el.getAttribute("aria-describedby") || "";
