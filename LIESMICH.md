@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 0.8 |
+| **Version** | 0.8.2 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -71,7 +71,7 @@ Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach 
 - **Semester:** Die Auswahl „Semester“ (262, 271, … oder „Alle“) zeigt immer genau ein Semester – beim Start das aktuelle. Bei „Alle“ ist die Liste nach Semester gegliedert. Ältere Semester stehen unten in der Auswahl und werden nachgeladen. Die Auswahlfelder zeigen Anzahlen: „262 (15)“ = Anfragen im Semester, „Kultur (4)“ = Anfragen des Fachbereichs im gewählten Semester.
 - **Liste:** Beim ersten Start sieht man den eigenen Fachbereich. Über die Filter (Fachbereich, Status, Werbemittel, Suche) sind alle Anfragen aller Fachbereiche sichtbar und bearbeitbar. Fachbereich, Werbemittel und Status-Reiter merkt sich das Tool für den nächsten Start (im Browser, je PC); das Semester startet immer mit dem aktuellen. Die **Suche** findet Titel, Kursnummer, Fachbereich, die Person, die die Anfrage angelegt hat, sowie Textwunsch und Anmerkung.
 - **Status-Reiter:** Über der Liste filtern „Alle · neu · eingeplant · abgeschlossen“ mit Anzahl. Aktive Filter erscheinen als Chips („Fachbereich: Kultur ×“) und lassen sich einzeln entfernen. Darunter erklärt **„Was bedeuten die Status?“** (aufklappbar) beide Status in wenigen Sätzen.
-- **Kompakte Liste:** Jede Anfrage ist eine Zeile mit Status, Kursbeginn (in den nächsten sechs Wochen zusätzlich „in 9 Tagen“), Fachbereich, Werbemittel-Symbolen und Anzahl der Posts. Ein Klick auf den Titel klappt Details, den Kommentar des Marketings und die geplanten Posts auf. Abgeschlossene Anfragen und solche mit „keine Kapazität“ sind grau abgeschwächt. Kurse, deren Beginn schon vorbei ist, stehen eingeklappt am Ende unter **„Bereits begonnen“** – oben steht, was als Nächstes kommt.
+- **Kompakte Liste:** Jede Anfrage ist eine Zeile mit Status, Kursbeginn (in den nächsten sechs Wochen zusätzlich „in 9 Tagen“), Ersteller als Namenskürzel (z. B. „SK“ – der volle Name steht im Tooltip) und Werbemittel-Symbolen (ohne Werbemittel: „–“). Die Anzahl der Posts steht in den Details. Den Fachbereich zeigt der farbige Streifen links (Farbe wie in den Stammdaten). Ein Klick auf den Titel klappt Details, den Kommentar des Marketings und die geplanten Posts auf. Abgeschlossene Anfragen und solche mit „keine Kapazität“ sind grau abgeschwächt. Kurse, deren Beginn schon vorbei ist, stehen eingeklappt am Ende unter **„Bereits begonnen“** – oben steht, was als Nächstes kommt.
 - **Bearbeiten:** jederzeit möglich. Ist die Anfrage schon in Arbeit, erscheint vor dem Speichern ein Hinweis – das Marketing sieht deine Änderung markiert.
 - **Zwei Status:** „Status Marketing“ (neu, eingeplant, abgeschlossen, keine Kapazität) setzt das Marketing. **„Dein Kursstatus“** setzt der Fachbereich direkt in der Liste – ohne Formular, wird sofort gespeichert: *➤ Bewerben* (Normalfall), *Kurs voll*, *Kurs ausgefallen* oder *zurückgezogen*. Ein gesetzter Kursstatus stoppt die Werbung: Die Zeile wird grau schraffiert, und das Marketing sieht die Anfrage deutlich als „vom Fachbereich gestoppt“ markiert. Zurück auf „Bewerben“ macht das rückgängig. Nach jeder Änderung bietet die Meldung unten rechts einige Sekunden lang den Knopf **„Rückgängig“** an – für Verklicker.
 - **Keine Kapazität:** Hat das Marketing eine Anfrage abgelehnt, steht seine Begründung direkt unter der zugeklappten Zeile („Marketing: …“).
@@ -107,6 +107,7 @@ Die Navigation oben: **Übersicht · Anfragen · Kalender · Werbemittel · Idee
 - **Verwaltung › Stammdaten:** Semester, Einstellungen (Frist „dringend“), Fachbereiche (mit Farbe), Werbemittel (mit Symbol), Kanäle, Prioritäten, Marketing-Personen, Fachbereichs-Personen (Namensauswahl im Werbeanfragen-Tool; Marketing-Personen sind die Namensauswahl in der Marketing-Planung – wer fehlt, wählt „Mein Name fehlt – selbst eingeben“) und Textbausteine. Jeder Bereich ist einklappbar. Verwendete Werte können nur deaktiviert, nicht gelöscht werden. Erst „Stammdaten speichern“ übernimmt die Änderungen.
 - **Verwaltung › Export:** CSV-Dateien für Excel (Semikolon, UTF-8) und die **Gesamtsicherung** als JSON-Datei.
 - **Verwaltung › Papierkorb:** gelöschte Posts, Termine und Ideen wiederherstellen.
+- **Dunkler Modus:** Der Knopf **„Dunkler Modus“** oben rechts schaltet zwischen hell und dunkel um (gilt pro PC für beide Tools, offene Fenster ziehen mit). Ohne eigene Wahl richtet sich die Werbeplanung nach der Windows-Einstellung. Auch im dunklen Modus sind alle Texte nach WCAG 2.2 AA lesbar; Ausdrucke sind immer hell.
 - **Tastaturkürzel:** **N** neuer Post · **/** Suche · **J/K** nächste/vorherige Anfrage · **?** Liste aller Kürzel. Sie wirken nicht, solange du in einem Feld tippst, und lassen sich im Menü ⚙ oben rechts ausschalten.
 
 ## 5. Gut zu wissen (beide Tools)

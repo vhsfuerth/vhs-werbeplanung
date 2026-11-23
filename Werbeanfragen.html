@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.8.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.8">
+<meta name="version" content="0.8.2">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -332,6 +332,12 @@
   const statusOf = (a) => WP.fbStatus(a) || mkStatusOf(a);
   /** Status des Marketings, bei denen nichts mehr zu tun ist – solche Zeilen werden dezent abgeschwächt */
   const ERLEDIGT_MK = ["abgeschlossen", "keine Kapazität"];
+  /** Namenskürzel für die Spalte „Ersteller“: „Sabine Krüger“ → „SK“, „Evelyn“ → „EV“ */
+  const namensKuerzel = (name) => {
+    const w = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return "–";
+    return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase();
+  };
   const FBS_OPTIONEN = [["", "Bewerben"], ["Kurs bereits voll", "Kurs voll"], ["Kurs ausgefallen", "Kurs ausgefallen"], ["zurückgezogen", "zurückgezogen"]];
   function isNeuSeit(a) {
     if (!S.prevVisit) return false;
@@ -430,9 +436,8 @@
           </select>
         </span>
         <span class="zeile-termin"><span class="sr">Kursbeginn: </span>${terminText(a)}${!fb && tageZusatz(a) ? html`<small class="zeile-tage">${tageZusatz(a)}</small>` : ""}</span>
-        <span class="zeile-fb"><span class="fb-punkt" aria-hidden="true"></span>${a.fachbereich}</span>
-        ${WP.wmIcons(a.werbemittel, erl)}
-        <span class="zeile-posts">${posts.length ? `${posts.length} ${posts.length === 1 ? "Post" : "Posts"}` : html`<span aria-hidden="true">–</span><span class="sr">keine Posts</span>`}</span>
+        <span class="zeile-ersteller"><span class="sr">Fachbereich ${a.fachbereich}, erstellt von ${a.erstelltVon || "unbekannt"}</span><span class="ersteller-kz" aria-hidden="true" title="Erstellt von ${a.erstelltVon || "unbekannt"} · Fachbereich ${a.fachbereich}">${namensKuerzel(a.erstelltVon)}</span></span>
+        <span class="zeile-wm">${WP.wmIcons(a.werbemittel, erl) || html`<span aria-hidden="true">–</span><span class="sr">Werbemittel: keine</span>`}</span>
         <button type="button" class="btn-sek btn-klein zeile-aktion" data-a="edit" data-id="${a.id}" data-fokus="edit-${a.id}">Bearbeiten<span class="sr">: ${a.titel}</span></button>
       </div>
       ${!fb && st === "keine Kapazität" && r && r.kommentar ? html`<p class="zeile-begruendung"><strong>Marketing:</strong> ${r.kommentar}</p>` : ""}
@@ -523,7 +528,7 @@
         </details>` : ""}`;
     };
     $("#liste").innerHTML = list.length ? String(html`
-      <div class="zeilen-kopf" aria-hidden="true"><span>Titel</span><span>Status Marketing</span><span>Dein Kursstatus</span><span>Kursbeginn</span><span>Fachbereich</span><span>Werbemittel</span><span>Posts</span><span></span></div>
+      <div class="zeilen-kopf" aria-hidden="true"><span>Titel</span><span>Status Marketing</span><span>Dein Kursstatus</span><span>Kursbeginn</span><span>Ersteller</span><span>Werbemittel</span><span></span></div>
       ${gruppen.map(([s, l]) => s
         ? html`<h3 class="sem-gruppe">Semester ${s} <small>· ${l.length} ${l.length === 1 ? "Anfrage" : "Anfragen"}</small></h3>
           ${block(l, 4, `Anfragen Semester ${s}`)}`
@@ -548,7 +553,7 @@
 
     const neuAlle = S.anfragen.filter(isNeuSeit);
     $("#neu-seit").innerHTML = neuAlle.length || S.nurNeu ? String(html`
-      <div class="warn-box leiste" style="background:#FFF8E8">
+      <div class="warn-box leiste" style="background:var(--t-gelb-hell)">
         <span><span aria-hidden="true">★</span> <strong>${neuAlle.length} ${neuAlle.length === 1 ? "Anfrage hat" : "Anfragen haben"} Neuigkeiten</strong>
           seit deinem letzten Besuch am ${WP.fmtTs(S.prevVisit)}.</span>
         <button type="button" class="btn-sek btn-klein" id="btn-nurneu" aria-pressed="${String(!!S.nurNeu)}">${S.nurNeu ? "Wieder alle anzeigen" : "Nur diese anzeigen"}</button>

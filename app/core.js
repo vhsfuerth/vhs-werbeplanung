@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.8
+   Version: 0.8.2
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,45 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.8", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.8.2", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+
+  /* ---------- Hell/Dunkel ----------
+     Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
+     Ohne eigene Wahl folgt die Werbeplanung der Windows-Einstellung; die Wahl gilt pro PC für beide Tools. */
+  const THEMA_KEY = "wp_thema";
+  const themaGemerkt = () => { try { const t = localStorage.getItem(THEMA_KEY); return t === "dunkel" || t === "hell" ? t : null; } catch (e) { return null; } };
+  const systemDunkel = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  WP.thema = () => themaGemerkt() || (systemDunkel && systemDunkel.matches ? "dunkel" : "hell");
+  function themaAnwenden() {
+    const dunkel = WP.thema() === "dunkel";
+    document.documentElement.dataset.theme = dunkel ? "dark" : "light";
+    const b = document.getElementById("btn-thema");
+    if (b) {
+      b.setAttribute("aria-pressed", String(dunkel));
+      b.querySelector(".btn-thema-icon").textContent = dunkel ? "☾" : "☀";
+    }
+  }
+  themaAnwenden();
+  if (systemDunkel && systemDunkel.addEventListener) systemDunkel.addEventListener("change", () => { if (!themaGemerkt()) themaAnwenden(); });
+  // Andere offene Fenster (z. B. das zweite Tool) ziehen beim Umschalten mit
+  window.addEventListener("storage", (e) => { if (e.key === THEMA_KEY) themaAnwenden(); });
+  document.addEventListener("DOMContentLoaded", () => {
+    const kopf = document.querySelector(".kopf-innen");
+    if (!kopf) return;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn-thema"; b.id = "btn-thema";
+    b.innerHTML = '<span class="btn-thema-icon" aria-hidden="true">☀</span> Dunkler Modus';
+    b.title = "Zwischen hellem und dunklem Erscheinungsbild umschalten";
+    b.addEventListener("click", () => {
+      const neu = WP.thema() === "dunkel" ? "hell" : "dunkel";
+      try { localStorage.setItem(THEMA_KEY, neu); } catch (e) { /* ohne Speicher gilt die Wahl nur bis zum Schließen */ }
+      document.documentElement.dataset.theme = neu === "dunkel" ? "dark" : "light"; // falls localStorage gesperrt ist
+      themaAnwenden();
+      if (!themaGemerkt()) { document.documentElement.dataset.theme = neu === "dunkel" ? "dark" : "light"; b.setAttribute("aria-pressed", String(neu === "dunkel")); }
+    });
+    kopf.appendChild(b);
+    themaAnwenden();
+  });
 
   // Fußzeile mit Meta-Angaben, Kurzanleitung und „Problem melden“ in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
@@ -304,7 +342,7 @@
     legende: () => WP.html`<div class="legende" aria-label="Legende">
         <span><span class="legende-feld" style="background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(155,170,190,.4) 5px 10px)"></span>Ferien</span>
         <span><span class="legende-feld" style="background:#FAB90F"></span>vhs-Termin</span>
-        <span><span class="legende-feld" style="background:#E9EDF2"></span>Wochenende</span>
+        <span><span class="legende-feld" style="background:var(--kal-we)"></span>Wochenende</span>
         <span><span class="k-kursstart-legende" aria-hidden="true">▸</span> Kursstart (eingeplante oder beworbene Kurse)</span>
         ${WP.POST_STATUS.map((s) => WP.html`<span><span aria-hidden="true">${WP.STATUS_ICON[s]}</span> ${s}</span>`)}
       </div>`,
