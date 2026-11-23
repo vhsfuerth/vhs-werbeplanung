@@ -820,7 +820,7 @@ td .k-schnell, li .k-schnell { width: 1.9rem; height: 1.9rem; vertical-align: mi
 @media print {
   /* Nur Inhalt drucken: Navigation, Filter, Knöpfe und Hinweise weglassen */
   .band, .kopf-info, .hauptnav, .aktionen, .filter, .filter-mehr, .chips, .st-tabs, .leiste, .treffer,
-  #meldungen, .tag-neu, .dlg-fuss, .skip, .k-schnell, .ue-hilfe-btn, .ue-hilfe, .ue-schritt, .ue-klapp .pfeil,
+  #meldungen, .tag-neu, .dlg-fuss, .skip, .k-schnell, .ue-hilfe-btn, .ue-hilfe, .ue-schritt, .ue-ablauf, .ue-klapp .pfeil,
   #k-zurueck, #k-vor, #k-heute, .ansicht-wahl, .btn-prim, .btn-sek, .btn-text, .e-aktionen, #e-detail, .fuss { display: none !important; }
   body, .panel, main { background: #fff !important; box-shadow: none !important; }
   .panel { border: 0; padding: 0; margin: 0 0 1rem; }
@@ -984,3 +984,63 @@ details.begonnen > summary:hover { background: var(--vhs-blau-10); }
 /* Übersicht › Zuletzt bearbeitet: Tagesüberschriften */
 .ue-tag-h { margin: .75rem 0 .25rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
 .ue-tag-h:first-child { margin-top: 0; }
+
+/* ---------- Übersicht: Kopf, Ablaufleiste, Schritte als Zeitleiste (0.8) ---------- */
+.ue-kopf-rechts { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1rem; }
+.ue-kopf-rechts p { margin: 0; }
+.ue-ablauf { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ue-ablauf li { display: flex; align-items: center; gap: .5rem; }
+.ue-ablauf li + li::before { content: "→" / ""; color: var(--vhs-blau-60); font-weight: bold; font-size: 1.2rem; }
+.ue-ablauf-knopf {
+  display: flex; align-items: center; gap: .6rem; padding: .4rem 1rem .4rem .45rem; border: 2px solid var(--vhs-blau-20);
+  border-radius: 2rem; background: #fff; color: var(--vhs-blau); font: inherit; text-align: left; cursor: pointer;
+}
+.ue-ablauf-knopf:hover { border-color: var(--vhs-blau); background: var(--vhs-blau-10); }
+.ue-ablauf-knopf .f-nr { width: 1.9rem; height: 1.9rem; }
+.ue-ablauf-stand { display: block; font-size: .85rem; color: var(--text-2); }
+.ue-ablauf-warn { color: var(--vhs-orange-b); font-weight: bold; }
+.ue-ablauf .jetzt .ue-ablauf-knopf { border-color: var(--vhs-blau); box-shadow: inset 0 0 0 1px var(--vhs-blau); }
+.ue-ablauf .ruhig .ue-ablauf-knopf strong { color: var(--text-2); }
+.ue-ablauf .ruhig .f-nr { background: var(--vhs-blau-60); }
+.ue-hilfe { margin-top: .75rem; }
+/* Schritte: Nummernkreise durch eine Linie verbunden; der erste Schritt mit Aufgaben ist kräftiger umrandet */
+.ue-schritt { position: relative; scroll-margin-top: .75rem; --ue-x: calc(1.5rem + 1.1rem - 1px); }
+.ue-schritt-kopf .f-nr { position: relative; z-index: 1; }
+.ue-schritt.ruhig .f-nr { margin-left: .25rem; margin-right: .25rem; }
+.ue-schritt::before { content: ""; position: absolute; left: var(--ue-x); width: 2px; background: var(--vhs-blau-40); top: -1px; bottom: -1.3rem; }
+.ue-schritt:not(.ue-schritt ~ .ue-schritt)::before { top: 1.5rem; }
+.ue-schritt:not(:has(~ .ue-schritt))::before { bottom: auto; height: 2.8rem; } /* endet hinter dem Kreis */
+.ue-schritt.ruhig:not(:has(~ .ue-schritt))::before { height: 1.6rem; }
+.ue-schritt.jetzt { border-color: var(--vhs-blau); box-shadow: -4px 0 0 var(--vhs-blau); } /* Schatten statt breiterem Rand: verschiebt die Linie nicht */
+/* Inhalt bündig unter der Schritt-Überschrift – links bleibt Platz für die Linie */
+.ue-schritt > [id^="ue-s"]:not(.ue-schritt-kopf) { margin-left: 3.2rem; }
+.ue-schritt h3:focus { outline-offset: 2px; }
+@media (max-width: 700px) { .ue-schritt::before { display: none; } .ue-schritt > [id^="ue-s"]:not(.ue-schritt-kopf) { margin-left: 0; } }
+/* Listen der Übersicht: Fachbereichsfarbe als Streifen, Posts mit schmaler Uhrzeit-Spalte */
+.ue-liste li.ue-zeile.mit-fb { border-left: 6px solid var(--fb, transparent); padding-left: .6rem; }
+.ue-gruppe li.ue-zeile.mit-fb { padding-left: .9rem; }
+.ue-liste li.ue-zeile.mit-datum.mit-zeit { grid-template-columns: 5rem minmax(0, 1fr) auto; }
+@media (max-width: 40rem) { .ue-liste li.ue-zeile.mit-datum.mit-zeit { grid-template-columns: minmax(0, 1fr); } }
+.ue-tag-h.heute { color: var(--vhs-blau); background: #FFF3CC; border-left: 4px solid var(--vhs-gelb); padding: .15rem .5rem; }
+.ue-tag-datum { text-transform: none; letter-spacing: 0; font-weight: normal; }
+.ue-kurse .mini-balken, .ue-meta .mini-balken { width: 6rem; }
+.ue-wm-dringend { display: block; font-size: .8rem; font-weight: bold; color: var(--vhs-orange-b); }
+
+/* Schritt ③ einklappbar */
+.ue-s3-klapp .pfeil { display: inline-block; font-size: .75em; transition: transform .15s; }
+.ue-s3-klapp[aria-expanded="true"] .pfeil { transform: rotate(90deg); }
+.ue-schritt-kopf:has(~ #ue-s3[hidden]) { margin-bottom: 0; }
+.ue-s3-warn { margin: .3rem 0 0; font-size: .9rem; font-weight: bold; color: var(--vhs-orange-b); }
+@media (prefers-reduced-motion: reduce) { .ue-s3-klapp .pfeil { transition: none; } }
+
+/* Details in der Werbemittel-Arbeitsliste: Kopf haftet unter der Knopfleiste */
+#v-werbemittel .d-kopf { top: var(--kopf-oben, 0px); } /* auch, wenn die Details über der Liste stehen */
+#w-detail-oben > .e-detail { margin-bottom: 1rem; }
+
+/* Details einer Anfrage sanft aufklappen (Anfragen und Werbemittel) */
+@keyframes aufklappen {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-6px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+.e-detail.aufklappen { animation: aufklappen .28s ease-out; }
+@media (prefers-reduced-motion: reduce) { .e-detail.aufklappen { animation: none; } }

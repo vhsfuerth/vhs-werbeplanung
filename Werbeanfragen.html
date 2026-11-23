@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.7 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.7">
+<meta name="version" content="0.8">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -418,7 +418,7 @@
     <li class="zeile fb-${WP.app.farbe(a.fachbereich)} ${neu ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${!fb && ERLEDIGT_MK.includes(st) ? "st-erledigt" : ""} ${S.frisch === a.id ? "frisch" : ""}">
       <div class="zeile-kopf">
         <h${h} class="zeile-h">
-          <button type="button" class="zeile-auf" aria-expanded="${offen}" aria-controls="z-${a.id}" data-a="auf" data-id="${a.id}" data-fokus="auf-${a.id}">
+          <button type="button" class="zeile-auf" aria-expanded="${String(!!offen)}" aria-controls="z-${a.id}" data-a="auf" data-id="${a.id}" data-fokus="auf-${a.id}">
             <span class="pfeil" aria-hidden="true">▶</span><span class="zeile-titel">${a.titel}</span>
           </button>
         </h${h}>
@@ -551,7 +551,7 @@
       <div class="warn-box leiste" style="background:#FFF8E8">
         <span><span aria-hidden="true">★</span> <strong>${neuAlle.length} ${neuAlle.length === 1 ? "Anfrage hat" : "Anfragen haben"} Neuigkeiten</strong>
           seit deinem letzten Besuch am ${WP.fmtTs(S.prevVisit)}.</span>
-        <button type="button" class="btn-sek btn-klein" id="btn-nurneu" aria-pressed="${S.nurNeu}">${S.nurNeu ? "Wieder alle anzeigen" : "Nur diese anzeigen"}</button>
+        <button type="button" class="btn-sek btn-klein" id="btn-nurneu" aria-pressed="${String(!!S.nurNeu)}">${S.nurNeu ? "Wieder alle anzeigen" : "Nur diese anzeigen"}</button>
         <button type="button" class="btn-sek btn-klein" id="btn-gesehen">Als gesehen markieren</button>
       </div>`) : "";
   }

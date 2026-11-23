@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.7 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.8 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.7">
+<meta name="version" content="0.8">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -30,7 +30,7 @@
       <nav class="hauptnav" id="hauptnav" aria-label="Bereiche" hidden>
         <ul>
           <li><a href="#uebersicht" data-view="uebersicht">Übersicht</a></li>
-          <li><a href="#eingang" data-view="eingang">Eingang<span class="nav-zahl" id="nav-eingang" hidden></span></a></li>
+          <li><a href="#eingang" data-view="eingang">Anfragen<span class="nav-zahl" id="nav-eingang" hidden></span></a></li>
           <li><a href="#kalender" data-view="kalender">Kalender</a></li>
           <li><a href="#werbemittel" data-view="werbemittel">Werbemittel</a></li>
           <li><a href="#ideen" data-view="ideen">Ideen</a></li>
@@ -104,11 +104,15 @@
     <!-- ---------- Übersicht: Arbeitsablauf in drei Schritten ---------- -->
     <section class="ansicht" id="v-uebersicht" aria-labelledby="h-uebersicht" hidden>
       <div class="panel">
-        <div class="abschnitt-kopf">
+        <div class="abschnitt-kopf ue-kopf">
           <h2 id="h-uebersicht" tabindex="-1">Übersicht</h2>
-          <p class="gedimmt" id="ue-datum" style="margin:0"></p>
+          <div class="ue-kopf-rechts">
+            <p class="gedimmt" id="ue-datum"></p>
+            <button type="button" class="btn-text ue-hilfe-btn" id="ue-hilfe-btn" aria-expanded="false" aria-controls="ue-hilfe"><span class="pfeil" aria-hidden="true">▶</span> So funktioniert die Werbeplanung</button>
+          </div>
         </div>
-        <button type="button" class="btn-text ue-hilfe-btn" id="ue-hilfe-btn" aria-expanded="false" aria-controls="ue-hilfe"><span class="pfeil" aria-hidden="true">▶</span> So funktioniert die Werbeplanung</button>
+        <!-- Ablaufleiste: Stand der drei Arbeitsschritte auf einen Blick, Klick springt zum Schritt -->
+        <ol class="ue-ablauf" id="ue-ablauf" aria-label="Stand der drei Arbeitsschritte"></ol>
         <div class="ue-hilfe" id="ue-hilfe" hidden>
           <ol>
             <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; „Einplanen“ führt zur nächsten.</li>
@@ -122,7 +126,7 @@
       <section class="panel ue-schritt" aria-labelledby="ue-s1-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">1</span>
-          <div><h3 id="ue-s1-h">Sichten</h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, einplanen.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
+          <div><h3 id="ue-s1-h" tabindex="-1">Sichten<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, einplanen.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
           <button type="button" class="btn-prim" id="ue-sichten">Sichten starten</button>
         </div>
         <div id="ue-s1"></div>
@@ -131,7 +135,7 @@
       <section class="panel ue-schritt" aria-labelledby="ue-s2-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">2</span>
-          <div><h3 id="ue-s2-h">Umsetzen</h3><p class="ue-erkl">Werbemittel erstellen und abhaken, Social-Media-Posts planen. Dringendes zuerst.</p><p class="ue-nichts" id="ue-s2-nichts" hidden></p></div>
+          <div><h3 id="ue-s2-h" tabindex="-1">Umsetzen<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Werbemittel erstellen und abhaken, Social-Media-Posts planen. Dringendes zuerst.</p><p class="ue-nichts" id="ue-s2-nichts" hidden></p></div>
           <button type="button" class="btn-sek" data-ue="werbemittel">Werbemittel abhaken <span aria-hidden="true">›</span></button>
         </div>
         <div id="ue-s2"></div>
@@ -140,9 +144,11 @@
       <section class="panel ue-schritt" aria-labelledby="ue-s3-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">3</span>
-          <div><h3 id="ue-s3-h">Abschließen</h3><p class="ue-erkl">Was fertig oder schon angelaufen ist, abschließen; vergangene Posts abhaken.</p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
+          <div><h3 id="ue-s3-h" tabindex="-1">Abschließen<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Was fertig oder schon angelaufen ist, abschließen; vergangene Posts abhaken.</p><p class="ue-s3-warn" id="ue-s3-warn" hidden></p><p class="ue-nichts" id="ue-s3-nichts" hidden></p></div>
+          <!-- Schritt ③ ist eher Aufräumen: standardmäßig zugeklappt (Zustand pro PC gemerkt) -->
+          <button type="button" class="btn-text ue-s3-klapp" id="ue-s3-klapp" data-fokus="ue-s3-klapp" aria-expanded="false" aria-controls="ue-s3"><span class="pfeil" aria-hidden="true">▶</span> <span id="ue-s3-klapp-text">Anzeigen</span></button>
         </div>
-        <div id="ue-s3"></div>
+        <div id="ue-s3" hidden></div>
       </section>
 
       <section class="panel" aria-labelledby="ue-kurse-h"><h3 class="ue-klapp-h" id="ue-kurse-h"><button type="button" class="ue-klapp" aria-expanded="true" aria-controls="ue-kurse" data-klapp="kurse"><span class="pfeil" aria-hidden="true">▶</span> Kurse der nächsten 14 Tage <span class="st-zahl" id="ue-kurse-zahl"></span></button></h3><div id="ue-kurse"></div></section>
@@ -152,10 +158,10 @@
       </div>
     </section>
 
-    <!-- ---------- Eingang ---------- -->
+    <!-- ---------- Anfragen (intern: „eingang“) ---------- -->
     <section class="panel ansicht" id="v-eingang" aria-labelledby="h-eingang" hidden>
       <div class="abschnitt-kopf">
-        <h2 id="h-eingang" tabindex="-1">Eingang: Werbeanfragen</h2>
+        <h2 id="h-eingang" tabindex="-1">Anfragen</h2>
         <button type="button" class="btn-text" id="e-csv">Gefilterte Liste als CSV</button>
       </div>
       <form id="e-filter" role="search" aria-label="Anfragen filtern" onsubmit="return false">
@@ -254,6 +260,7 @@
         <button type="button" class="btn-prim" id="w-erledigt-btn" disabled>Als erledigt markieren</button>
         <button type="button" class="btn-text" id="w-offen-btn" hidden>Als offen markieren</button>
       </div>
+      <div id="w-detail-oben"></div>
       <div class="tabelle-wrap" id="w-liste"></div>
     </section>
 
@@ -294,7 +301,7 @@
       <h3>Listen als CSV (für Excel)</h3>
       <p>Die Dateien verwenden Semikolon als Trennzeichen und UTF-8 – Excel öffnet sie per Doppelklick mit korrekten Umlauten.</p>
       <div class="leiste" style="margin-bottom:1.5rem">
-        <button type="button" class="btn-sek" data-export="anfragen-filter">Anfragen (Filter aus dem Eingang)</button>
+        <button type="button" class="btn-sek" data-export="anfragen-filter">Anfragen (aktuelle Filter unter „Anfragen“)</button>
         <button type="button" class="btn-sek" data-export="anfragen-alle">Alle geladenen Anfragen</button>
         <button type="button" class="btn-sek" data-export="posts-monat">Posts (Kalendermonat mit Filter)</button>
         <button type="button" class="btn-sek" data-export="posts-alle">Alle geladenen Posts</button>
@@ -510,7 +517,8 @@
     view: "uebersicht", sort: { key: "dringlichkeit", dir: 1 },
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
     sdDraft: null, sdBase: null, sdDirty: false,
-    detail: null, postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
+    detail: null, detailOrt: "eingang", // Details stehen im Eingang oder in der Werbemittel-Arbeitsliste
+    postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
     eSem: null, // Semester im Eingang oder "alle" (Start: aktuelles Semester)
     // Status-Reiter im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen); Start: zuletzt gewählter, sonst „Offen“
     eStatus: ["", "_offen"].concat(WP.ANFRAGE_STATUS).includes(GEMERKT.status) ? GEMERKT.status : "_offen",
@@ -828,8 +836,9 @@
     if (detailOffen()) setTimeout(detailPosition, 0);
     // Der Detailbereich wird beim Neuaufbau der Tabelle nicht zerstört: vorher herausnehmen,
     // danach unter die Zeile der geöffneten Anfrage hängen (Eingaben und Fokus bleiben erhalten).
-    const det = $("#e-detail"), fokusDetail = det.contains(document.activeElement) ? document.activeElement : null;
-    $("#e-detail-oben").appendChild(det);
+    const hier = S.detailOrt === "eingang"; // stehen die Details gerade in der Werbemittel-Liste, bleiben sie dort
+    const det = $("#e-detail"), fokusDetail = hier && det.contains(document.activeElement) ? document.activeElement : null;
+    if (hier) $("#e-detail-oben").appendChild(det);
     keepFocus(() => {
       renderEingangFilter();
       $("#e-treffer").textContent = `${list.length} ${list.length === 1 ? "Anfrage" : "Anfragen"} angezeigt (von ${S.anfragen.length} geladenen). Sortiert nach ${SORT_LABEL[S.sort.key]}, ${S.sort.dir > 0 ? "aufsteigend" : "absteigend"}.`;
@@ -844,11 +853,11 @@
           const semKopf = S.eSem === "alle" && (i === 0 || list[i - 1].semester !== a.semester)
             ? html`<tr class="sem-kopf"><th colspan="6" scope="colgroup">Semester ${a.semester} <small>· ${list.filter((x) => x.semester === a.semester).length} Anfragen</small></th></tr>` : "";
           const r = rueckOf(a), st = mkStatusOf(a), fb = WP.fbStatus(a), neu = isNeu(a), ge = isGeaendert(a), n = postsOf(a).length;
-          const um = WP.wmUmsetzung(a, r), aktiv = S.detail && S.detail.id === a.id, op = fb ? offenePostsOf(a).length : 0;
+          const um = WP.wmUmsetzung(a, r), aktiv = hier && S.detail && S.detail.id === a.id, op = fb ? offenePostsOf(a).length : 0;
           const optionen = WP.MK_STATUS.includes(st) ? WP.MK_STATUS : WP.MK_STATUS.concat([st]); // alter Wert bleibt wählbar
           return html`${semKopf}<tr class="${(neu || ge) && !fb ? "hervor" : ""} ${fb ? "gestoppt" : ""} ${!fb && ["abgeschlossen", "keine Kapazität"].includes(st) ? "st-erledigt" : ""} ${aktiv ? "aktiv" : ""}">
             <td class="fb fb-${WP.app.farbe(a.fachbereich)} e-anfrage">
-              <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" aria-expanded="${!!aktiv}" ${aktiv ? 'aria-current="true" aria-controls="e-detail"' : ""}>${a.titel}</button>
+              <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" aria-expanded="${String(!!aktiv)}" ${aktiv ? html`aria-current="true" aria-controls="e-detail"` : ""}>${a.titel}</button>
               <div class="e-meta">${a.fachbereich}${a.kursnummern && a.kursnummern.length ? ` · ${a.kursnummern.join(", ")}` : ""}${n ? ` · ${n} ${n === 1 ? "Post" : "Posts"}` : ""}</div>
               ${(() => { const z = zuletzt(a); return z ? html`<div class="e-meta">zuletzt: ${z.von || "?"} · ${relZeit(z.am)}</div>` : ""; })()}
               ${isDringend(a) || neu || ge ? html`<div class="e-marken">
@@ -877,7 +886,7 @@
       </table>`) : String(html`<p class="info-box">Keine Anfragen für diese Filter gefunden.</p>`);
     });
     const platz = $("#e-detail-platz");
-    if (platz && !det.hidden) platz.appendChild(det);
+    if (hier && platz && !det.hidden) platz.appendChild(det);
     if (fokusDetail && document.activeElement !== fokusDetail) fokusDetail.focus({ preventScroll: true });
   }
 
@@ -893,7 +902,7 @@
   function kuerzelListe() {
     WP.ui.alert({ title: "Tastaturkürzel", text: [
       "N – neuen Post anlegen",
-      "/ – zur Suche im Eingang springen",
+      "/ – zur Suche unter „Anfragen“ springen",
       "J – nächste Anfrage öffnen · K – vorherige Anfrage öffnen",
       "Esc – Details der Anfrage schließen",
       "? – diese Liste anzeigen",
@@ -919,8 +928,8 @@
       if (S.view !== "eingang") navigiere("eingang");
       $("#e-suche").focus();
     }
-    else if (k === "j" || k === "J") { e.preventDefault(); blaettern(1); }
-    else if (k === "k" || k === "K") { e.preventDefault(); blaettern(-1); }
+    else if (k === "j" || k === "J") { e.preventDefault(); blaettern(1, ["eingang", "werbemittel"].includes(S.view) ? S.view : null); }
+    else if (k === "k" || k === "K") { e.preventDefault(); blaettern(-1, ["eingang", "werbemittel"].includes(S.view) ? S.view : null); }
     else if (k === "?") { e.preventDefault(); kuerzelListe(); }
   });
 
@@ -955,9 +964,10 @@
     const name = S.wmAuswahl;
     const zeilen = [];
     for (const a of S.anfragen) {
-      if (!isAktiv(a)) continue;
+      const offenHier = wAktiv(a); // Details offen: Zeile nicht unter den Händen verschwinden lassen
+      if (!isAktiv(a) && !offenHier) continue;
       const x = WP.wmUmsetzung(a, rueckOf(a)).liste.find((e) => e.name === name);
-      if (x && (zeigeErledigte || !x.erledigt)) zeilen.push({ a, x });
+      if (x && (zeigeErledigte || !x.erledigt || offenHier)) zeilen.push({ a, x });
     }
     const mitPosts = !!name && WP.wmPosts(name);
     if (S.wmSort.key === "posts" && !mitPosts) S.wmSort = { key: "dringlichkeit", dir: 1 };
@@ -970,9 +980,14 @@
     const sichtbar = new Set(zeilen.map((z) => z.a.id));
     [...S.wmSel].forEach((id) => { if (!sichtbar.has(id)) S.wmSel.delete(id); });
     S.wmZeilen = zeilen;
+    // Details der Anfrage direkt unter ihrer Zeile – wie im Eingang, ohne den Reiter zu wechseln
+    const hier = S.detailOrt === "werbemittel";
+    if (hier && detailOffen()) setTimeout(detailPosition, 0);
+    const det = $("#e-detail"), fokusDetail = hier && det.contains(document.activeElement) ? document.activeElement : null;
+    if (hier) $("#w-detail-oben").appendChild(det);
     keepFocus(() => {
       $("#w-auswahl").innerHTML = String(html`${[...namen.entries()].map(([n, z]) => html`
-        <button type="button" class="w-knopf" aria-pressed="${n === name}" data-wm="${n}" data-fokus="wm-${n}">
+        <button type="button" class="w-knopf" aria-pressed="${String(n === name)}" data-wm="${n}" data-fokus="wm-${n}">
           ${WP.symbol(WP.wmSymbol(n), "sym-gross")}<span>${n}</span> <span class="st-zahl">${z}<span class="sr"> offen</span></span></button>`)}`);
       $("#w-treffer").textContent = name ? `${name}: ${offenZahl} offen${zeigeErledigte ? `, ${zeilen.length - offenZahl} erledigt` : ""}. Sortiert nach ${WM_SORT_LABEL[S.wmSort.key]}, ${S.wmSort.dir > 0 ? "aufsteigend" : "absteigend"}.` : "Keine aktiven Anfragen.";
       $("#w-aktionen").hidden = !zeilen.length;
@@ -983,11 +998,11 @@
           <th scope="col" class="w-check"><input type="checkbox" id="w-alle" data-fokus="w-alle"><label for="w-alle" class="sr">Alle auswählen</label></th>
           ${th("titel", "Anfrage", "", S.wmSort, "wsort")}${th("fachbereich", "Fachbereich", "", S.wmSort, "wsort")}${th("kursbeginn", "Kursbeginn", "", S.wmSort, "wsort")}${th("hinweise", "Hinweise", "", S.wmSort, "wsort")}${mitPosts ? th("posts", "Posts", "", S.wmSort, "wsort") : ""}${th("umsetzung", name, "", S.wmSort, "wsort")}</tr></thead>
         <tbody>${zeilen.map(({ a, x }, i) => html`${gegliedert && (i === 0 || faelligkeit(zeilen[i - 1].a) !== faelligkeit(a))
-          ? html`<tr class="faellig-kopf"><th colspan="${mitPosts ? 7 : 6}" scope="colgroup">${FAELLIG_TEXT[faelligkeit(a)]()} <small>· ${zeilen.filter((z) => faelligkeit(z.a) === faelligkeit(a)).length}</small></th></tr>` : ""}<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""}">
+          ? html`<tr class="faellig-kopf"><th colspan="${mitPosts ? 7 : 6}" scope="colgroup">${FAELLIG_TEXT[faelligkeit(a)]()} <small>· ${zeilen.filter((z) => faelligkeit(z.a) === faelligkeit(a)).length}</small></th></tr>` : ""}<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""} ${wAktiv(a) ? "aktiv" : ""}">
           <td class="w-check"><input type="checkbox" id="w-cb-${a.id}" data-w-sel="${a.id}" data-fokus="wcb-${a.id}" ${S.wmSel.has(a.id) ? "checked" : ""}>
             <label for="w-cb-${a.id}" class="sr">„${a.titel}“ auswählen</label></td>
           <td class="fb fb-${WP.app.farbe(a.fachbereich)}">
-            <button type="button" class="titel-knopf" data-w-open="${a.id}" data-fokus="wo-${a.id}">${a.titel}</button>
+            <button type="button" class="titel-knopf" data-w-open="${a.id}" data-fokus="wo-${a.id}" aria-expanded="${String(wAktiv(a))}" ${wAktiv(a) ? html`aria-current="true" aria-controls="e-detail"` : ""}>${a.titel}</button>
             ${a.kursnummern && a.kursnummern.length ? html`<div class="e-meta">${a.kursnummern.join(", ")}</div>` : ""}</td>
           <td>${a.fachbereich}</td>
           <td class="e-nowrap">${terminText(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
@@ -997,11 +1012,16 @@
             ? html`<span class="wm-chip erledigt"><span class="wm-ok" aria-hidden="true">✓</span>erledigt</span><div class="e-meta">${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}</div>`
             : html`<span class="gedimmt">offen</span>`}
             <div class="e-meta">${x.gewuenscht ? "gewünscht" : "Standardwerbung"}</div></td>
-        </tr>`)}</tbody></table>`)
+        </tr>${wAktiv(a) ? html`<tr class="e-detail-zeile"><td colspan="${mitPosts ? 7 : 6}" id="w-detail-platz"></td></tr>` : ""}`)}</tbody></table>`)
         : String(html`<div class="leer"><p class="leer-titel">${name ? `Alles erledigt: kein offenes „${name}“.` : "Keine aktiven Anfragen."}</p></div>`);
     });
+    // Ist die Zeile nicht (mehr) sichtbar, bleiben die Details über der Liste stehen
+    const platz = $("#w-detail-platz");
+    if (hier && platz && !det.hidden) platz.appendChild(det);
+    if (fokusDetail && document.activeElement !== fokusDetail) fokusDetail.focus({ preventScroll: true });
     wAktionenAktualisieren();
   }
+  const wAktiv = (a) => S.detailOrt === "werbemittel" && detailOffen() && S.detail.id === a.id;
   /** Fälligkeitsgruppe der Arbeitsliste nach Kursbeginn: 0 = innerhalb der Frist „dringend“, 1 = nächste 6 Wochen,
       2 = später, 3 = ohne Datum, 4 = Kurs hat schon begonnen */
   function faelligkeit(a) {
@@ -1085,7 +1105,7 @@
     const sm = e.target.closest("[data-w-sm]");
     if (sm) { const a = S.anfragen.find((x) => x.id === sm.dataset.wSm); if (a) planFromAnfrage(a); return; }
     const o = e.target.closest("[data-w-open]");
-    if (o) { const a = S.anfragen.find((x) => x.id === o.dataset.wOpen); if (a) openDetail(a); }
+    if (o) { const a = S.anfragen.find((x) => x.id === o.dataset.wOpen); if (a) { if (wAktiv(a)) closeDetail(); else openDetail(a, false, "werbemittel"); } }
   });
   // Häkchen wählen nur aus – gespeichert wird erst mit dem Knopf
   $("#w-liste").addEventListener("change", (e) => {
@@ -1103,14 +1123,19 @@
   /* =============================================================
      Übersicht
      ============================================================= */
-  /** Offene Werbemittel über alle aktiven Anfragen: Map Name → Anzahl */
+  /** Offene Werbemittel über alle aktiven Anfragen: [Name, Anzahl, davon dringend] */
   function offeneWerbemittel() {
-    const m = new Map();
+    const m = new Map(), dr = new Map();
     for (const a of S.anfragen) {
       if (!isAktiv(a)) continue;
-      for (const x of WP.wmUmsetzung(a, rueckOf(a)).liste) if (!x.erledigt) m.set(x.name, (m.get(x.name) || 0) + 1);
+      const eilt = isDringend(a);
+      for (const x of WP.wmUmsetzung(a, rueckOf(a)).liste) {
+        if (x.erledigt) continue;
+        m.set(x.name, (m.get(x.name) || 0) + 1);
+        if (eilt) dr.set(x.name, (dr.get(x.name) || 0) + 1);
+      }
     }
-    return [...m.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    return [...m.entries()].map(([k, n]) => [k, n, dr.get(k) || 0]).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   }
   function postsNaechsteTage(n) {
     const von = WP.today(), bis = WP.addDays(von, n - 1);
@@ -1165,18 +1190,44 @@
   // Beim ersten Besuch offen, danach geschlossen (bis jemand sie wieder aufklappt)
   (function () { const z = WP.ls.get(HILFE_KEY); hilfeZeigen(z === null || z === "1"); if (z === null) WP.ls.set(HILFE_KEY, "0"); })();
 
+  /* ---------- Schritt ③ ein- und ausklappen (standardmäßig zu, pro PC gemerkt) ---------- */
+  const ABSCHLUSS_KEY = "wp_uebersicht_abschluss";
+  let abschlussAuf = WP.ls.get(ABSCHLUSS_KEY) === "1", abschlussZahl = 0;
+  function abschlussZeigen() {
+    $("#ue-s3-klapp").setAttribute("aria-expanded", String(abschlussAuf));
+    $("#ue-s3-klapp-text").textContent = abschlussAuf ? "Ausblenden" : `Anzeigen (${abschlussZahl})`;
+    $("#ue-s3").hidden = !abschlussAuf;
+    $("#ue-s3-warn").hidden = abschlussAuf || !$("#ue-s3-warn").textContent;
+  }
+  $("#ue-s3-klapp").addEventListener("click", () => {
+    abschlussAuf = !abschlussAuf; WP.ls.set(ABSCHLUSS_KEY, abschlussAuf ? "1" : "0"); abschlussZeigen();
+  });
   /** Abschnittskopf innerhalb eines Schritts: Titel + Anzahl, Erklärzeile, Aktion rechts */
   const unterKopf = ({ titel, zahl, hinweis, aktion, warn }) => html`<div class="ue-sub${warn ? " ue-sub-warn" : ""}">
       <h4>${warn ? html`<span class="ue-sub-icon" aria-hidden="true">⚠</span>` : ""}${titel} <span class="ue-anzahl">${zahl}</span></h4>
       ${hinweis ? html`<p class="ue-sub-hinweis">${hinweis}</p>` : ""}
       ${aktion ? html`<div class="ue-sub-aktion">${aktion}</div>` : ""}</div>`;
   /** Einheitliche Listenzeile: [Datum] | Titel + graue Zusatzzeile | Status und Knöpfe */
-  const zeile = ({ datum, haupt, meta, rechts, klasse }) => html`<li class="ue-zeile${datum != null ? " mit-datum" : ""}${klasse ? ` ${klasse}` : ""}">
+  const zeile = ({ datum, haupt, meta, rechts, klasse, fach }) => html`<li class="ue-zeile${datum != null ? " mit-datum" : ""}${klasse ? ` ${klasse}` : ""}${fach !== undefined ? ` mit-fb${fach ? ` fb-${WP.app.farbe(fach)}` : ""}` : ""}">
       ${datum != null ? html`<span class="ue-datum">${datum}</span>` : ""}
       <div class="ue-haupt">${haupt}${meta ? html`<div class="ue-meta">${meta}</div>` : ""}</div>
       ${rechts ? html`<div class="ue-rechts">${rechts}</div>` : ""}</li>`;
+  /** Kursbeginn als Datumsspalte (wie bei den Posts): Wochentag + Datum, bei Zeitraum „bis …“ darunter */
+  const beginnSpalte = (a) => html`<span class="sr">Kursbeginn </span>${a.kursbeginnVon
+    ? html`${WP.fmtDateWd(a.kursbeginnVon)}${a.kursbeginnBis ? html`<span class="ue-zeit">bis ${WP.fmtDate(a.kursbeginnBis)}</span>` : ""}`
+    : a.kursbeginnBis ? html`${WP.fmtDateWd(a.kursbeginnBis)}<span class="ue-zeit">spätestens</span>` : html`<span class="ue-zeit">ohne Datum</span>`}`;
+  /** Zusatzzeile mit dem Hinweis zum Termin (z. B. „ca. Mitte März“) */
+  const mitNotiz = (a, text) => (a.terminNotiz ? `${text} · ${a.terminNotiz}` : text);
+  /** Werbemittel-Fortschritt als schmaler Balken (Text „2/5“ steht daneben) */
+  const balken = (um) => html`<div class="mini-balken" aria-hidden="true"><span style="width:${um.gesamt ? Math.round(100 * um.fertig / um.gesamt) : 0}%"></span></div>`;
+  const anfrageVonPost = (p) => (p.anfrageId && S.anfragen.find((x) => x.id === p.anfrageId)) || null;
+  /** „Zuletzt bearbeitet“: Was seit dem letzten Besuch dazukam, bekommt „★ Neu“ (Zeitpunkt pro PC gemerkt) */
+  const BESUCH_KEY = "wp_letzter_besuch_marketing";
+  const VORHER_BESUCH = WP.ls.get(BESUCH_KEY);
+  let besuchGemerkt = false;
   function renderUebersicht() {
     const heute = WP.today();
+    if (!besuchGemerkt) { WP.ls.set(BESUCH_KEY, new Date().toISOString()); besuchGemerkt = true; }
     $("#ue-datum").textContent = `${WP.fmtDateLong(heute)} · Hallo ${WP.user.name()}!`;
     const neu = S.anfragen.filter(isNeu), ge = S.anfragen.filter((a) => isGeaendert(a) && !WP.fbStatus(a)), dr = S.anfragen.filter(isDringend);
     const gestoppt = S.anfragen.filter(isGestopptNeu);
@@ -1187,17 +1238,35 @@
     // Kurs hat schon begonnen, Anfrage ist aber noch offen (und nicht schon oben unter „alle Werbemittel erledigt“)
     const begonnen = S.anfragen.filter((a) => isAktiv(a) && !isGeaendert(a) && !fertig.includes(a) && (a.kursbeginnBis || a.kursbeginnVon) && (a.kursbeginnBis || a.kursbeginnVon) < heute)
       .sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
+    const zuSichten = neu.length + ge.length + gestoppt.length; // = zuSichtenZahl() (Fenstertitel)
+    const wmZahl = wm.reduce((n, [, k]) => n + k, 0);
+    const zahl3 = fertig.length + alt.length + stoppPosts.length + begonnen.length;
+    const leer = { 1: !zuSichten, 2: !dr.length && !wm.length, 3: !zahl3 };
+    const jetzt = [1, 2, 3].find((nr) => !leer[nr]) || 0; // erster Schritt mit Aufgaben
     const zahlKnopf = (key, zahl, text, extra) => html`<button type="button" class="ue-zahlknopf ${extra || ""}" data-ue="${key}" data-fokus="ue-${key}"><strong>${zahl}</strong> ${text}</button>`;
     /** Schritt ohne Aufgaben: auf eine graue Kopfzeile einklappen (statt grüner Erfolgsbox) */
     const ruhig = (nr, leer, text) => {
       const sec = $(`#ue-s${nr}`).closest(".ue-schritt"), hinweis = $(`#ue-s${nr}-nichts`);
       sec.classList.toggle("ruhig", leer);
+      sec.classList.toggle("jetzt", nr === jetzt);
+      sec.querySelector(".ue-schritt-kopf > .f-nr").textContent = leer ? "✓" : String(nr);
+      sec.querySelector("[data-jetzt]").textContent = nr === jetzt ? " – hier weitermachen" : "";
       hinweis.hidden = !leer;
       hinweis.textContent = leer ? `Nichts zu tun – ${text}` : "";
     };
     keepFocus(() => {
+      // Ablaufleiste: ① → ② → ③ mit Stand, Klick springt zum Schritt
+      const ablauf = [
+        { nr: 1, name: "Sichten", stand: html`${zuSichten} zu sichten` },
+        { nr: 2, name: "Umsetzen", stand: html`${dr.length ? html`<span class="ue-ablauf-warn"><span aria-hidden="true">⚠ </span>${dr.length} dringend</span> · ` : ""}${wmZahl} Werbemittel offen` },
+        { nr: 3, name: "Abschließen", stand: html`${zahl3} offen` },
+      ];
+      $("#ue-ablauf").innerHTML = String(html`${ablauf.map((s) => html`<li class="${leer[s.nr] ? "ruhig" : ""}${s.nr === jetzt ? " jetzt" : ""}">
+        <button type="button" class="ue-ablauf-knopf" data-ue-sprung="${s.nr}" data-fokus="ue-sprung-${s.nr}" ${s.nr === jetzt ? html`aria-current="step"` : ""}>
+          <span class="f-nr" aria-hidden="true">${leer[s.nr] ? "✓" : s.nr}</span>
+          <span><span class="sr">Schritt ${s.nr}: </span><strong>${s.name}</strong><span class="ue-ablauf-stand">${leer[s.nr] ? "nichts zu tun" : s.stand}</span></span>
+        </button></li>`)}`);
       // ① Sichten
-      const zuSichten = neu.length + ge.length + gestoppt.length; // = zuSichtenZahl() (Fenstertitel)
       $("#ue-sichten").disabled = !zuSichten;
       ruhig(1, !zuSichten, "alles gesichtet.");
       $("#ue-s1").innerHTML = String(zuSichten ? html`<div class="ue-zahlen">
@@ -1207,43 +1276,47 @@
         : "");
       // ② Umsetzen
       const drSort = dr.slice().sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
-      ruhig(2, !drSort.length && !wm.length, "alle Werbemittel sind erledigt.");
+      ruhig(2, leer[2], "alle Werbemittel sind erledigt.");
       $("#ue-s2").innerHTML = String(html`
         ${drSort.length ? html`${unterKopf({ titel: "Dringend", zahl: drSort.length, warn: true,
             hinweis: `Kursbeginn in höchstens ${dringendTage()} Tagen, noch nicht eingeplant`,
-            aktion: html`<button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Im Eingang anzeigen <span aria-hidden="true">›</span><span class="sr"> (alle dringenden)</span></button>` })}
-          <ul class="ue-liste ue-gruppe">${drSort.slice(0, 6).map((a) => zeile({ klasse: "dringend",
+            aktion: html`<button type="button" class="btn-text" data-ue="dringend" data-fokus="ue-dringend-alle">Unter „Anfragen“ anzeigen <span aria-hidden="true">›</span><span class="sr"> (alle dringenden)</span></button>` })}
+          <ul class="ue-liste ue-gruppe">${drSort.slice(0, 6).map((a) => zeile({ klasse: "dringend", datum: beginnSpalte(a), fach: a.fachbereich,
             haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ued-${a.id}">${a.titel}</button>`,
-            meta: `${a.fachbereich} · Kursbeginn ${WP.fmtDateWd(a.kursbeginnVon)}`,
+            meta: mitNotiz(a, a.fachbereich),
             rechts: html`<span class="ue-frist">${tageText(a)}</span> ${WP.badge(statusOf(a))}` }))}</ul>
-          ${drSort.length > 6 ? html`<p class="klein gedimmt ue-mehr">… und ${drSort.length - 6} weitere.</p>` : ""}` : ""}
-        ${wm.length ? html`${unterKopf({ titel: "Offene Werbemittel", zahl: wm.reduce((n, [, k]) => n + k, 0), hinweis: "Klick auf ein Werbemittel zeigt alle offenen Anfragen dazu" })}
-          <ul class="ue-wm-liste">${wm.map(([name, n]) => html`
-          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken</span></span></button></li>`)}</ul>`
+          ${drSort.length > 6 ? html`<p class="ue-mehr"><button type="button" class="btn-link" data-ue="dringend" data-fokus="ue-dringend-mehr">… und ${drSort.length - 6} weitere unter „Anfragen“ anzeigen</button></p>` : ""}` : ""}
+        ${wm.length ? html`${unterKopf({ titel: "Offene Werbemittel", zahl: wmZahl, hinweis: "Klick auf ein Werbemittel zeigt alle offenen Anfragen dazu" })}
+          <ul class="ue-wm-liste">${wm.map(([name, n, nDr]) => html`
+          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken${nDr ? "," : ""}</span>${nDr ? html`<span class="ue-wm-dringend"><span aria-hidden="true">⚠ </span>davon ${nDr} dringend</span>` : ""}</span></button></li>`)}</ul>`
           : ""}`);
       // ③ Abschließen
       const abschlussKnopf = (a, pre) => html`<button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="${pre}-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button>`;
       $("#ue-s3").innerHTML = String(fertig.length || alt.length || stoppPosts.length || begonnen.length ? html`
         ${stoppPosts.length ? html`${unterKopf({ titel: "Geplante Posts zu gestoppten Kursen", zahl: stoppPosts.length, warn: true, hinweis: "Auf „entfällt“ setzen oder umplanen" })}
-          <ul class="ue-liste ue-gruppe">${stoppPosts.map(({ p, a }) => zeile({ datum: WP.fmtDateWd(p.datum),
+          <ul class="ue-liste ue-gruppe">${stoppPosts.map(({ p, a }) => zeile({ datum: WP.fmtDateWd(p.datum), fach: a.fachbereich,
             haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="ues-${p.id}">${p.thema}</button>`,
             meta: p.thema === a.titel ? a.fachbereich : `Kurs: ${a.titel}`,
             rechts: html`${WP.badge(WP.fbStatus(a))} ${schnellKnopf(p)}` }))}</ul>` : ""}
         ${fertig.length ? html`${unterKopf({ titel: "Alle Werbemittel erledigt", zahl: fertig.length, hinweis: "Noch nicht abgeschlossen" })}
-          <ul class="ue-liste ue-gruppe">${fertig.map((a) => zeile({
+          <ul class="ue-liste ue-gruppe">${fertig.map((a) => zeile({ datum: beginnSpalte(a), fach: a.fachbereich,
             haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uef-${a.id}">${a.titel}</button>`,
-            meta: a.fachbereich, rechts: html`${WP.badge(statusOf(a))} ${abschlussKnopf(a, "uea")}` }))}</ul>` : ""}
+            meta: mitNotiz(a, a.fachbereich), rechts: html`${WP.badge(statusOf(a))} ${abschlussKnopf(a, "uea")}` }))}</ul>` : ""}
         ${begonnen.length ? html`${unterKopf({ titel: "Kurs hat bereits begonnen", zahl: begonnen.length, hinweis: "Noch nicht abgeschlossen" })}
-          <ul class="ue-liste ue-gruppe">${begonnen.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return zeile({
+          <ul class="ue-liste ue-gruppe">${begonnen.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return zeile({ datum: beginnSpalte(a), fach: a.fachbereich,
             haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="ueb-${a.id}">${a.titel}</button>`,
-            meta: `${a.fachbereich} · Kursbeginn ${terminText(a)} · ${um.fertig}/${um.gesamt} Werbemittel erledigt`,
+            meta: html`${mitNotiz(a, a.fachbereich)} · ${um.fertig}/${um.gesamt} Werbemittel erledigt${balken(um)}`,
             rechts: html`${WP.badge(statusOf(a))} ${abschlussKnopf(a, "ueba")}` }); })}</ul>` : ""}
         ${alt.length ? html`${unterKopf({ titel: "Vergangene Posts, noch nicht abgehakt", zahl: alt.length, hinweis: "Auf „veröffentlicht“ oder „entfällt“ setzen" })}
-          <ul class="ue-liste ue-gruppe">${alt.map((p) => zeile({ datum: WP.fmtDateWd(p.datum),
+          <ul class="ue-liste ue-gruppe">${alt.map((p) => zeile({ datum: WP.fmtDateWd(p.datum), fach: (anfrageVonPost(p) || {}).fachbereich || "",
             haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uepa-${p.id}">${p.thema}</button>`,
             meta: WP.joinList(p.kanaele), rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }))}</ul>` : ""}`
         : "");
-      ruhig(3, !fertig.length && !alt.length && !stoppPosts.length && !begonnen.length, "nichts liegen geblieben.");
+      ruhig(3, leer[3], "nichts liegen geblieben.");
+      // Zugeklappt bleibt Wichtiges sichtbar: geplante Posts zu gestoppten Kursen als Hinweis im Kopf
+      abschlussZahl = zahl3;
+      $("#ue-s3-warn").textContent = stoppPosts.length ? `⚠ ${stoppPosts.length} geplante${stoppPosts.length === 1 ? "r Post" : " Posts"} zu gestoppten Kursen – bitte prüfen` : "";
+      abschlussZeigen();
       // Kurse der nächsten 14 Tage – nur zur Übersicht; Klick auf den Namen öffnet die Anfrage im Eingang
       const bis14 = WP.addDays(heute, 14); // kalendarisch, auch über die Zeitumstellung hinweg
       const kurse = S.anfragen.filter((a) => a.kursbeginnVon && a.kursbeginnVon >= heute && a.kursbeginnVon <= bis14)
@@ -1252,22 +1325,26 @@
       $("#ue-kurse").innerHTML = kurse.length ? String(html`<div class="tabelle-wrap"><table class="tabelle ue-kurse">
           <caption class="sr">Kurse, die in den nächsten 14 Tagen beginnen</caption>
           <thead><tr><th scope="col">Kursbeginn</th><th scope="col">Kurs</th><th scope="col">Fachbereich</th><th scope="col">Status</th><th scope="col">Werbemittel</th></tr></thead>
-          <tbody>${kurse.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<tr class="${WP.fbStatus(a) ? "gestoppt" : isDringend(a) ? "dringend" : ""}">
+          <tbody>${kurse.map((a) => { const um = WP.wmUmsetzung(a, rueckOf(a)); return html`<tr class="${WP.fbStatus(a) ? "gestoppt" : isDringend(a) ? "dringend" : ["abgeschlossen", "keine Kapazität"].includes(statusOf(a)) ? "st-erledigt" : ""}">
             <td class="e-nowrap">${WP.fmtDateWd(a.kursbeginnVon)} <span class="gedimmt klein">(${tageText(a)})</span></td>
             <td class="fb fb-${WP.app.farbe(a.fachbereich)}"><button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uek-${a.id}">${a.titel}</button></td>
             <td>${a.fachbereich}</td>
             <td>${WP.fbStatus(a)
               ? html`<span class="fb-stopp">${WP.badge(WP.fbStatus(a))}</span>`
               : html`${WP.badge(statusOf(a))} ${isDringend(a) ? html`<span class="ue-frist"><span aria-hidden="true">⚠ </span>dringend</span>` : ""}`}</td>
-            <td class="e-nowrap">${WP.fbStatus(a) ? html`<span aria-hidden="true">–</span><span class="sr">entfällt</span>` : `${um.fertig}/${um.gesamt} erledigt`}</td></tr>`; })}</tbody>
+            <td class="e-nowrap">${WP.fbStatus(a) ? html`<span aria-hidden="true">–</span><span class="sr">entfällt</span>` : html`${um.fertig}/${um.gesamt} erledigt${balken(um)}`}</td></tr>`; })}</tbody>
         </table></div>`)
         : String(html`<p class="gedimmt">In den nächsten 14 Tagen beginnen keine Kurse mit Werbeanfrage.</p>`);
       // Posts der nächsten 7 Tage
       $("#ue-posts-zahl").innerHTML = String(html`${woche.length}<span class="sr"> ${woche.length === 1 ? "Post" : "Posts"}</span>`);
-      $("#ue-posts").innerHTML = woche.length ? String(html`<ul class="ue-liste">${woche.map((p) => zeile({
-          datum: html`${WP.fmtDateWd(p.datum)}${p.uhrzeit ? html`<span class="ue-zeit">${p.uhrzeit} Uhr</span>` : ""}`,
+      // nach Tagen gegliedert: Heute · Morgen · Wochentag – in der Zeile nur noch die Uhrzeit
+      const morgen = WP.addDays(heute, 1);
+      const postTage = [...new Set(woche.map((p) => p.datum))];
+      $("#ue-posts").innerHTML = woche.length ? String(html`${postTage.map((d) => html`<h4 class="ue-tag-h${d === heute ? " heute" : ""}">${d === heute ? "Heute" : d === morgen ? "Morgen" : WP.fmtDateWd(d)}${d === heute || d === morgen ? html`<span class="ue-tag-datum"> · ${WP.fmtDateWd(d)}</span>` : ""}</h4>
+        <ul class="ue-liste">${woche.filter((p) => p.datum === d).map((p) => { const a = anfrageVonPost(p); return zeile({ klasse: "mit-zeit", fach: a ? a.fachbereich : "",
+          datum: p.uhrzeit ? `${p.uhrzeit} Uhr` : "",
           haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="uep-${p.id}">${p.thema}</button>`,
-          meta: WP.joinList(p.kanaele), rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }))}</ul>`)
+          meta: html`${WP.joinList(p.kanaele)}${a ? html`<span class="sr">, Fachbereich ${a.fachbereich}</span>` : ""}`, rechts: html`${WP.badge(p.status || "Idee")} ${schnellKnopf(p)}` }); })}</ul>`)}`)
         : String(html`<p class="gedimmt">In den nächsten 7 Tagen sind keine Posts geplant.</p>`);
       // Zuletzt bearbeitet
       // nach Tagen gegliedert: Heute · Gestern · Früher – in den Zeilen dann nur Uhrzeit bzw. Datum
@@ -1278,7 +1355,8 @@
       $("#ue-team").innerHTML = team.length ? String(html`${tage.map(([t, l]) => html`<h4 class="ue-tag-h">${t}</h4>
         <ul class="ue-liste">${l.map((ev) => zeile({
           haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${ev.i}">${ev.text}</button>`,
-          meta: html`<strong>${ev.von || "?"}</strong> · ${t === "Früher" ? WP.fmtTs(ev.am) : `${WP.fmtTime(new Date(ev.am))} Uhr`}` }))}</ul>`)}`)
+          meta: html`<strong>${ev.von && ev.von === WP.user.name() ? "du" : ev.von || "?"}</strong> · ${t === "Früher" ? WP.fmtTs(ev.am) : `${WP.fmtTime(new Date(ev.am))} Uhr`}${VORHER_BESUCH && ev.am > VORHER_BESUCH && ev.von !== WP.user.name()
+            ? html` <span class="marke marke-neu"><span aria-hidden="true">★</span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}` }))}</ul>`)}`)
         : String(html`<p class="gedimmt">Noch keine Änderungen.</p>`);
     });
   }
@@ -1334,6 +1412,13 @@
   }
   $("#ue-sichten").addEventListener("click", sichtenStarten);
   $("#v-uebersicht").addEventListener("click", (e) => {
+    const sp = e.target.closest("[data-ue-sprung]");
+    if (sp) { // Ablaufleiste: zum Schritt scrollen, Fokus auf dessen Überschrift
+      if (sp.dataset.ueSprung === "3" && !abschlussAuf) { abschlussAuf = true; abschlussZeigen(); } // Sprung zeigt den Inhalt (nicht gemerkt)
+      const h = $(`#ue-s${sp.dataset.ueSprung}-h`);
+      h.closest(".ue-schritt").scrollIntoView({ block: "start" }); h.focus({ preventScroll: true });
+      return;
+    }
     const k = e.target.closest("[data-ue]");
     if (k) {
       const z = k.dataset.ue;
@@ -1421,18 +1506,37 @@
     if (ok) S.detailDirty = false;
     return ok;
   }
-  async function openDetail(a, zeigeDiff) {
+  /** Liste, durch die „Vorherige/Nächste“ blättert: Eingang (gefiltert) oder Werbemittel-Arbeitsliste */
+  const ortListe = (ort) => (ort === "werbemittel" ? (S.wmZeilen || []).map((z) => z.a) : filteredAnfragen());
+  /** ort: "eingang" (Standard) oder "werbemittel" – dort öffnen sich die Details unter der Zeile der Arbeitsliste */
+  async function openDetail(a, zeigeDiff, ort) {
+    ort = ort === "werbemittel" ? "werbemittel" : "eingang";
     if (detailOffen() && S.detail.id !== a.id && !(await verwerfenOk())) return;
-    if (S.view !== "eingang") navigiere("eingang");
-    S.detail = a; S.detailDirty = false; S.detailIdx = null;
-    renderDetail(a);
+    if (S.view !== ort) navigiere(ort);
+    // Wechselt der Ort, zuerst die alte Liste ohne Details neu aufbauen
+    if (S.detailOrt !== ort) {
+      // Details erst in Sicherheit bringen, sonst verschwinden sie mit der alten Tabelle
+      const alt = S.detailOrt; S.detailOrt = ort;
+      $(ort === "werbemittel" ? "#w-detail-oben" : "#e-detail-oben").appendChild(dDlg);
+      if (alt === "eingang") renderEingang(); else if (S.wmZeilen) renderWerbemittel();
+    }
+    // Dieselbe Anfrage wandert nur in die andere Liste: ungespeicherte Eingaben bleiben stehen
+    const nurUmziehen = detailOffen() && S.detail.id === a.id && S.detailDirty;
+    if (!nurUmziehen) { S.detail = a; S.detailDirty = false; renderDetail(a); }
+    S.detailIdx = null;
     dDlg.hidden = false;
     $("#e-split").classList.add("offen");
-    renderEingang();
+    if (ort === "werbemittel") renderWerbemittel(); else renderEingang();
     detailPosition();
     // Zeile der Anfrage nach oben holen, Details stehen direkt darunter
-    const zeile = $("#e-detail-platz") && $("#e-detail-platz").closest("tr").previousElementSibling;
-    if (zeile) zeile.scrollIntoView({ block: "start" });
+    const pl = $(ort === "werbemittel" ? "#w-detail-platz" : "#e-detail-platz");
+    const zeile = pl && pl.closest("tr").previousElementSibling;
+    // Sanft aufklappen: Details von oben nach unten einblenden, Zeile weich nach oben scrollen
+    // (bei „Bewegung reduzieren“ im Betriebssystem ohne Animation)
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    dDlg.classList.remove("aufklappen"); void dDlg.offsetWidth; dDlg.classList.add("aufklappen");
+    clearTimeout(S.aufklappTimer); S.aufklappTimer = setTimeout(() => dDlg.classList.remove("aufklappen"), 400); // falls „animationend“ ausbleibt (z. B. Tab im Hintergrund)
+    if (zeile) zeile.scrollIntoView({ block: "start", behavior: ruhig ? "auto" : "smooth" });
     const ziel = zeigeDiff ? $("#d-diff-h") : $("#d-h");
     if (ziel) { ziel.focus({ preventScroll: !!zeile }); if (!zeile || zeigeDiff) ziel.scrollIntoView({ block: "nearest" }); }
   }
@@ -1441,14 +1545,15 @@
     const id = S.detail && S.detail.id;
     S.detail = null; dDlg.hidden = true;
     $("#e-split").classList.remove("offen");
-    renderEingang();
-    const t = id && document.querySelector(`[data-fokus="open-${CSS.escape(id)}"]`);
-    if (t) t.focus(); else $("#h-eingang").focus();
+    const wm = S.detailOrt === "werbemittel";
+    if (wm) renderWerbemittel(); else renderEingang();
+    const t = id && document.querySelector(`[data-fokus="${wm ? "wo" : "open"}-${CSS.escape(id)}"]`);
+    if (t) t.focus(); else $(wm ? "#h-werbemittel" : "#h-eingang").focus();
   }
   /** Position in der gefilterten Liste. Fällt die offene Anfrage heraus (z. B. nach „Gesehen“),
       bleibt die letzte Position gemerkt (S.detailIdx): Dort steht jetzt die nächste Anfrage. */
   function detailPosition() {
-    const list = filteredAnfragen(), i = S.detail ? list.findIndex((x) => x.id === S.detail.id) : -1;
+    const list = ortListe(S.detailOrt), i = S.detail ? list.findIndex((x) => x.id === S.detail.id) : -1;
     if (i >= 0) S.detailIdx = i;
     const k = S.detailIdx;
     $("#d-pos").textContent = i >= 0 ? `${i + 1} von ${list.length}` : "nicht mehr in der gefilterten Liste";
@@ -1456,19 +1561,22 @@
     $("#d-nach").disabled = i >= 0 ? i >= list.length - 1 : !list.length || (k != null && k >= list.length);
   }
   /** Nächste (+1) oder vorherige (−1) Anfrage der gefilterten Liste öffnen */
-  async function blaettern(richtung) {
-    const list = filteredAnfragen();
+  async function blaettern(richtung, ort) {
+    ort = ort || (detailOffen() ? S.detailOrt : "eingang");
+    const list = ortListe(ort);
     if (!list.length) return;
     let i = S.detail ? list.findIndex((x) => x.id === S.detail.id) : -1;
     if (i >= 0) i += richtung;
-    else if (S.detailIdx != null) i = richtung > 0 ? S.detailIdx : S.detailIdx - 1; // Nachfolger rückt an die alte Position
+    else if (S.detailIdx != null && ort === S.detailOrt) i = richtung > 0 ? S.detailIdx : S.detailIdx - 1; // Nachfolger rückt an die alte Position
     else i = 0;
     if (i < 0 || i >= list.length) { WP.ui.message({ type: "info", text: richtung > 0 ? "Das war die letzte Anfrage in dieser Liste." : "Das ist die erste Anfrage in dieser Liste." }); return; }
-    await openDetail(list[i]);
+    await openDetail(list[i], false, ort);
   }
   $("#d-vor").addEventListener("click", () => blaettern(-1));
   $("#d-nach").addEventListener("click", () => blaettern(1));
   $("#d-zu").addEventListener("click", () => closeDetail());
+  // Animationsklasse wieder entfernen – sonst liefe sie beim nächsten Neuaufbau der Tabelle erneut
+  dDlg.addEventListener("animationend", (e) => { if (e.target === dDlg) dDlg.classList.remove("aufklappen"); });
   dDlg.addEventListener("keydown", (e) => { if (e.key === "Escape" && !WP.ui.anyDialogOpen()) { e.preventDefault(); closeDetail(); } });
   // Eingaben in Status/Verantwortlich/Kommentar merken (die Abhak-Kacheln speichern sofort)
   dDlg.addEventListener("input", (e) => { if (["d-status", "d-kommentar"].includes(e.target.id)) S.detailDirty = true; });
@@ -1623,7 +1731,7 @@
       if (w === "einplanen" || w === "abgeschlossen") {
         const status = w === "einplanen" ? "eingeplant" : "abgeschlossen";
         // Beim Sichten gleich zur nächsten Anfrage, sonst hier bleiben
-        if (w === "einplanen" && $("#e-sonder").value === "markiert") await speichernUndWeiter(status);
+        if (w === "einplanen" && S.detailOrt === "eingang" && $("#e-sonder").value === "markiert") await speichernUndWeiter(status);
         else { $("#d-status").value = status; if (await speichereDetail()) { renderDetail(S.detail); detailPosition(); $("#d-h").focus(); } }
       }
       return;
@@ -1661,14 +1769,15 @@
   /** Beim Sichten nach „Einplanen“: speichern und zur nächsten Anfrage. Die Reihenfolge wird VOR dem Speichern bestimmt,
       weil eine gesichtete Anfrage aus der Liste „neue und geänderte“ herausfällt. */
   async function speichernUndWeiter(status) {
-    const vorher = filteredAnfragen(), i = vorher.findIndex((x) => x.id === S.detail.id);
+    const ort = S.detailOrt, vorher = ortListe(ort), i = vorher.findIndex((x) => x.id === S.detail.id);
     if (status) $("#d-status").value = status;
     if (!(await speichereDetail())) return;
-    const rest = filteredAnfragen();
+    if (ort === "werbemittel") renderWerbemittel(); // Arbeitsliste nach dem Speichern auffrischen (S.wmZeilen)
+    const rest = ortListe(ort);
     const naechste = vorher.slice(i + 1).find((x) => rest.some((y) => y.id === x.id)) || (i < 0 ? rest[0] : null);
-    if (naechste && naechste.id !== S.detail.id) { await openDetail(naechste); return; }
+    if (naechste && naechste.id !== S.detail.id) { await openDetail(naechste, false, ort); return; }
     renderDetail(S.detail); detailPosition();
-    if ($("#e-sonder").value === "markiert" && !rest.length) WP.ui.success("Alles gesichtet – es gibt keine neuen oder geänderten Anfragen mehr.");
+    if (ort === "eingang" && $("#e-sonder").value === "markiert" && !rest.length) WP.ui.success("Alles gesichtet – es gibt keine neuen oder geänderten Anfragen mehr.");
     else WP.ui.message({ type: "info", text: "Gespeichert – das war die letzte Anfrage in dieser Liste." });
     $("#d-h").focus();
   }
@@ -1880,13 +1989,13 @@
     </button>${schnellKnopf(p)}</div>`;
   }
   // Arbeitsliste: Die Knopfleiste haftet oben – der Tabellenkopf haftet direkt darunter (Höhe als CSS-Variable)
-  new ResizeObserver(() => { $("#w-liste").style.setProperty("--kopf-oben", `${$("#w-aktionen").offsetHeight}px`); }).observe($("#w-aktionen"));
+  new ResizeObserver(() => { $("#v-werbemittel").style.setProperty("--kopf-oben", `${$("#w-aktionen").offsetHeight}px`); }).observe($("#w-aktionen"));
   /* ---------- Post schnell ändern (Status mit einem Klick, verschieben) ---------- */
   const scDlg = $("#dlg-schnell");
   function openSchnell(p) {
     S.schnellPost = p;
     $("#sc-info").innerHTML = String(html`<strong>${p.thema}</strong><br>${WP.fmtDateLong(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""} · jetzt: ${WP.badge(p.status || "Idee")}`);
-    $("#sc-status").innerHTML = String(html`${WP.POST_STATUS.map((s) => html`<button type="button" class="st-tab st-${WP.slug(s)}" data-sc-status="${s}" aria-pressed="${s === (p.status || "Idee")}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[s]}</span>${s}</button>`)}`);
+    $("#sc-status").innerHTML = String(html`${WP.POST_STATUS.map((s) => html`<button type="button" class="st-tab st-${WP.slug(s)}" data-sc-status="${s}" aria-pressed="${String(s === (p.status || "Idee"))}"><span class="badge-icon" aria-hidden="true">${WP.STATUS_ICON[s]}</span>${s}</button>`)}`);
     $("#sc-datum").value = p.datum;
     WP.ui.open(scDlg, scDlg.querySelector('[data-sc-status="veröffentlicht"]'));
   }
@@ -2067,7 +2176,7 @@
     ["werbemittelMarketing", "Standardwerbung", "Erstellt das Marketing bei jeder Anfrage. Im Anfrageformular nur als Info sichtbar, im Detaildialog abhakbar."],
     ["werbemittelGesondert", "Gesondert abgefragte Werbemittel", "Wird im Anfrageformular nur als Info angezeigt."],
     ["kanaele", "Kanäle", "Für Posts und Ideen."],
-    ["prioritaeten", "Prioritäten", "Reihenfolge = Sortierung im Eingang."],
+    ["prioritaeten", "Prioritäten", "Reihenfolge = Sortierung unter „Anfragen“."],
     ["personen", "Marketing-Personen", "Für das Feld „Verantwortlich“."],
     ["personenFachbereiche", "Fachbereichs-Personen", "Namensvorschläge im Werbeanfragen-Tool. Ist die Liste leer, werden die Namen aus bisherigen Anfragen vorgeschlagen."],
     ["textbausteine", "Textbausteine für Rückmeldungen", "Erscheinen als Knöpfe über dem Kommentarfeld. „…“ wird nach dem Einfügen markiert, damit du es gleich überschreiben kannst."],
@@ -2101,7 +2210,7 @@
     return html`
       <section class="panel" aria-labelledby="sd-h-${key}">
         <h3 class="aufklapp-h" id="sd-h-${key}">
-          <button type="button" class="aufklapp" aria-expanded="${offen}" aria-controls="sd-body-${key}" data-a="aufklappen" data-key="${key}" data-fokus="auf-${key}">
+          <button type="button" class="aufklapp" aria-expanded="${String(!!offen)}" aria-controls="sd-body-${key}" data-a="aufklappen" data-key="${key}" data-fokus="auf-${key}">
             <span class="pfeil" aria-hidden="true">▶</span> ${label} <span class="aufklapp-info">${info}</span>
           </button>
         </h3>
@@ -2143,7 +2252,7 @@
         ${sdAbschnitt("einstellungen", "Einstellungen", `„dringend“ ab ${d.einstellungen.dringendTage} Tagen vor Kursbeginn`, html`
           <div class="feld" style="max-width:26rem">
             <label for="sd-dringend">„Dringend“ ab wie vielen Tagen vor Kursbeginn?</label>
-            <span class="hilfe" id="sd-dringend-hilfe">Anfragen, die noch „neu“ (nicht eingeplant) sind und deren Kurs innerhalb dieser Frist beginnt, werden in Übersicht und Eingang als dringend markiert.</span>
+            <span class="hilfe" id="sd-dringend-hilfe">Anfragen, die noch „neu“ (nicht eingeplant) sind und deren Kurs innerhalb dieser Frist beginnt, werden in der Übersicht und unter „Anfragen“ als dringend markiert.</span>
             <input type="number" id="sd-dringend" min="1" max="90" style="max-width:8rem" value="${d.einstellungen.dringendTage}" aria-describedby="sd-dringend-hilfe" data-a="dringend">
           </div>`)}
         ${SD_LISTEN.map(([key, label, hint]) => sdAbschnitt(key, label, sdInfo(d[key]), html`

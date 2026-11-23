@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.7
+   Version: 0.8
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.7", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "0.8", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   // Fußzeile mit Meta-Angaben, Kurzanleitung und „Problem melden“ in beide Tools einsetzen
   document.addEventListener("DOMContentLoaded", () => {
@@ -371,7 +371,7 @@
 
   /** Status-Reiter: Umschaltknöpfe mit Anzahl (aria-pressed) */
   WP.statusTabs = (items, current) => WP.html`${items.map((it) => WP.html`
-    <button type="button" class="st-tab ${it.value && it.value !== "_offen" ? "st-" + WP.slug(it.value) : ""}" aria-pressed="${it.value === current}" data-status="${it.value}" data-fokus="tab-${it.value || "alle"}">
+    <button type="button" class="st-tab ${it.value && it.value !== "_offen" ? "st-" + WP.slug(it.value) : ""}" aria-pressed="${String(it.value === current)}" data-status="${it.value}" data-fokus="tab-${it.value || "alle"}">
       ${it.icon ? WP.html`<span class="badge-icon" aria-hidden="true">${it.icon}</span>` : ""}${it.label} <span class="st-zahl">${it.count}<span class="sr"> ${it.count === 1 ? "Anfrage" : "Anfragen"}</span></span>
     </button>`)}`;
 
