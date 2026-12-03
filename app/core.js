@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 1.0
+   Version: 1.1
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "1.0",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "1.1",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -477,9 +477,10 @@
     const add = (n) => { if (!namen.includes(n)) namen.push(n); };
     WP.app.names("werbemittelMarketing", { aktiv: true }).forEach(add);
     Object.keys(erl).forEach(add);
-    // Fällig: noch offen, Kursbeginn liegt heute oder später, und „Kursbeginn minus Vorlauf“ ist erreicht.
-    // Hat der Kurs schon begonnen, ist die Anfrage ein Fall für „Abschließen“ – dann kein Fälligkeitshinweis mehr.
-    const heute = WP.today(), laeuft = a.kursbeginnVon && a.kursbeginnVon >= heute;
+    // Fällig: noch offen, „Kursbeginn minus Vorlauf“ ist erreicht, und der Kurs hat noch nicht begonnen.
+    // Begonnen heißt wie überall im Tool: Ende des Zeitraums (sonst Beginn) liegt in der Vergangenheit – dann ist die Anfrage
+    // ein Fall für „Abschließen“. Vom Fachbereich gestoppte Kurse werden nie fällig. Bezugsdatum bleibt der Beginn („von“).
+    const heute = WP.today(), ende = a.kursbeginnBis || a.kursbeginnVon, laeuft = !!ende && ende >= heute && !WP.fbStatus(a);
     const liste = namen.map((name) => {
       const erledigt = erl[name] || null, faelligAm = laeuft ? WP.wmFaelligAm(a, name) : null; // nach Kursbeginn kein Hinweis mehr
       return { name, gewuenscht: gew.includes(name), erledigt, faelligAm, faellig: !erledigt && !!laeuft && !!faelligAm && faelligAm <= heute };
@@ -1441,8 +1442,9 @@
         for (const k of WP.STAMMDATEN_LISTEN) sd[k] = sd[k].map((x) => (typeof x === "string" ? { name: x, aktiv: true } : x));
         // Werbemittel ohne Symbol (z. B. ältere Stammdaten) erhalten das Standardsymbol
         for (const k of WP.WM_LISTEN) sd[k].forEach((x) => { if (!x.symbol) x.symbol = WP.SYMBOL_STANDARD[x.name] || WP.SYMBOL_FALLBACK; });
-        // Seit 1.0 hat der Newsletter einen eigenen Reiter: aus „gesondert abgefragt“ ausblenden (gespeichert wird das erst mit den Stammdaten)
-        sd.werbemittelGesondert = sd.werbemittelGesondert.filter((x) => x.name !== "Newsletter");
+        // Seit 1.0 hat der Newsletter einen eigenen Reiter: aus „gesondert abgefragt“ ausblenden, solange die Stammdaten
+        // noch aus der Zeit davor stammen (gespeichert wird das erst mit „Stammdaten speichern“, das die Marke setzt)
+        if (!sd.einstellungen.newsletterReiter) sd.werbemittelGesondert = sd.werbemittelGesondert.filter((x) => x.name !== "Newsletter");
         WP.app.sd = attach(sd, "stammdaten.json", sd.version);
       } catch (e) {
         if (opts && opts.behalten && WP.app.sd) return;

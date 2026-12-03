@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.0 |
+| **Version** | 1.1 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -119,7 +119,7 @@ Die Navigation oben: **Übersicht · Anfragen · Kalender · Werbemittel · News
   - Nach dem Versand **„Als versendet markieren“** (sonst erinnert Schritt ③ der Übersicht daran). Wird ein Termin gelöscht oder auf „entfällt“ gesetzt, bleiben seine Themen erhalten und stehen oben unter „Themen ohne Ausgabe“, bis du sie einer anderen Ausgabe zuordnest oder ablehnst.
   - Im Kalender stehen die Versandtermine mit Brief-Symbol; ein Klick öffnet die Ausgabe. In den Details einer Anfrage steht, für welche Newsletter sie vorgeschlagen ist.
 - **Ideen:** Ideen erfassen und mit „In Post übernehmen“ in den Kalender bringen.
-- **Verwaltung › Stammdaten:** Semester, Einstellungen (Frist „dringend“, Vorlauf „Newsletter vorbereiten“), Fachbereiche (mit Farbe), Werbemittel (mit Symbol und Vorlauf in Tagen), Kanäle, Prioritäten, Marketing-Personen, Fachbereichs-Personen (Namensauswahl im Werbeanfragen-Tool; Marketing-Personen sind die Namensauswahl in der Marketing-Planung – wer fehlt, wählt „Mein Name fehlt – selbst eingeben“) und Textbausteine. Jeder Bereich ist einklappbar. Verwendete Werte können nur deaktiviert, nicht gelöscht werden. Erst „Stammdaten speichern“ übernimmt die Änderungen.
+- **Verwaltung › Stammdaten:** Semester, Einstellungen (Frist „dringend“, Vorlauf „Newsletter vorbereiten“), Fachbereiche (mit Farbe), Werbemittel (mit Symbol und Vorlauf in Tagen), Kanäle, Prioritäten, Marketing-Personen, Fachbereichs-Personen (Namensauswahl im Werbeanfragen-Tool; Marketing-Personen sind die Namensauswahl in der Marketing-Planung – wer fehlt, wählt „Mein Name fehlt – selbst eingeben“) und Textbausteine. Jeder Bereich ist einklappbar. Verwendete Werte können nur deaktiviert, nicht gelöscht werden. Erst „Stammdaten speichern“ übernimmt die Änderungen. **Passwortschutz (ab 1.1):** Die Stammdaten öffnen sich erst nach Eingabe des Passworts **vhs** (Groß-/Kleinschreibung egal). Es gilt, bis das Fenster geschlossen wird (auch über F5 hinweg); „Stammdaten sperren“ sperrt sofort wieder.
 - **Verwaltung › Export:** CSV-Dateien für Excel (Semikolon, UTF-8) und die **Gesamtsicherung** als JSON-Datei.
 - **Verwaltung › Papierkorb:** gelöschte Posts, Termine, Ideen, Newsletter-Termine und Newsletter-Themen wiederherstellen (auch von Fachbereichen zurückgezogene Themen).
 - **Dunkler Modus:** Der Knopf **„Dunkler Modus“** oben rechts schaltet zwischen hell und dunkel um (gilt pro PC für beide Tools, offene Fenster ziehen mit). Ohne eigene Wahl richtet sich die Werbeplanung nach der Windows-Einstellung. Auch im dunklen Modus sind alle Texte nach WCAG 2.2 AA lesbar; Ausdrucke sind immer hell.
@@ -148,7 +148,8 @@ Die Navigation oben: **Übersicht · Anfragen · Kalender · Werbemittel · News
 - `programm.json` im Datenordner enthält die neueste Programmversion, die schon einmal gestartet wurde. Die Tools pflegen sie selbst (nur nach oben). **Bei jedem Update auf dem Laufwerk die Versionsnummer in `app/core.js` (`WP.META.version`) erhöhen**, sonst bemerken offene Fenster das Update nicht. Wird eine ältere Version zurückgespielt (oder öffnet eine Testkopie mit höherer Nummer die echten Daten), erscheint der Hinweis höchstens einmal: Ist nach F5 immer noch die ältere Version aktiv, setzt das Tool die Datei zurück.
 - „Problem melden“ öffnet das Mailprogramm. Die Empfängeradresse steht in `app/core.js` unter `WP.META.supportMail` (derzeit tobias.goetz@vhs-fuerth.de; leer = ohne Empfänger).
 - Antwortet der gemerkte Datenordner beim Start nicht (z. B. Netzlaufwerk getrennt), zeigt das Tool nach wenigen Sekunden die Startseite mit Hinweis, statt leer zu bleiben.
-- Der Ordnerzugriff wird pro Browser in IndexedDB gemerkt; Name und Fachbereich in `localStorage`. Es gibt bewusst keine Passwörter – die Rollentrennung erfolgt nur über die beiden Oberflächen.
+- Der Passwortschutz der Stammdaten ist nur eine Vorsichtsmaßnahme gegen versehentliches Ändern, keine Zugriffssicherung: Das Passwort steht im Quelltext (`SD_PASSWORT` in `Marketing-Planung.html`), und `stammdaten.json` liegt offen im Datenordner. Entsperrt wird pro Fenster über `sessionStorage`.
+- Der Ordnerzugriff wird pro Browser in IndexedDB gemerkt; Name und Fachbereich in `localStorage`. Es gibt bewusst keine Anmeldung und keine Zugriffspasswörter – die Rollentrennung erfolgt nur über die beiden Oberflächen (einzige Ausnahme: die Vorsichtssperre der Stammdaten, siehe oben).
 - Das Logo `app/logo.png` ist eine verkleinerte Kopie von `Logo_HQ_pos.png` (unverändert, nur skaliert).
 - Symbole liegen in `app/icons/` (SVG als Favicon, ICO für Favicon und Windows-Verknüpfungen). Werbeanfragen: Megafon auf Hellblau B; Marketing-Planung: Kalender mit Haken auf vhs Blau.
 - Drucken (Strg+P) gibt nur den Inhalt aus – ohne Navigation, Filter und Knöpfe. Gut geeignet für den Kalender (Monat oder Liste), die Liste „Anfragen“ und die „Kurse der nächsten 14 Tage“.

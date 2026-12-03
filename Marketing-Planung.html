@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.0 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.0">
+<meta name="version" content="1.1">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -312,10 +312,22 @@
     <!-- ---------- Stammdaten ---------- -->
     <section class="ansicht" id="v-stammdaten" aria-labelledby="h-stammdaten" hidden>
       <div class="panel">
-        <h2 id="h-stammdaten" tabindex="-1">Stammdaten</h2>
+        <div class="abschnitt-kopf">
+          <h2 id="h-stammdaten" tabindex="-1">Stammdaten</h2>
+          <button type="button" class="btn-sek btn-klein" id="sd-sperren" hidden><span class="ik ik-schloss" aria-hidden="true"></span> Stammdaten sperren</button>
+        </div>
         <p>Hier pflegst du die Auswahllisten beider Tools. Werte, die bereits verwendet werden, lassen sich nicht löschen, sondern nur als <strong>inaktiv</strong> markieren. Inaktive Werte stehen bei neuen Einträgen nicht mehr zur Auswahl, bleiben in bestehenden Einträgen aber erhalten.</p>
         <p class="klein gedimmt">Geprüft wird die Verwendung in den aktuell geladenen Daten. Änderungen werden erst mit „Stammdaten speichern“ übernommen.</p>
       </div>
+      <form class="panel sd-sperre" id="sd-sperre" novalidate hidden>
+        <h3><span class="ik ik-schloss" aria-hidden="true"></span> Die Stammdaten sind geschützt</h3>
+        <p>Änderungen hier wirken auf beide Tools und alle Kolleg*innen. Damit nichts versehentlich verstellt wird, gib bitte das Passwort ein. Es gilt, bis du dieses Fenster schließt.</p>
+        <div class="feld">
+          <label for="sd-passwort">Passwort</label>
+          <input type="password" id="sd-passwort" autocomplete="off" spellcheck="false">
+        </div>
+        <button type="submit" class="btn-prim">Entsperren</button>
+      </form>
       <div id="sd-inhalt"></div>
       <div class="sticky-leiste" id="sd-leiste" hidden>
         <strong><span class="ik ik-punkt" aria-hidden="true"></span> Es gibt ungespeicherte Änderungen.</strong>
@@ -1819,7 +1831,7 @@
         ${um.liste.map((x) => html`<label class="erl-kachel">
           <input type="checkbox" data-erl="${x.name}" ${x.erledigt ? "checked" : ""}>
           <span class="erl-name">${WP.symbol(WP.wmSymbol(x.name))}${x.name}</span>
-          <span class="erl-info ${x.faellig ? "erl-faellig" : ""}">${erlInfo(x)}</span>
+          <span class="erl-info ${x.faellig && isAktiv(a) ? "erl-faellig" : ""}">${erlInfo(x, a)}</span>
         </label>`)}
       </div>`; })()}
       <h3>Rückmeldung an den Fachbereich</h3>
@@ -1860,8 +1872,8 @@
   }
 
   /* ---------- Werbemittel abhaken ---------- */
-  const erlInfo = (x) => (x.erledigt ? `erledigt am ${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}`
-    : `${x.gewuenscht ? "gewünscht" : "Standardwerbung"} · offen${x.faelligAm ? ` · ${WP.faelligText(x)}` : ""}`);
+  const erlInfo = (x, a) => (x.erledigt ? `erledigt am ${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}`
+    : `${x.gewuenscht ? "gewünscht" : "Standardwerbung"} · offen${x.faelligAm && isAktiv(a) ? ` · ${WP.faelligText(x)}` : ""}`);
   // Speichervorgänge nacheinander ausführen: Schnelle Klicks würden sich sonst gegenseitig als Konflikt sehen
   let erlQueue = Promise.resolve();
   function toggleErledigt(a, name, an, input) {
@@ -1875,7 +1887,7 @@
         const um = WP.wmUmsetzung(a, saved);
         const x = um.liste.find((e) => e.name === name);
         const kachel = input.closest(".erl-kachel");
-        if (kachel && x) { const info = kachel.querySelector(".erl-info"); info.textContent = erlInfo(x); info.classList.toggle("erl-faellig", !!x.faellig); }
+        if (kachel && x) { const info = kachel.querySelector(".erl-info"); info.textContent = erlInfo(x, a); info.classList.toggle("erl-faellig", !!x.faellig && isAktiv(a)); }
         if (detailOffen() && S.detail.id === a.id) {
           if (kachel) $("#d-erl-fortschritt").textContent = `${um.fertig} von ${um.gesamt} erledigt`;
           else if (!S.detailDirty) renderDetail(a); // aus der Arbeitsliste abgehakt
@@ -2344,7 +2356,9 @@
     });
   }
   function ausgabeKarte(n) {
-    const th = themenVon(n), st = n.status || "geplant", t = WP.tageBis(n.datum), sd = WP.app.sd;
+    const st = n.status || "geplant", t = WP.tageBis(n.datum), sd = WP.app.sd;
+    // Entfällt die Ausgabe, stehen ihre offenen Themen oben unter „Themen ohne Ausgabe“ – hier nur die abgelehnten
+    const th = themenVon(n).filter((x) => st !== "entfällt" || x.status === "abgelehnt");
     const offen = th.filter((x) => (x.status || "eingereicht") === "eingereicht").length, an = th.filter((x) => x.status === "angenommen").length;
     const vorb = WP.nl.inVorbereitung(n, sd);
     return html`<article class="karte nl-ausgabe st-aus-${WP.slug(st)} ${vorb ? "vorbereiten" : ""}" aria-labelledby="nl-h-${n.id}">
@@ -2484,7 +2498,7 @@
       return;
     }
     syncAusgabe(saved); auDlg.close();
-    if (base && WP.year(base.datum) !== WP.year(saved.datum)) await themenUmziehen(saved);
+    if (base) await themenUmziehen(saved); // zieht nur Themen um, deren Datei noch im falschen Jahresordner liegt (auch Nachzügler)
     const anz = themenVon(saved).filter((t) => t.status !== "abgelehnt").length;
     WP.ui.success(`${WP.nl.name(saved)} gespeichert.${saved.status === "entfällt" && anz ? ` Die ${anz} Themen dieser Ausgabe stehen jetzt unter „Themen ohne Ausgabe“ – bitte einer anderen Ausgabe zuordnen.` : ""}`);
     renderAll();
@@ -2669,12 +2683,12 @@
   function setDirty(v) { S.sdDirty = v; $("#sd-leiste").hidden = !v; }
   function isUsed(key, name) {
     switch (key) {
-      case "fachbereiche": return S.anfragen.some((a) => a.fachbereich === name);
+      case "fachbereiche": return S.anfragen.some((a) => a.fachbereich === name) || S.themenAll.some((t) => t.fachbereich === name);
       case "werbemittel": return S.anfragen.some((a) => (a.werbemittel || []).includes(name));
       case "prioritaeten": return S.anfragen.some((a) => a.prioritaet === name);
       case "kanaele": return S.postsAll.some((p) => (p.kanaele || []).includes(name)) || S.ideenAll.some((i) => (i.kanaele || []).includes(name));
       case "personen": return [...S.rueck.values()].some((r) => r.verantwortlich === name) || S.postsAll.some((p) => p.verantwortlich === name) || S.ideenAll.some((i) => i.verantwortlich === name);
-      case "personenFachbereiche": return S.anfragen.some((a) => a.erstelltVon === name || a.geaendertVon === name);
+      case "personenFachbereiche": return S.anfragen.some((a) => a.erstelltVon === name || a.geaendertVon === name) || S.themenAll.some((t) => t.erstelltVon === name || t.geaendertVon === name);
       case "semester": return S.semFolders.includes(name) || S.anfragen.some((a) => a.semester === name);
       default: return false;
     }
@@ -2699,7 +2713,39 @@
   }
   const sdInfo = (list) => { const inakt = list.filter((x) => x.aktiv === false).length; return `${list.length} ${list.length === 1 ? "Eintrag" : "Einträge"}${inakt ? `, davon ${inakt} inaktiv` : ""}`; };
 
+  /* ---------- Passwortschutz ----------
+     Nur eine Vorsichtsmaßnahme gegen versehentliches Ändern – keine Sicherheit: Das Passwort steht im Quelltext,
+     und die Daten liegen offen im Datenordner. Entsperrt bleibt es pro Fenster (sessionStorage, übersteht F5). */
+  const SD_PASSWORT = "vhs", SD_FREI_KEY = "wp_stammdaten_frei";
+  const sdFrei = () => { try { return sessionStorage.getItem(SD_FREI_KEY) === "1"; } catch (e) { return !!S.sdFreiNotfall; } };
+  const sdFreiSetzen = (v) => { S.sdFreiNotfall = v; try { if (v) sessionStorage.setItem(SD_FREI_KEY, "1"); else sessionStorage.removeItem(SD_FREI_KEY); } catch (e) { /* nur im Speicher */ } };
+  $("#sd-sperre").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = $("#sd-sperre"), inp = $("#sd-passwort");
+    WP.form.clear(f);
+    // Groß-/Kleinschreibung egal („VHS“ zählt auch) – es geht nur ums Innehalten, nicht um Geheimhaltung
+    if (inp.value.trim().toLowerCase() !== SD_PASSWORT) {
+      WP.form.show(f, [{ el: inp, msg: inp.value ? "Das Passwort stimmt nicht." : "Bitte gib das Passwort ein." }]);
+      inp.select(); inp.focus(); return;
+    }
+    inp.value = "";
+    sdFreiSetzen(true);
+    renderStammdaten();
+    WP.ui.success("Stammdaten entsperrt – bis du dieses Fenster schließt.");
+    $("#h-stammdaten").focus();
+  });
+  $("#sd-sperren").addEventListener("click", async () => {
+    if (S.sdDirty && !(await WP.ui.confirm({ title: "Ungespeicherte Stammdaten", text: "Du hast Änderungen noch nicht gespeichert. Beim Sperren werden sie verworfen.", ok: "Verwerfen und sperren", cancel: "Zurück" }))) return;
+    if (S.sdDirty) resetDraft();
+    sdFreiSetzen(false);
+    renderStammdaten();
+    $("#sd-passwort").focus();
+  });
+
   function renderStammdaten() {
+    const frei = sdFrei();
+    $("#sd-sperre").hidden = frei; $("#sd-inhalt").hidden = !frei; $("#sd-sperren").hidden = !frei;
+    if (!frei) { $("#sd-inhalt").innerHTML = ""; return; }
     const d = S.sdDraft; if (!d) return;
     const alleKeys = ["semester", ...SD_LISTEN.map(([k]) => k)];
     keepFocus(() => {
@@ -2786,6 +2832,7 @@
       WP.form.clear(b.closest(".panel"));
       if (!name) { WP.form.show(b.closest(".panel"), [{ el: inp, msg: "Bitte gib einen Namen ein." }]); return; }
       if (d[key].some((x) => x.name.toLowerCase() === name.toLowerCase())) { WP.form.show(b.closest(".panel"), [{ el: inp, msg: `„${name}“ ist bereits vorhanden.` }]); return; }
+      if (key === "werbemittelGesondert" && name.toLowerCase() === "newsletter") { WP.form.show(b.closest(".panel"), [{ el: inp, msg: "Der Newsletter hat einen eigenen Reiter „Newsletter“ und gehört nicht in diese Liste." }]); return; }
       d[key].push(key === "fachbereiche" ? { name, farbe: "blau", aktiv: true }
         : WP.WM_LISTEN.includes(key) ? { name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), vorlauf: WP.VORLAUF_STANDARD[name] ?? null, aktiv: true }
         : { name, aktiv: true });
@@ -2836,6 +2883,7 @@
   $("#sd-verwerfen").addEventListener("click", () => { resetDraft(); renderStammdaten(); WP.ui.message({ type: "info", text: "Die Änderungen an den Stammdaten wurden verworfen." }); $("#h-stammdaten").focus(); });
   $("#sd-speichern").addEventListener("click", async () => {
     const d = S.sdDraft;
+    d.einstellungen.newsletterReiter = true; // Stammdaten sind auf Stand 1.0: „Newsletter“ wird beim Laden nicht mehr ausgeblendet
     const bad = d.semester.find((s) => !s.beginn || !s.ende || s.ende < s.beginn);
     if (bad) { WP.ui.message({ type: "error", text: `Beim Semester ${bad.code} fehlt ein Datum oder das Ende liegt vor dem Beginn. Bitte korrigiere das vor dem Speichern.` }); return; }
     const sorted = WP.sem.list(d);

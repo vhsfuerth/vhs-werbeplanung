@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.0 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.0">
+<meta name="version" content="1.1">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -1058,7 +1058,7 @@
   const istEigenes = (t) => t.erstelltVon === WP.user.name() || (!!WP.user.fach() && themaFach(t) === WP.user.fach());
   const themaAenderbar = (t) => (t.status || "eingereicht") === "eingereicht" && istEigenes(t) && !t.vonMarketing;
   /** Neu seit dem letzten Besuch: Das Marketing hat gesichtet oder verschoben */
-  const themaNeuSeit = (t) => !!S.prevVisit && t.geaendertAm > S.prevVisit && t.geaendertVon !== WP.user.name()
+  const themaNeuSeit = (t) => !t.vonMarketing && !!S.prevVisit && t.geaendertAm > S.prevVisit && t.geaendertVon !== WP.user.name()
     && ((t.status || "eingereicht") !== "eingereicht" || !!t.verschoben);
   const NL_REIHE = { angenommen: 0, eingereicht: 1, abgelehnt: 2 };
   const themaSort = (x, y) => ((NL_REIHE[x.status || "eingereicht"] ?? 9) - (NL_REIHE[y.status || "eingereicht"] ?? 9)) || (x.erstelltAm || "").localeCompare(y.erstelltAm || "");
@@ -1118,7 +1118,9 @@
     if (fokus) { const el = document.querySelector(`[data-fokus="${CSS.escape(fokus)}"]`); if (el) el.focus(); }
   }
   function nlKarte(n, passt, offen) {
-    const alle = S.themen.filter((t) => t.ausgabeId === n.id), th = alle.filter(passt).sort(themaSort), st = n.status || "geplant";
+    const st = n.status || "geplant";
+    // Entfällt die Ausgabe, stehen ihre offenen Themen oben unter „Termin entfallen“ – hier nur die abgelehnten
+    const alle = S.themen.filter((t) => t.ausgabeId === n.id && (st !== "entfällt" || t.status === "abgelehnt")), th = alle.filter(passt).sort(themaSort);
     const vorb = offen && WP.nl.inVorbereitung(n, WP.app.sd);
     return html`<article class="karte nl-ausgabe st-aus-${WP.slug(st)} ${vorb ? "vorbereiten" : ""}" aria-labelledby="nlh-${n.id}">
       <div class="karte-kopf">
