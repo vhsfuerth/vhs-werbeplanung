@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1.3">
+<meta name="version" content="1.1.4">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -505,7 +505,7 @@
             <span class="pfeil ik ik-chevron-rechts" aria-hidden="true"></span><span class="zeile-titel">${a.titel}</span>
           </button>
         </h${h}>
-        <span class="zeile-status"><span class="sr">Status Marketing: </span>${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
+        <span class="zeile-status"><span class="sr">Status Marketing: </span>${WP.badge(st)}${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> aktualisiert<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}</span>
         <span class="zeile-fbs">
           <label class="sr" for="fbs-${a.id}">Dein Kursstatus für ${a.titel}</label>
           <select id="fbs-${a.id}" class="fbs-select ${fb ? "gesetzt" : ""}" data-a="fbstatus" data-id="${a.id}" data-fokus="fbs-${a.id}">
@@ -1165,7 +1165,7 @@
       </div>
       <div class="nl-thema-rechts">
         ${st === "eingereicht" ? html`<span class="badge st-eingereicht">${WP.statusIk("eingereicht", "badge-icon")} noch nicht gesichtet</span>` : WP.badge(st)}
-        ${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}
+        ${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> aktualisiert<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}
         ${themaAenderbar(t) ? html`<button type="button" class="btn-text" data-nl="bearbeiten" data-id="${t.id}" data-fokus="nlb-${t.id}">Ändern<span class="sr">: ${themaTitel(t)}</span></button>` : ""}
       </div></li>`;
   }

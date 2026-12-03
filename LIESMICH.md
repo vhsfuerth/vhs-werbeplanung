@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.1.3 |
+| **Version** | 1.1.4 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -76,7 +76,7 @@ Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach 
 - **Zwei Status:** „Status Marketing“ (neu, eingeplant, abgeschlossen, keine Kapazität) setzt das Marketing. **„Dein Kursstatus“** setzt der Fachbereich direkt in der Liste – ohne Formular, wird sofort gespeichert: *➤ Bewerben* (Normalfall), *Kurs voll*, *Kurs ausgefallen* oder *zurückgezogen*. Ein gesetzter Kursstatus stoppt die Werbung: Die Zeile wird grau schraffiert, und das Marketing sieht die Anfrage deutlich als „vom Fachbereich gestoppt“ markiert. Zurück auf „Bewerben“ macht das rückgängig. Nach jeder Änderung bietet die Meldung unten rechts einige Sekunden lang den Knopf **„Rückgängig“** an – für Verklicker.
 - **Keine Kapazität:** Hat das Marketing eine Anfrage abgelehnt, steht seine Begründung direkt unter der zugeklappten Zeile („Marketing: …“).
 - **Umsetzung der Werbemittel:** In den Details jeder Anfrage siehst du, welche Werbemittel das Marketing schon erledigt hat – grün mit Haken ✓ und Datum, offene ohne Haken. Dazu gehört auch die **Standardwerbung**, die das Marketing bei jeder Anfrage erstellt (z. B. VA-Kalender), gekennzeichnet mit „(Standard)“. In der Liste sind erledigte Werbemittel-Symbole ebenfalls grün mit Haken.
-- **Neu seit deinem letzten Besuch:** Anfragen mit neuer Rückmeldung oder neuen Posts sind gelb umrandet. „Als gesehen markieren“ blendet die Hervorhebung aus.
+- **„★ aktualisiert“ – seit deinem letzten Besuch:** Anfragen mit neuer Rückmeldung oder neuen Posts sind gelb hinterlegt und tragen die Marke „★ aktualisiert“ (ebenso Newsletter-Themen mit neuer Rückmeldung). „Als gesehen markieren“ blendet die Hervorhebung aus. Nicht zu verwechseln mit dem Status „neu“ (grau) – der heißt: vom Marketing noch nicht eingeplant.
 
 - **Newsletter (Reiter oben, neu in 1.0):** Das Marketing legt die Versandtermine fest; du reichst Themen dafür ein – bis zum Versandtag.
   - **Thema einreichen:** Knopf „Thema einreichen“ (im Reiter, an jeder Ausgabe oder im Hinweis über der Anfragenliste). Wähle den Newsletter und dann entweder **„Eine bestehende Anfrage“** (Kurse des eigenen Fachbereichs stehen oben; optional ein Hinweis, was hervorgehoben werden soll) oder **„Neue Themenidee“** mit Überschrift, Fachbereich und kurzem Text. Aus den Details einer Anfrage geht es auch direkt: **„Für Newsletter vorschlagen“**. Eine Anfrage kann in mehreren Newslettern stehen, aber nur einmal je Newsletter.
