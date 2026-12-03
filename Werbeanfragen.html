@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeanfragen · Autor: Tobias Götz · Version 1.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1.4">
+<meta name="version" content="1.2">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
+<title>Werbeanfragen – AdPlanner | vhs Fürth</title>
 <link rel="icon" href="app/icons/anfragen.ico" sizes="any">
 <link rel="icon" href="app/icons/anfragen.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app/style.css">
@@ -23,7 +23,7 @@
     <div class="kopf-titel">
       <img class="app-symbol" src="app/icons/anfragen.svg" alt="" width="36" height="36">
       <div class="kopf-titel-text">
-        <p class="rolle">Für die Fachbereiche</p>
+        <p class="rolle"><span class="produkt">AdPlanner</span> · Modul für die Fachbereiche</p>
         <h1>Werbeanfragen</h1>
       </div>
     </div>
@@ -69,8 +69,9 @@
         <circle cx="352" cy="330" r="60" fill="#FAB90F" opacity=".9"/>
       </svg>
       <div class="start-text">
-        <h2 id="start-h">Willkommen bei den Werbeanfragen</h2>
-        <p>Hier meldest du Kurse und Veranstaltungen an, die das Marketing bewerben soll. Du siehst jederzeit, wie weit deine Anfrage ist und welche Posts geplant sind.</p>
+        <p class="start-modul"><span class="produkt">AdPlanner</span> · Modul Werbeanfragen</p>
+        <h2 id="start-h">Willkommen im AdPlanner</h2>
+        <p>Im Modul <strong>Werbeanfragen</strong> meldest du Kurse und Veranstaltungen an, die das Marketing bewerben soll. Du siehst jederzeit, wie weit deine Anfrage ist und welche Posts geplant sind.</p>
         <div id="start-unsupported" hidden>
           <p><strong>Dieses Tool funktioniert nur in Google Chrome.</strong> Bitte öffne die Datei „Werbeanfragen.html“ in Chrome.</p>
         </div>
@@ -78,7 +79,7 @@
           <p>Damit das Tool arbeiten kann, braucht es einmalig Zugriff auf den gemeinsamen Datenordner auf dem Laufwerk:</p>
           <ol>
             <li>Klicke auf „Datenordner verbinden“.</li>
-            <li>Wähle den Ordner <strong>„daten“</strong> im Werbeplanungs-Ordner auf dem Laufwerk.</li>
+            <li>Wähle den Ordner <strong>„daten“</strong> im Ordner des AdPlanners auf dem Laufwerk.</li>
             <li>Chrome fragt, ob die Seite Dateien bearbeiten darf. Wähle <strong>„Dateien bearbeiten“</strong> bzw. <strong>„Bei jedem Besuch zulassen“</strong>.</li>
           </ol>
           <div class="leiste">

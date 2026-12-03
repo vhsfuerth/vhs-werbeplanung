@@ -1,7 +1,7 @@
 /* =====================================================================
-   vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
+   vhs Fürth – AdPlanner: gemeinsamer Kern für beide Module (Werbeplanung und Werbeanfragen)
    Autor:   Tobias Götz
-   Version: 1.1.4
+   Version: 1.2
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,11 +23,11 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "1.1.4",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
-     Ohne eigene Wahl folgt die Werbeplanung der Windows-Einstellung; die Wahl gilt pro PC für beide Tools. */
+     Ohne eigene Wahl folgt der AdPlanner der Windows-Einstellung; die Wahl gilt pro PC für beide Tools. */
   const THEMA_KEY = "wp_thema";
   const themaGemerkt = () => { try { const t = localStorage.getItem(THEMA_KEY); return t === "dunkel" || t === "hell" ? t : null; } catch (e) { return null; } };
   const systemDunkel = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -67,10 +67,11 @@
   document.addEventListener("DOMContentLoaded", () => {
     const f = document.getElementById("fusszeile");
     if (!f) return;
-    const m = WP.META, tool = document.title.split("|")[0].trim();
-    const betreff = encodeURIComponent(`Werbeplanung ${m.version}: Problem in „${tool}“`);
+    // Fenstertitel „Werbeplanung – AdPlanner | vhs Fürth“ → Modul „Werbeplanung“ (ein Zähler wie „(3) “ fällt weg)
+    const m = WP.META, modul = document.title.split("|")[0].split(m.modulTrenner)[0].replace(/^\(\d+\)\s*/, "").trim();
+    const betreff = encodeURIComponent(`AdPlanner ${m.version}: Problem im Modul „${modul}“`);
     const text = encodeURIComponent("Was hast du gemacht?\n\n\nWas ist passiert?\n\n\nWas hast du erwartet?\n\n");
-    f.innerHTML = String(WP.html`${m.name} · Version ${m.version} · © ${m.jahr} ${m.autor} · ${m.lizenz}-Lizenz
+    f.innerHTML = String(WP.html`<strong>${m.name}</strong> · Modul ${modul} · Version ${m.version} · © ${m.jahr} ${m.autor} · ${m.lizenz}-Lizenz
       · <a href="Kurzanleitung.html" target="_blank" rel="noopener">Kurzanleitung<span class="sr"> (öffnet in neuem Fenster)</span></a>
       · <a href="${`mailto:${m.supportMail}?subject=${betreff}&body=${text}`}">Problem melden</a>`);
   });
@@ -1385,7 +1386,7 @@
       if (r.neu) {
         const ok = await WP.ui.confirm({
           title: "Neuen Datenordner einrichten?",
-          text: [`Im Ordner „${h.name}“ wurden noch keine Daten der Werbeplanung gefunden.`,
+          text: [`Im Ordner „${h.name}“ wurden noch keine Daten des AdPlanners gefunden.`,
             "Soll er als neuer Datenordner eingerichtet werden? Dabei wird die Datei „stammdaten.json“ mit den Startwerten angelegt.",
             "Wenn eure Daten schon an anderer Stelle liegen, wähle „Abbrechen“ und dann den richtigen Ordner (meist „daten“)."],
           ok: "Einrichten", cancel: "Abbrechen",
@@ -1501,7 +1502,7 @@
     /** Neue Programmversion auf dem Laufwerk? Die neueste Version trägt sich in daten/programm.json ein;
         ältere, noch offene Fenster sehen die höhere Nummer und bitten um Neuladen. */
     async pruefeVersion() {
-      const schreiben = () => WP.fs.writeJSON("programm.json", { version: WP.META.version, hinweis: "Wird von der Werbeplanung automatisch gepflegt – bitte nicht ändern.", geaendertAm: new Date().toISOString() });
+      const schreiben = () => WP.fs.writeJSON("programm.json", { version: WP.META.version, hinweis: "Wird vom AdPlanner automatisch gepflegt – bitte nicht ändern.", geaendertAm: new Date().toISOString() });
       try {
         let r = null;
         try { r = await WP.fs.tryReadJSON("programm.json"); } catch (e) { r = null; } // beschädigt → neu schreiben
@@ -1519,7 +1520,7 @@
         if (!WP.app._versionGemeldet) {
           WP.app._versionGemeldet = true;
           try { sessionStorage.setItem(KEY, v); } catch (e) { /* ohne Sitzungsspeicher */ }
-          WP.ui.message({ type: "warn", text: `Es gibt eine neue Version der Werbeplanung (${v}, du nutzt ${WP.META.version}). Bitte lade das Fenster neu: Taste F5.` });
+          WP.ui.message({ type: "warn", text: `Es gibt eine neue Version des AdPlanners (${v}, du nutzt ${WP.META.version}). Bitte lade das Fenster neu: Taste F5.` });
         }
       } catch (e) { /* nur Komfort – Fehler hier stören die Arbeit nicht */ }
     },

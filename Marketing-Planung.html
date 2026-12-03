@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1.4">
+<meta name="version" content="1.2">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Werbeplanung – Marketing | vhs Fürth</title>
+<title>Werbeplanung – AdPlanner | vhs Fürth</title>
 <link rel="icon" href="app/icons/planung.ico" sizes="any">
 <link rel="icon" href="app/icons/planung.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app/style.css">
@@ -23,7 +23,7 @@
     <div class="kopf-titel">
       <img class="app-symbol" src="app/icons/planung.svg" alt="" width="36" height="36">
       <div class="kopf-titel-text">
-        <p class="rolle">Für das Marketing</p>
+        <p class="rolle"><span class="produkt">AdPlanner</span> · Modul für das Marketing</p>
         <h1>Werbeplanung</h1>
       </div>
     </div>
@@ -81,8 +81,9 @@
         <circle cx="352" cy="330" r="60" fill="#FAB90F" opacity=".9"/>
       </svg>
       <div class="start-text">
-        <h2 id="start-h">Willkommen in der Werbeplanung</h2>
-        <p>Hier sichtest du die Werbeanfragen der Fachbereiche, gibst Rückmeldung und planst die Umsetzung im Redaktionskalender.</p>
+        <p class="start-modul"><span class="produkt">AdPlanner</span> · Modul Werbeplanung</p>
+        <h2 id="start-h">Willkommen im AdPlanner</h2>
+        <p>Im Modul <strong>Werbeplanung</strong> sichtest du die Werbeanfragen der Fachbereiche, gibst Rückmeldung und planst die Umsetzung im Redaktionskalender.</p>
         <div id="start-unsupported" hidden>
           <p><strong>Dieses Tool funktioniert nur in Google Chrome.</strong> Bitte öffne die Datei „Marketing-Planung.html“ in Chrome.</p>
         </div>
@@ -90,7 +91,7 @@
           <p>Damit das Tool arbeiten kann, braucht es einmalig Zugriff auf den gemeinsamen Datenordner auf dem Laufwerk:</p>
           <ol>
             <li>Klicke auf „Datenordner verbinden“.</li>
-            <li>Wähle den Ordner <strong>„daten“</strong> im Werbeplanungs-Ordner auf dem Laufwerk.</li>
+            <li>Wähle den Ordner <strong>„daten“</strong> im Ordner des AdPlanners auf dem Laufwerk.</li>
             <li>Chrome fragt, ob die Seite Dateien bearbeiten darf. Wähle <strong>„Dateien bearbeiten“</strong> bzw. <strong>„Bei jedem Besuch zulassen“</strong>.</li>
           </ol>
           <div class="leiste">
@@ -2989,12 +2990,12 @@
       const sd = await WP.fs.tryReadJSON("stammdaten.json");
       const mit = (l) => l.map((r) => ({ pfad: r._path, daten: r }));
       const out = {
-        art: "vhs Fürth – Werbeplanung: Gesamtsicherung", erstelltAm: new Date().toISOString(), erstelltVon: WP.user.name(), datenordner: WP.fs.name,
+        art: "vhs Fürth – AdPlanner: Gesamtsicherung", erstelltAm: new Date().toISOString(), erstelltVon: WP.user.name(), datenordner: WP.fs.name,
         stammdaten: sd ? sd.data : null, anfragen: mit(b.anfragen), rueckmeldungen: mit(b.rueckmeldungen), posts: mit(b.posts), termine: mit(b.termine), ideen: mit(b.ideen),
         newsletter: mit(b.newsletter), newsletterThemen: mit(b.nlthemen),
         uebersprungeneDateien: b.errors,
       };
-      WP.download(`Werbeplanung_Gesamtsicherung_${WP.stamp()}.json`, JSON.stringify(out, null, 2), "application/json");
+      WP.download(`AdPlanner_Gesamtsicherung_${WP.stamp()}.json`, JSON.stringify(out, null, 2), "application/json");
       WP.ui.success(`Gesamtsicherung mit ${b.dateien} Dateien erstellt.${b.errors.length ? ` ${b.errors.length} beschädigte Dateien konnten nicht aufgenommen werden.` : ""}`);
     } catch (e) { WP.ui.error("Die Gesamtsicherung konnte nicht erstellt werden.", e); }
     finally { WP.ui.loading(false); }

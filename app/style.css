@@ -1297,3 +1297,12 @@ button.k-newsletter:hover { background: var(--t-gruen-hell); }
 .sd-sperre { max-width: 34rem; }
 .sd-sperre h3 { display: flex; align-items: center; gap: .4rem; margin-top: 0; }
 .sd-sperre .feld { max-width: 18rem; }
+
+/* AdPlanner als Dachmarke (Version 1.2): Produktname über dem Modulnamen, in Kopfleiste und auf der Startseite */
+.produkt { text-transform: none; letter-spacing: .01em; font-weight: var(--fw-titel, 700); color: var(--vhs-blau); }
+.kopf-titel .rolle .produkt { font-size: .8rem; }
+.start-modul { margin: 0 0 .35rem; font-size: .8rem; font-weight: var(--fw-betont); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+.start-modul .produkt { font-size: .95rem; }
+/* Startseite: dunkelblaue Fläche – Produktname in vhs-Gelb, Modulzeile hell */
+.start .start-modul { color: rgba(255, 255, 255, .88); }
+.start .produkt { color: var(--vhs-gelb); }

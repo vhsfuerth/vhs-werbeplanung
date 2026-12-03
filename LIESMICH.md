@@ -1,13 +1,13 @@
-# vhs Fürth – Werbeplanung
+# vhs Fürth – AdPlanner
 
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.1.4 |
+| **Version** | 1.2 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
-Zwei Anwendungen ersetzen die Excel-Datei „Social-Media_Redaktionsplan.xlsx“:
+Der **AdPlanner** besteht aus zwei Modulen – **Werbeanfragen** (für die Fachbereiche) und **Werbeplanung** (für das Marketing). Sie ersetzen die Excel-Datei „Social-Media_Redaktionsplan.xlsx“:
 
 | Datei | Für wen | Wofür |
 |---|---|---|
