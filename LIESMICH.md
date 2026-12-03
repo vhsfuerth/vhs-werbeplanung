@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.1.2 |
+| **Version** | 1.1.3 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -92,7 +92,7 @@ Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach 
 Die Navigation oben: **Übersicht · Anfragen · Kalender · Werbemittel · Newsletter · Ideen** für die tägliche Arbeit, dazu **⚙ Verwaltung** (Stammdaten, Export, Papierkorb).
 
 - **Übersicht (Startseite) – der Arbeitsablauf in drei Schritten:** Oben zeigt eine **Ablaufleiste** „① Sichten → ② Umsetzen → ③ Abschließen“ den Stand aller drei Schritte (z. B. „12 zu sichten“, „⚠ 2 dringend · 82 Werbemittel offen“); ein Klick springt zum Schritt. Darunter sind die Schritt-Kästen durch eine Linie verbunden: Ein Schritt ohne Aufgaben zeigt ✓ und ist grau eingeklappt, der erste Schritt mit Aufgaben ist kräftiger umrandet („hier weitermachen“). Alle Listen haben links eine Datumsspalte (Kursbeginn bzw. Post-Datum) und den Farbstreifen des Fachbereichs.
-  1. **Sichten:** neue und vom Fachbereich geänderte Anfragen. **„Sichten starten“** öffnet die erste direkt unter ihrer Tabellenzeile; „Einplanen“ führt zur nächsten, bis „Alles gesichtet“ erscheint.
+  1. **Sichten:** neue und vom Fachbereich geänderte oder gestoppte Anfragen. Verlassen kann eine Anfrage diesen Schritt nur durch das Marketing („Einplanen“ bzw. „Gesehen“) – auch eine neue Anfrage, die der Fachbereich noch vor der Sichtung auf „Kurs voll“, „ausgefallen“ oder „zurückgezogen“ setzt, bleibt hier stehen. **„Sichten starten“** öffnet die erste direkt unter ihrer Tabellenzeile; „Einplanen“ führt zur nächsten, bis „Alles gesichtet“ erscheint.
   2. **Umsetzen:** dringende Anfragen, **fällige Werbemittel** (Vorlauf erreicht, siehe unten) und alle offenen Werbemittel (mit „davon n dringend“ und „davon n fällig“); „Werbemittel abhaken ›“ führt zur Arbeitsliste. Bei mehr als 6 dringenden führt „… und n weitere unter „Anfragen“ anzeigen“ zur ganzen Liste.
   3. **Abschließen:** Anfragen, bei denen alle Werbemittel erledigt sind (Knopf „Abschließen“), und vergangene Posts, die noch nicht auf „veröffentlicht“ stehen (Knopf ▾) sowie Newsletter, deren Versandtag vorbei ist und die noch auf „geplant“ stehen (Knopf „Versendet“). Dieser Schritt ist standardmäßig zugeklappt („Anzeigen (n)“, das Tool merkt sich die Wahl pro PC); geplante Posts zu gestoppten Kursen stehen auch zugeklappt als ⚠-Hinweis im Kopf.
 

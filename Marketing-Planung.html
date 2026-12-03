@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1.2">
+<meta name="version" content="1.1.3">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -728,8 +728,10 @@
   /** Noch anstehende Posts (nicht veröffentlicht, nicht entfallen) – bei gestoppten Kursen zu prüfen */
   const offenePostsOf = (a) => postsOf(a).filter((p) => p.datum >= WP.today() && !["veröffentlicht", "entfällt"].includes(p.status));
   const isNeu = (a) => !WP.fbStatus(a) && !rueckOf(a);
-  /** Vom Fachbereich gestoppt und seit der letzten Rückmeldung noch nicht gesehen */
-  const isGestopptNeu = (a) => !!WP.fbStatus(a) && isGeaendert(a);
+  /** Vom Fachbereich gestoppt und vom Marketing noch nicht gesehen: seit der letzten Rückmeldung gestoppt –
+      oder gestoppt, bevor das Marketing sie überhaupt gesichtet hat (noch keine Rückmeldung). Sonst könnte ein
+      Fachbereich eine neue Anfrage über den Kursstatus aus Schritt ① „Sichten“ entfernen, ohne dass sie jemand sieht. */
+  const isGestopptNeu = (a) => !!WP.fbStatus(a) && (!rueckOf(a) || isGeaendert(a));
   /** Nach Rückmeldung geändert? Vergleich über die Versionsnummer (unabhängig von PC-Uhren), Fallback Zeitstempel. */
   function isGeaendert(a) {
     const r = rueckOf(a);
@@ -843,7 +845,7 @@
   document.addEventListener("focusin", (e) => { if (!vMenu.hidden && !e.target.closest(".nav-menue")) setVerwaltung(false); });
 
   function renderAll() {
-    const n = S.anfragen.filter((a) => isNeu(a) || isGeaendert(a)).length;
+    const n = S.anfragen.filter((a) => isNeu(a) || isGeaendert(a) || isGestopptNeu(a)).length;
     const z = $("#nav-eingang");
     z.hidden = !n; z.textContent = n; z.setAttribute("aria-label", `${n} neue oder geänderte`);
     const nn = ungesichteteThemen().length, zn = $("#nav-newsletter");
@@ -921,7 +923,7 @@
       if (sem !== "alle" && a.semester !== sem) return false;
       if (von && (a.kursbeginnBis || a.kursbeginnVon || "") < von) return false;
       if (bis && (!a.kursbeginnVon || a.kursbeginnVon > bis)) return false;
-      if (sonder === "markiert" && !(isNeu(a) || isGeaendert(a))) return false;
+      if (sonder === "markiert" && !(isNeu(a) || isGeaendert(a) || isGestopptNeu(a))) return false;
       if (sonder === "neu" && !isNeu(a)) return false;
       if (sonder === "geaendert" && !isGeaendert(a)) return false;
       if (sonder === "dringend" && !isDringend(a)) return false;
@@ -1860,7 +1862,7 @@
   function naechsterSchritt(a) {
     const st = statusOf(a), um = WP.wmUmsetzung(a, rueckOf(a)), offen = um.gesamt - um.fertig;
     const fb = WP.fbStatus(a);
-    if (fb && isGeaendert(a)) return { text: `Vom Fachbereich gestoppt („${fb}“) – nichts mehr zu tun.${offenePostsOf(a).length ? " Geplante Posts prüfen." : ""}`, knopf: ["gesehen", "Gesehen"] };
+    if (isGestopptNeu(a)) return { text: `Vom Fachbereich gestoppt („${fb}“) – nichts mehr zu tun.${offenePostsOf(a).length ? " Geplante Posts prüfen." : ""}`, knopf: ["gesehen", "Gesehen"] };
     if (fb) return { text: `Vom Fachbereich gestoppt („${fb}“) – nichts mehr zu tun.`, fertig: true };
     if (ERLEDIGT_STATUS.includes(st)) return { text: st === "abgeschlossen" ? "Abgeschlossen" : `Abgeschlossen – ${st}`, fertig: true };
     if (isGeaendert(a)) return { text: "Änderungen prüfen", knopf: ["gesehen", "Gesehen"] };
@@ -1937,7 +1939,7 @@
     const nsk = e.target.closest("[data-ns]");
     if (nsk && S.detail) {
       const w = nsk.dataset.ns;
-      if (w === "gesehen") $("#d-gesehen").click();
+      if (w === "gesehen") { await gesehenMarkieren(S.detail); return; }
       if (w === "sm") planFromAnfrage(S.detail);
       if (w === "einplanen" || w === "abgeschlossen") {
         const status = w === "einplanen" ? "eingeplant" : "abgeschlossen";
@@ -1950,15 +1952,19 @@
     const bs = e.target.closest("[data-baustein]");
     if (bs) { bausteinEinfuegen(bs.dataset.baustein); return; }
     const a = S.detail; if (!a) return;
-    if (e.target.id === "d-gesehen") {
-      try { await saveRueck(a, {}); WP.ui.success(`Markierung bei „${a.titel}“ entfernt.`); renderDetail(a); renderAll(); $("#d-status").focus(); }
-      catch (err) { await onConflict(err, rueckOf(a), FELDER_RUECK, null, "Die Rückmeldung"); }
-    }
+    if (e.target.id === "d-gesehen") await gesehenMarkieren(a);
     const pb = e.target.closest("[data-post]");
     if (pb) { const p = S.posts.find((x) => x.id === pb.dataset.post); if (p) openPost(p); }
     const nb = e.target.closest("[data-d-nl]");
     if (nb && (await verwerfenOk())) zeigeAusgabe(nb.dataset.dNl);
   });
+  /** „Gesehen“: Rückmeldung (ohne Statusänderung) speichern – erst damit verlässt eine geänderte oder neu gestoppte
+      Anfrage Schritt ① „Sichten“. Bei einer gestoppten Anfrage ohne Rückmeldung legt das die erste Rückmeldung an. */
+  async function gesehenMarkieren(a) {
+    if (!a) return;
+    try { await saveRueck(a, {}); WP.ui.success(`Markierung bei „${a.titel}“ entfernt.`); renderDetail(a); renderAll(); $("#d-status").focus(); }
+    catch (err) { await onConflict(err, rueckOf(a), FELDER_RUECK, null, "Die Rückmeldung"); }
+  }
   $("#d-plan").addEventListener("click", () => { if (S.detail) planFromAnfrage(S.detail); });
   /** Rückmeldung speichern; liefert true bei Erfolg */
   async function speichereDetail() {
