@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1">
+<meta name="version" content="1.1.1">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -369,7 +369,7 @@
     frisch: null, // gerade gesendete bzw. gespeicherte Anfrage: einmal kurz hervorheben
     begonnenOffen: false, // Bereich „Bereits begonnen“ am Listenende aufgeklappt (nur durch Klick auf die Überschrift)
     ziel: null, // Anfrage, zu der gerade gesprungen wird („Zur Anfrage“ im Kalender)
-    sem: null, // gewähltes Semester oder "alle" (Start: aktuelles Semester)
+    sem: null, // gewähltes Semester oder "alle" (Start: alle)
     view: "anfragen", posts: [], termine: [], extraYears: new Set(),
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
     kalFilterInit: false, postAnsicht: null,
@@ -434,7 +434,7 @@
       ${WP.app.names("fachbereiche").map((f) => html`<option>${f}</option>`)}`);
     fach.value = keep.fach;
     if (fach.value !== keep.fach) fach.value = WP.user.fach(); // gemerkten Fachbereich gibt es nicht mehr
-    if (S.sem !== "alle" && !sets.sems.includes(S.sem)) S.sem = sets.cur;
+    if (S.sem !== "alle" && !sets.sems.includes(S.sem)) S.sem = "alle"; // Start (und nicht mehr geladenes Semester): alle Semester
     $("#f-sem").innerHTML = String(WP.semOptionen(sets));
     const wm = $("#f-wm"), keepWm = erstes ? GEMERKT.wm || "" : wm.value;
     wm.innerHTML = String(html`<option value="">Alle Werbemittel</option>${WP.app.wmFilterNamen(S.anfragen).map((w) => html`<option>${w}</option>`)}`);

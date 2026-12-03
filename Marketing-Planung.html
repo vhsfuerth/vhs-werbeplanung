@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1">
+<meta name="version" content="1.1.1">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -650,7 +650,7 @@
     sdDraft: null, sdBase: null, sdDirty: false,
     detail: null, detailOrt: "eingang", // Details stehen im Eingang oder in der Werbemittel-Arbeitsliste
     postCtx: null, terminBase: null, ideeBase: null, filterInit: false,
-    eSem: null, // Semester im Eingang oder "alle" (Start: aktuelles Semester)
+    eSem: null, // Semester im Eingang oder "alle" (Start: alle)
     // Status-Auswahl im Eingang ("" = alle, "_offen" = noch nicht abgeschlossen); Start: zuletzt gewählter, sonst „Offen“
     eStatus: ["", "_offen"].concat(WP.ANFRAGE_STATUS).includes(GEMERKT.status) ? GEMERKT.status : "_offen",
     detailDirty: false, // ungespeicherte Eingaben im Seitenbereich
@@ -882,7 +882,7 @@
     setSelect($("#e-fach"), opts(WP.app.names("fachbereiche"), "Alle Fachbereiche"), start("#e-fach", "fach"));
     setSelect($("#e-prio"), opts(WP.app.names("prioritaeten"), "Alle Prioritäten"), start("#e-prio", "prio"));
     setSelect($("#e-wm"), opts(WP.app.wmFilterNamen(S.anfragen), "Alle Werbemittel"), start("#e-wm", "wm"));
-    if (S.eSem !== "alle" && !sets.sems.includes(S.eSem)) S.eSem = sets.cur;
+    if (S.eSem !== "alle" && !sets.sems.includes(S.eSem)) S.eSem = "alle"; // Start (und nicht mehr geladenes Semester): alle Semester
     $("#e-sem").innerHTML = String(WP.semOptionen(sets));
     setSelect($("#k-kanal"), opts(WP.app.names("kanaele"), "Alle Kanäle"), keep("#k-kanal"));
     setSelect($("#k-verantw"), opts(WP.app.names("personen"), "Alle Personen"), keep("#k-verantw"));
@@ -1670,7 +1670,7 @@
   });
   $("#e-tabelle").addEventListener("click", (e) => {
     // Zurück auf die Startwerte (Status „Offen“, aktuelles Semester) – nicht auf „Alle“, sonst merkt sich das Tool „Alle“
-    if (e.target.closest("[data-leer-filter]")) { gehZuEingang({ status: "_offen", sem: S.sets.cur }); merkeFilter(); $("#h-eingang").focus(); return; }
+    if (e.target.closest("[data-leer-filter]")) { gehZuEingang({ status: "_offen" }); merkeFilter(); $("#h-eingang").focus(); return; }
     const s = e.target.closest("[data-sort]");
     if (s) { const k = s.dataset.sort; S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : 1 }; renderEingang(); return; }
     const b = e.target.closest("button[data-a]"); if (!b) return;
