@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.9 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.0 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.9">
+<meta name="version" content="1.0">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -36,6 +36,7 @@
           <li><a href="#eingang" data-view="eingang">Anfragen<span class="nav-zahl" id="nav-eingang" hidden></span></a></li>
           <li><a href="#kalender" data-view="kalender">Kalender</a></li>
           <li><a href="#werbemittel" data-view="werbemittel">Werbemittel</a></li>
+          <li><a href="#newsletter" data-view="newsletter">Newsletter<span class="nav-zahl" id="nav-newsletter" hidden></span></a></li>
           <li><a href="#ideen" data-view="ideen">Ideen</a></li>
           <li class="nav-menue">
             <button type="button" id="btn-verwaltung" aria-expanded="false" aria-controls="verwaltung-menue"><span class="ik ik-zahnrad" aria-hidden="true"></span> Verwaltung<span class="sr" id="verwaltung-aktiv"></span> <span class="ik ik-chevron-runter" aria-hidden="true"></span></button>
@@ -116,6 +117,8 @@
         </div>
         <!-- Ablaufleiste: Stand der drei Arbeitsschritte auf einen Blick, Klick springt zum Schritt -->
         <ol class="ue-ablauf" id="ue-ablauf" aria-label="Stand der drei Arbeitsschritte"></ol>
+        <!-- „Newsletter vorbereiten“: erscheint ab dem Vorlauf (Stammdaten › Einstellungen) vor jedem Versandtermin -->
+        <div class="nl-hinweise" id="ue-nl" hidden></div>
         <div class="ue-hilfe" id="ue-hilfe" hidden>
           <ol>
             <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; „Einplanen“ führt zur nächsten.</li>
@@ -187,6 +190,7 @@
               <option value="neu">neue (noch ohne Rückmeldung)</option>
               <option value="geaendert">nach Rückmeldung geänderte</option>
               <option value="dringend">dringende</option>
+              <option value="faellig">mit fälligen Werbemitteln (Vorlauf erreicht)</option>
               <option value="gestoppt">vom Fachbereich gestoppte (voll, ausgefallen, zurückgezogen)</option>
             </select></div>
         </div>
@@ -267,6 +271,28 @@
       <div class="tabelle-wrap" id="w-liste"></div>
     </section>
 
+    <!-- ---------- Newsletter: Versandtermine und eingereichte Themen ---------- -->
+    <section class="panel ansicht" id="v-newsletter" aria-labelledby="h-newsletter" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-newsletter" tabindex="-1">Newsletter</h2>
+        <div class="leiste">
+          <button type="button" class="btn-text" id="n-csv">Themen als CSV</button>
+          <button type="button" class="btn-prim" id="n-neu"><span class="ik ik-plus" aria-hidden="true"></span> Neuer Termin</button>
+        </div>
+      </div>
+      <p class="hilfe">Lege hier die Versandtermine an. Die Fachbereiche ordnen im Werbeanfragen-Tool Themen zu – bestehende Anfragen oder neue Themenideen (Überschrift und Text). Sichte jedes Thema: annehmen, ablehnen oder in eine andere Ausgabe verschieben. Ab <span id="n-vorlauf">14</span> Tagen vor dem Versand erscheint in der Übersicht „Newsletter vorbereiten“.</p>
+      <form class="filter" onsubmit="return false" aria-label="Newsletter filtern">
+        <div class="feld"><label for="n-zeit">Ausgaben</label>
+          <select id="n-zeit">
+            <option value="kommende">kommende (und noch nicht als versendet markierte)</option>
+            <option value="vergangene">vergangene</option>
+            <option value="alle">alle geladenen</option>
+          </select></div>
+      </form>
+      <p class="treffer" id="n-treffer" role="status"></p>
+      <div id="n-liste"></div>
+    </section>
+
     <!-- ---------- Ideen ---------- -->
     <section class="panel ansicht" id="v-ideen" aria-labelledby="h-ideen" hidden>
       <div class="abschnitt-kopf">
@@ -310,6 +336,7 @@
         <button type="button" class="btn-sek" data-export="posts-alle">Alle geladenen Posts</button>
         <button type="button" class="btn-sek" data-export="termine">Termine</button>
         <button type="button" class="btn-sek" data-export="ideen">Ideen</button>
+        <button type="button" class="btn-sek" data-export="newsletter">Newsletter-Themen</button>
       </div>
       <h3>Gesamtsicherung</h3>
       <p>Liest <strong>alle</strong> Einträge aller Semester und Jahre (auch gelöschte) und speichert sie als eine JSON-Datei in deinem Download-Ordner. Bewahre sie an einem sicheren Ort auf.</p>
@@ -321,7 +348,7 @@
     <!-- ---------- Papierkorb ---------- -->
     <section class="panel ansicht" id="v-papierkorb" aria-labelledby="h-papierkorb" hidden>
       <h2 id="h-papierkorb" tabindex="-1">Papierkorb</h2>
-      <p>Gelöschte Posts, Termine und Ideen bleiben als Datei erhalten und lassen sich hier wiederherstellen. Anfragen werden nicht gelöscht – Fachbereiche können sie zurückziehen.</p>
+      <p>Gelöschte Posts, Termine, Ideen, Newsletter-Termine und Newsletter-Themen bleiben als Datei erhalten und lassen sich hier wiederherstellen. Anfragen werden nicht gelöscht – Fachbereiche können sie zurückziehen.</p>
       <div class="tabelle-wrap" id="p-tabelle"></div>
     </section>
   </div>
@@ -508,6 +535,94 @@
   </form>
 </dialog>
 
+<!-- ================= Dialog: Newsletter-Termin (Ausgabe) ================= -->
+<dialog class="dlg dlg-mittel" id="dlg-ausgabe" aria-labelledby="au-h">
+  <form id="f-ausgabe" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="au-h">Neuer Newsletter-Termin</h2>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div class="raster">
+        <div class="feld">
+          <label for="au-datum">Versanddatum <span class="pflicht">(Pflichtfeld)</span></label>
+          <input type="date" id="au-datum" required aria-describedby="au-datum-hinweis">
+          <p class="f-hinweis-datum" id="au-datum-hinweis" aria-live="polite"></p>
+        </div>
+        <div class="feld">
+          <label for="au-status">Status</label>
+          <select id="au-status"></select>
+        </div>
+        <div class="feld breit">
+          <label for="au-titel">Bezeichnung <span class="pflicht">(optional)</span></label>
+          <span class="hilfe" id="au-titel-hilfe">z. B. „Dezember-Ausgabe“ oder ein Schwerpunkt – erscheint auch bei den Fachbereichen.</span>
+          <input type="text" id="au-titel" autocomplete="off" aria-describedby="au-titel-hilfe">
+        </div>
+        <div class="feld breit">
+          <label for="au-notiz">Notiz <span class="pflicht">(optional)</span></label>
+          <span class="hilfe" id="au-notiz-hilfe">Sehen auch die Fachbereiche, z. B. „Bitte vor allem Kurse ab Januar“.</span>
+          <textarea id="au-notiz" rows="2" aria-describedby="au-notiz-hilfe"></textarea>
+        </div>
+      </div>
+      <p class="klein gedimmt" id="au-meta"></p>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim">Speichern</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+      <button type="button" class="btn-text gefahr rechts" id="au-loeschen">Löschen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ================= Dialog: Newsletter-Thema sichten / eigenes Thema ================= -->
+<dialog class="dlg dlg-mittel" id="dlg-thema" aria-labelledby="th-h">
+  <form id="f-thema" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="th-h">Thema sichten</h2>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div id="th-info"></div>
+      <div class="feld" id="th-titel-feld">
+        <label for="th-titel">Überschrift <span class="pflicht">(Pflichtfeld)</span></label>
+        <input type="text" id="th-titel" autocomplete="off">
+      </div>
+      <div class="feld">
+        <label for="th-text" id="th-text-label">Text</label>
+        <textarea id="th-text" rows="4"></textarea>
+      </div>
+      <div class="raster">
+        <div class="feld">
+          <label for="th-ausgabe">Ausgabe</label>
+          <span class="hilfe" id="th-ausgabe-hilfe">Eine andere Ausgabe wählen = Thema verschieben.</span>
+          <select id="th-ausgabe" aria-describedby="th-ausgabe-hilfe"></select>
+        </div>
+        <div class="feld" id="th-fach-feld">
+          <label for="th-fach">Fachbereich</label>
+          <select id="th-fach"></select>
+        </div>
+      </div>
+      <fieldset class="f-optionen">
+        <legend>Sichtung</legend>
+        <div class="segment" id="th-status"></div>
+      </fieldset>
+      <div class="feld">
+        <label for="th-kommentar">Kommentar an den Fachbereich <span class="pflicht">(optional)</span></label>
+        <span class="hilfe" id="th-kommentar-hilfe">Sieht der Fachbereich beim Thema, z. B. die Begründung einer Ablehnung.</span>
+        <textarea id="th-kommentar" rows="2" aria-describedby="th-kommentar-hilfe"></textarea>
+      </div>
+      <p class="klein gedimmt" id="th-meta"></p>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim">Speichern</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+      <button type="button" class="btn-text gefahr rechts" id="th-loeschen">Löschen</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 "use strict";
 (function () {
@@ -516,6 +631,7 @@
   const GEMERKT = WP.filterGemerkt("eingang"); // zuletzt gewählte Filter im Eingang (Fachbereich, Werbemittel, Priorität, Status-Auswahl)
   const S = {
     anfragen: [], rueck: new Map(), postsAll: [], posts: [], postsBy: new Map(), termineAll: [], termine: [], ideenAll: [], ideen: [],
+    ausgabenAll: [], ausgaben: [], themenAll: [], themen: [], ausgabeBase: null, themaCtx: null, // Newsletter
     sets: null, extraSems: new Set(), extraYears: new Set(), semFolders: [], stats: null,
     view: "uebersicht", sort: { key: "dringlichkeit", dir: 1 },
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
@@ -534,6 +650,8 @@
   const FELDER_POST = [["datum", "Datum"], ["uhrzeit", "Uhrzeit"], ["thema", "Thema"], ["inhalt", "Inhalt"], ["kanaele", "Kanäle"], ["verantwortlich", "Verantwortlich"], ["status", "Status"], ["notiz", "Notiz"], ["anfrageId", "Verknüpfte Anfrage"]];
   const FELDER_TERMIN = [["titel", "Bezeichnung"], ["datumVon", "Von"], ["datumBis", "Bis"], ["art", "Art"]];
   const FELDER_IDEE = [["titel", "Titel"], ["beschreibung", "Beschreibung"], ["link", "Link"], ["kanaele", "Kanäle"], ["verantwortlich", "Verantwortlich"], ["status", "Status"]];
+  const FELDER_AUSGABE = [["datum", "Versanddatum"], ["titel", "Bezeichnung"], ["status", "Status"], ["notiz", "Notiz"]];
+  const FELDER_THEMA = [["ausgabeId", "Ausgabe"], ["titel", "Überschrift"], ["text", "Text"], ["fachbereich", "Fachbereich"], ["status", "Sichtung"], ["kommentar", "Kommentar"]];
 
   /* =============================================================
      Laden
@@ -542,8 +660,10 @@
     const t0 = performance.now();
     const sets = await WP.app.startSets([...S.extraSems], [...S.extraYears]);
     S.sets = sets;
-    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, ideen: true, onProgress: WP.ui.progress });
+    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, newsletterYears: sets.newsletterYears, ideen: true, onProgress: WP.ui.progress });
     try { S.semFolders = (await WP.fs.listDirs("anfragen")).filter(WP.sem.valid); } catch (e) { S.semFolders = []; }
+    S.ausgabenAll = b.newsletter; S.ausgaben = b.newsletter.filter((n) => !n.geloescht);
+    S.themenAll = b.nlthemen; S.themen = b.nlthemen.filter((t) => !t.geloescht);
     S.anfragen = b.anfragen.filter((a) => !a.geloescht);
     S.rueck = new Map(b.rueckmeldungen.filter((r) => !r.geloescht).map((r) => [r.anfrageId || r.id, r]));
     S.postsAll = b.posts; S.posts = b.posts.filter((p) => !p.geloescht);
@@ -576,6 +696,8 @@
   function syncPost(rec) { upsert(S.postsAll, rec); S.posts = S.postsAll.filter((p) => !p.geloescht); indexPosts(); }
   function syncTermin(rec) { upsert(S.termineAll, rec); S.termine = S.termineAll.filter((t) => !t.geloescht); }
   function syncIdee(rec) { upsert(S.ideenAll, rec); S.ideen = S.ideenAll.filter((i) => !i.geloescht); }
+  function syncAusgabe(rec) { upsert(S.ausgabenAll, rec); S.ausgaben = S.ausgabenAll.filter((n) => !n.geloescht); }
+  function syncThema(rec) { upsert(S.themenAll, rec); S.themen = S.themenAll.filter((t) => !t.geloescht); }
 
   async function ensureYear(y) {
     y = String(y);
@@ -624,6 +746,11 @@
     return t <= 0 ? "wartet seit heute" : `wartet seit ${t} ${t === 1 ? "Tag" : "Tagen"}`;
   }
   const dringendMarke = () => html`<span class="marke marke-dringend"><span class="ik ik-warnung" aria-hidden="true"></span> dringend</span>`;
+  /** Fällige Werbemittel einer aktiven Anfrage (Vorlauf aus den Stammdaten erreicht, noch nicht abgehakt) */
+  const faelligeOf = (a) => (isAktiv(a) ? WP.wmUmsetzung(a, rueckOf(a)).faellig : []);
+  const isFaellig = (a) => faelligeOf(a).length > 0;
+  /** Marke „2 fällig“ (Tooltip: welche Werbemittel) */
+  const faelligMarke = (a) => { const f = faelligeOf(a); return f.length ? html`<span class="marke marke-faellig" title="${f.map((x) => `${x.name}: ${WP.faelligText(x)}`).join(" · ")}"><span class="ik ik-warnung" aria-hidden="true"></span> ${f.length === 1 ? `${f[0].name} fällig` : `${f.length} Werbemittel fällig`}</span>` : ""; };
 
   function snapshot(a) { const s = {}; WP.ANFRAGE_FELDER.forEach(([k]) => { s[k] = a[k] == null ? "" : a[k]; }); return s; }
   /** Kursbeginn für Tabellen: Datum in einer Zeile, Terminhinweis darunter – höchstens zwei Zeilen, voller Text im Tooltip.
@@ -667,7 +794,7 @@
   /* =============================================================
      Navigation
      ============================================================= */
-  const VIEWS = ["uebersicht", "eingang", "kalender", "werbemittel", "ideen", "stammdaten", "export", "papierkorb"];
+  const VIEWS = ["uebersicht", "eingang", "kalender", "werbemittel", "newsletter", "ideen", "stammdaten", "export", "papierkorb"];
   const VERWALTUNG = ["stammdaten", "export", "papierkorb"];
   function showView(v, focus) {
     if (!VIEWS.includes(v)) v = "uebersicht";
@@ -707,6 +834,8 @@
     const n = S.anfragen.filter((a) => isNeu(a) || isGeaendert(a)).length;
     const z = $("#nav-eingang");
     z.hidden = !n; z.textContent = n; z.setAttribute("aria-label", `${n} neue oder geänderte`);
+    const nn = ungesichteteThemen().length, zn = $("#nav-newsletter");
+    zn.hidden = !nn; zn.textContent = nn; zn.setAttribute("aria-label", `${nn} ${nn === 1 ? "Thema" : "Themen"} zu sichten`);
     renderView();
   }
   /** Zu sichten (Schritt ① der Übersicht): neue, nach Rückmeldung geänderte und neu gestoppte Anfragen */
@@ -716,7 +845,7 @@
     // Zahl im Fenstertitel – sichtbar auch in der Taskleiste, ohne das Fenster nach vorn zu holen
     const n = zuSichtenZahl();
     document.title = n ? `(${n}) ${TITEL}` : TITEL;
-    ({ uebersicht: renderUebersicht, eingang: renderEingang, kalender: renderKalender, werbemittel: renderWerbemittel, ideen: renderIdeen, stammdaten: renderStammdaten, export: renderExport, papierkorb: renderPapierkorb })[S.view]();
+    ({ uebersicht: renderUebersicht, eingang: renderEingang, kalender: renderKalender, werbemittel: renderWerbemittel, newsletter: renderNewsletter, ideen: renderIdeen, stammdaten: renderStammdaten, export: renderExport, papierkorb: renderPapierkorb })[S.view]();
   }
   function keepFocus(fn) {
     const a = document.activeElement;
@@ -784,6 +913,7 @@
       if (sonder === "neu" && !isNeu(a)) return false;
       if (sonder === "geaendert" && !isGeaendert(a)) return false;
       if (sonder === "dringend" && !isDringend(a)) return false;
+      if (sonder === "faellig" && !isFaellig(a)) return false;
       if (sonder === "gestoppt" && !WP.fbStatus(a)) return false;
       if (q && !WP.anfrageSuchtext(a).includes(q)) return false;
       return true;
@@ -805,11 +935,11 @@
     titel: (z) => SORT.titel(z.a),
     fachbereich: (z) => SORT.fachbereich(z.a),
     kursbeginn: (z) => SORT.kursbeginn(z.a),
-    hinweise: (z) => { const um = WP.wmUmsetzung(z.a, rueckOf(z.a)); return `${isDringend(z.a) ? 0 : 1}${statusOf(z.a) === "neu" || isGeaendert(z.a) ? 0 : 1}${String(Math.round(1000 * (um.gesamt ? um.fertig / um.gesamt : 0))).padStart(4, "0")}`; }, // dringend, dann ungesichtet/geändert, dann wenig Fortschritt
+    hinweise: (z) => { const um = WP.wmUmsetzung(z.a, rueckOf(z.a)); return `${z.x.faellig && isAktiv(z.a) ? 0 : 1}${isDringend(z.a) ? 0 : 1}${statusOf(z.a) === "neu" || isGeaendert(z.a) ? 0 : 1}${String(Math.round(1000 * (um.gesamt ? um.fertig / um.gesamt : 0))).padStart(4, "0")}`; }, // dringend, dann ungesichtet/geändert, dann wenig Fortschritt
     posts: (z) => { const nx = naechsterPost(z.a); return postsOf(z.a).length ? `1${nx ? nx.datum : "9999"}` : "0"; }, // ohne Posts zuerst, dann nach nächstem Termin
     umsetzung: (z) => (z.x.erledigt ? `1${z.x.erledigt.am}` : `0${z.x.gewuenscht ? 0 : 1}`), // offen (gewünscht vor Standard), dann erledigt nach Datum
   };
-  const WM_SORT_LABEL = { dringlichkeit: "Dringlichkeit (dringende zuerst, dann Kursbeginn)", titel: "Anfrage", fachbereich: "Fachbereich", kursbeginn: "Kursbeginn", hinweise: "Hinweise (dringende und ungesichtete zuerst)", posts: "Posts (ohne Posts zuerst)", umsetzung: "Umsetzung (offene zuerst)" };
+  const WM_SORT_LABEL = { dringlichkeit: "Dringlichkeit (dringende zuerst, dann Kursbeginn)", titel: "Anfrage", fachbereich: "Fachbereich", kursbeginn: "Kursbeginn", hinweise: "Hinweise (fällige, dringende und ungesichtete zuerst)", posts: "Posts (ohne Posts zuerst)", umsetzung: "Umsetzung (offene zuerst)" };
   /** Nächster anstehender Post einer Anfrage (heute oder später), sonst null */
   function naechsterPost(a) {
     const heute = WP.isoDate(new Date());
@@ -873,8 +1003,9 @@
               <button type="button" class="titel-knopf" data-a="open" data-id="${a.id}" data-fokus="open-${a.id}" aria-expanded="${String(!!aktiv)}" ${aktiv ? html`aria-current="true" aria-controls="e-detail"` : ""}>${a.titel}</button>
               <div class="e-meta">${a.fachbereich}${a.kursnummern && a.kursnummern.length ? ` · ${a.kursnummern.join(", ")}` : ""}${n ? ` · ${n} ${n === 1 ? "Post" : "Posts"}` : ""}</div>
               ${(() => { const z = zuletzt(a); return z ? html`<div class="e-meta">zuletzt: ${z.von || "?"} · ${relZeit(z.am)}</div>` : ""; })()}
-              ${isDringend(a) || neu || ge ? html`<div class="e-marken">
+              ${isDringend(a) || neu || ge || isFaellig(a) ? html`<div class="e-marken">
                 ${isDringend(a) ? dringendMarke() : ""}
+                ${faelligMarke(a)}
                 ${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu</span>` : ""}
                 ${ge ? html`<button type="button" class="marke marke-geaendert" data-a="diff" data-id="${a.id}" data-fokus="diff-${a.id}"><span class="ik ik-stift" aria-hidden="true"></span> nach Rückmeldung geändert<span class="sr">: ${a.titel} – Änderungen anzeigen</span></button>` : ""}
               </div>` : ""}
@@ -951,12 +1082,15 @@
      Werbemittel-Arbeitsliste
      ============================================================= */
   /** Hinweise-Spalte der Arbeitsliste: nur, was für die Arbeit am Werbemittel zählt */
-  function wmHinweise(a) {
+  /** x: Eintrag des gewählten Werbemittels aus wmUmsetzung() – für „fällig seit …“ / „fällig am …“ */
+  function wmHinweise(a, x) {
     const um = WP.wmUmsetzung(a, rueckOf(a)), marken = [];
     if (isDringend(a)) marken.push(dringendMarke());
+    if (x && x.faellig && isAktiv(a)) marken.push(html`<span class="marke marke-faellig"><span class="ik ik-warnung" aria-hidden="true"></span> ${WP.faelligText(x)}</span>`);
     if (statusOf(a) === "neu") marken.push(html`<span class="marke marke-neu"><span class="ik ik-punkt" aria-hidden="true"></span> noch nicht gesichtet</span>`);
     if (isGeaendert(a)) marken.push(html`<span class="marke marke-geaendert"><span class="ik ik-stift" aria-hidden="true"></span> geändert</span>`);
     return html`${marken.length ? html`<div class="e-marken">${marken}</div>` : ""}
+      ${x && !x.erledigt && !x.faellig && x.faelligAm && isAktiv(a) ? html`<div class="e-meta">${WP.faelligText(x)} (Vorlauf ${WP.wmVorlauf(x.name)} Tage)</div>` : ""}
       <div class="e-meta">Anfrage gesamt: ${um.fertig} von ${um.gesamt} erledigt</div>
       <div class="mini-balken" aria-hidden="true"><span style="width:${um.gesamt ? Math.round(100 * um.fertig / um.gesamt) : 0}%"></span></div>`;
   }
@@ -988,7 +1122,7 @@
     const wf = WM_SORT[S.wmSort.key] || WM_SORT.dringlichkeit, wd = S.wmSort.dir;
     // Standardsortierung: zuerst nach Fälligkeit gruppieren (Zwischenzeilen), darin nach Dringlichkeit
     const gegliedert = S.wmSort.key === "dringlichkeit" && wd > 0;
-    zeilen.sort((p, q) => { const u = wf(p), v = wf(q); return (gegliedert ? faelligkeit(p.a) - faelligkeit(q.a) : 0) || (u < v ? -1 : u > v ? 1 : 0) * wd || (p.a.titel || "").localeCompare(q.a.titel || ""); });
+    zeilen.sort((p, q) => { const u = wf(p), v = wf(q); return (gegliedert ? wmGruppe(p) - wmGruppe(q) : 0) || (u < v ? -1 : u > v ? 1 : 0) * wd || (p.a.titel || "").localeCompare(q.a.titel || ""); });
     const offenZahl = zeilen.filter((z) => !z.x.erledigt).length;
     // Auswahl auf sichtbare Zeilen begrenzen
     const sichtbar = new Set(zeilen.map((z) => z.a.id));
@@ -1011,8 +1145,8 @@
         <thead><tr>
           <th scope="col" class="w-check"><input type="checkbox" id="w-alle" data-fokus="w-alle"><label for="w-alle" class="sr">Alle auswählen</label></th>
           ${th("titel", "Anfrage", "", S.wmSort, "wsort")}${th("fachbereich", "Fachbereich", "", S.wmSort, "wsort")}${th("kursbeginn", "Kursbeginn", "", S.wmSort, "wsort")}${th("hinweise", "Hinweise", "", S.wmSort, "wsort")}${mitPosts ? th("posts", "Posts", "", S.wmSort, "wsort") : ""}${th("umsetzung", name, "", S.wmSort, "wsort")}</tr></thead>
-        <tbody>${zeilen.map(({ a, x }, i) => html`${gegliedert && (i === 0 || faelligkeit(zeilen[i - 1].a) !== faelligkeit(a))
-          ? html`<tr class="faellig-kopf"><th colspan="${mitPosts ? 7 : 6}" scope="colgroup">${FAELLIG_TEXT[faelligkeit(a)]()} <small>· ${zeilen.filter((z) => faelligkeit(z.a) === faelligkeit(a)).length}</small></th></tr>` : ""}<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""} ${wAktiv(a) ? "aktiv" : ""}">
+        <tbody>${zeilen.map((z, i) => { const { a, x } = z, g = wmGruppe(z); return html`${gegliedert && (i === 0 || wmGruppe(zeilen[i - 1]) !== g)
+          ? html`<tr class="faellig-kopf"><th colspan="${mitPosts ? 7 : 6}" scope="colgroup">${WM_GRUPPE_TEXT[g]()} <small>· ${zeilen.filter((y) => wmGruppe(y) === g).length}</small></th></tr>` : ""}<tr class="${x.erledigt ? "w-erledigt" : ""} ${S.wmSel.has(a.id) ? "w-gewaehlt" : ""} ${wAktiv(a) ? "aktiv" : ""}">
           <td class="w-check"><input type="checkbox" id="w-cb-${a.id}" data-w-sel="${a.id}" data-fokus="wcb-${a.id}" ${S.wmSel.has(a.id) ? "checked" : ""}>
             <label for="w-cb-${a.id}" class="sr">„${a.titel}“ auswählen</label></td>
           <td class="fb fb-${WP.app.farbe(a.fachbereich)}">
@@ -1020,13 +1154,13 @@
             ${a.kursnummern && a.kursnummern.length ? html`<div class="e-meta">${a.kursnummern.join(", ")}</div>` : ""}</td>
           <td>${a.fachbereich}</td>
           <td class="e-termin">${terminZelle(a)}${tageText(a) ? html`<div class="e-meta">${tageText(a)}</div>` : ""}</td>
-          <td>${wmHinweise(a)}</td>
+          <td>${wmHinweise(a, x)}</td>
           ${mitPosts ? html`<td>${wmPostsZelle(a)}</td>` : ""}
           <td>${x.erledigt
             ? html`<span class="wm-chip erledigt"><span class="wm-ok" aria-hidden="true"><span class="ik ik-haken"></span></span>erledigt</span><div class="e-meta">${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}</div>`
             : html`<span class="gedimmt">offen</span>`}
             <div class="e-meta">${x.gewuenscht ? "gewünscht" : "Standardwerbung"}</div></td>
-        </tr>${wAktiv(a) ? html`<tr class="e-detail-zeile"><td colspan="${mitPosts ? 7 : 6}" id="w-detail-platz"></td></tr>` : ""}`)}</tbody></table>`)
+        </tr>${wAktiv(a) ? html`<tr class="e-detail-zeile"><td colspan="${mitPosts ? 7 : 6}" id="w-detail-platz"></td></tr>` : ""}`; })}</tbody></table>`)
         : String(name && zeigeErledigte ? WP.leer({ symbol: "inbox", titel: `Keine aktiven Anfragen mit „${name}“.` })
           : name ? WP.leer({ symbol: "calendar-check", titel: `Alles erledigt: kein offenes „${name}“.`, text: "Mit „Erledigte auch zeigen“ siehst du, was schon abgehakt ist." })
           : WP.leer({ symbol: "inbox", titel: "Keine aktiven Anfragen." }));
@@ -1048,7 +1182,10 @@
     const t = von == null || von < 0 ? 0 : von;
     return t <= dringendTage() ? 0 : t <= 42 ? 1 : 2;
   }
-  const FAELLIG_TEXT = [
+  /** Gruppe einer Zeile der Arbeitsliste: 0 = Werbemittel fällig (Vorlauf erreicht), danach die Gruppen nach Kursbeginn */
+  const wmGruppe = (z) => (z.x.faellig && isAktiv(z.a) ? 0 : faelligkeit(z.a) + 1);
+  const WM_GRUPPE_TEXT = [
+    () => "Fällig – Vorlauf erreicht, noch nicht erledigt",
     () => `Kursbeginn in den nächsten ${dringendTage()} Tagen`, () => "Kursbeginn in den nächsten 6 Wochen",
     () => "Kursbeginn später", () => "Ohne Kursbeginn", () => "Kurs hat bereits begonnen",
   ];
@@ -1139,19 +1276,21 @@
   /* =============================================================
      Übersicht
      ============================================================= */
-  /** Offene Werbemittel über alle aktiven Anfragen: [Name, Anzahl, davon dringend] */
+  /** Offene Werbemittel über alle aktiven Anfragen: [Name, Anzahl, davon dringend, davon fällig] */
   function offeneWerbemittel() {
-    const m = new Map(), dr = new Map();
+    const m = new Map(), dr = new Map(), fa = new Map();
+    const plus = (map, k) => map.set(k, (map.get(k) || 0) + 1);
     for (const a of S.anfragen) {
       if (!isAktiv(a)) continue;
       const eilt = isDringend(a);
       for (const x of WP.wmUmsetzung(a, rueckOf(a)).liste) {
         if (x.erledigt) continue;
-        m.set(x.name, (m.get(x.name) || 0) + 1);
-        if (eilt) dr.set(x.name, (dr.get(x.name) || 0) + 1);
+        plus(m, x.name);
+        if (eilt) plus(dr, x.name);
+        if (x.faellig) plus(fa, x.name);
       }
     }
-    return [...m.entries()].map(([k, n]) => [k, n, dr.get(k) || 0]).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    return [...m.entries()].map(([k, n]) => [k, n, dr.get(k) || 0, fa.get(k) || 0]).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
   }
   function postsNaechsteTage(n) {
     const von = WP.today(), bis = WP.addDays(von, n - 1);
@@ -1190,11 +1329,18 @@
     }
     for (const p of S.posts) ev.push({ am: p.geaendertAm, von: p.geaendertVon, ziel: { post: p.id },
       text: (p.version || 1) > 1 ? `Post „${p.thema}“ geändert (${p.status || "Idee"})` : `Post „${p.thema}“ für ${WP.fmtDate(p.datum)} angelegt` });
+    for (const t of S.themen) {
+      const nl = ausgabeVon(t), wann = nl ? ` für ${WP.fmtDate(nl.datum)}` : "";
+      ev.push({ am: t.geaendertAm, von: t.geaendertVon, ziel: { newsletter: t.ausgabeId },
+        text: (t.version || 1) > 1 ? `Newsletter-Thema „${themaTitel(t)}“ ${t.status || "eingereicht"}` : `Newsletter-Thema „${themaTitel(t)}“${wann} eingereicht` });
+    }
     return ev.filter((e) => e.am).sort((x, y) => y.am.localeCompare(x.am)).slice(0, n);
   }
   /** Schritt ③: alles erledigt, aber noch nicht abgeschlossen */
   const fertigNichtAbgeschlossen = () => S.anfragen.filter((a) => { if (!isAktiv(a) || isGeaendert(a)) return false; const um = WP.wmUmsetzung(a, rueckOf(a)); return um.fertig === um.gesamt && (um.gesamt > 0 || statusOf(a) !== "neu"); }); // ohne Werbemittel: erst nach dem Sichten
   const vergangenePosts = () => S.posts.filter((p) => p.datum < WP.today() && !["veröffentlicht", "entfällt"].includes(p.status)).sort(byDatum);
+  /** Schritt ③: Versandtermin vorbei, Ausgabe steht aber noch auf „geplant“ */
+  const nlUeberfaellig = () => S.ausgaben.filter((n) => (n.status || "geplant") === "geplant" && n.datum < WP.today()).sort((x, y) => x.datum.localeCompare(y.datum));
 
   const HILFE_KEY = "wp_uebersicht_hilfe";
   function hilfeZeigen(offen) {
@@ -1256,7 +1402,13 @@
       .sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
     const zuSichten = neu.length + ge.length + gestoppt.length; // = zuSichtenZahl() (Fenstertitel)
     const wmZahl = wm.reduce((n, [, k]) => n + k, 0);
-    const zahl3 = fertig.length + alt.length + stoppPosts.length + begonnen.length;
+    // Fällige Werbemittel (Vorlauf erreicht): je Anfrage, die früheste Fälligkeit zuerst
+    const faellige = S.anfragen.map((a) => ({ a, f: faelligeOf(a) })).filter((z) => z.f.length)
+      .map((z) => Object.assign(z, { ab: z.f.map((x) => x.faelligAm).sort()[0] }))
+      .sort((x, y) => x.ab.localeCompare(y.ab) || (x.a.kursbeginnVon || "").localeCompare(y.a.kursbeginnVon || ""));
+    const faelligZahl = faellige.reduce((n, z) => n + z.f.length, 0);
+    const nlAlt = nlUeberfaellig();
+    const zahl3 = fertig.length + alt.length + stoppPosts.length + begonnen.length + nlAlt.length;
     const leer = { 1: !zuSichten, 2: !dr.length && !wm.length, 3: !zahl3 };
     const jetzt = [1, 2, 3].find((nr) => !leer[nr]) || 0; // erster Schritt mit Aufgaben
     const zahlKnopf = (key, zahl, text, extra) => html`<button type="button" class="ue-zahlknopf ${extra || ""}" data-ue="${key}" data-fokus="ue-${key}"><strong>${zahl}</strong> ${text}</button>`;
@@ -1274,7 +1426,7 @@
       // Ablaufleiste: ① → ② → ③ mit Stand, Klick springt zum Schritt
       const ablauf = [
         { nr: 1, name: "Sichten", stand: html`${zuSichten} zu sichten` },
-        { nr: 2, name: "Umsetzen", stand: html`${dr.length ? html`<span class="ue-ablauf-warn"><span class="ik ik-warnung" aria-hidden="true"></span> ${dr.length} dringend</span> · ` : ""}${wmZahl} Werbemittel offen` },
+        { nr: 2, name: "Umsetzen", stand: html`${dr.length ? html`<span class="ue-ablauf-warn"><span class="ik ik-warnung" aria-hidden="true"></span> ${dr.length} dringend</span> · ` : ""}${faelligZahl ? html`<span class="ue-ablauf-warn">${faelligZahl} fällig</span> · ` : ""}${wmZahl} Werbemittel offen` },
         { nr: 3, name: "Abschließen", stand: html`${zahl3} offen` },
       ];
       $("#ue-ablauf").innerHTML = String(html`${ablauf.map((s) => html`<li class="${leer[s.nr] ? "ruhig" : ""}${s.nr === jetzt ? " jetzt" : ""}">
@@ -1282,6 +1434,16 @@
           <span class="f-nr" aria-hidden="true">${leer[s.nr] ? WP.ik("haken") : s.nr}</span>
           <span><span class="sr">Schritt ${s.nr}: </span><strong>${s.name}</strong><span class="ue-ablauf-stand">${leer[s.nr] ? "nichts zu tun" : s.stand}</span></span>
         </button></li>`)}`);
+      // „Newsletter vorbereiten“: ab dem Vorlauf vor jedem geplanten Versandtermin ein kleiner Hinweis
+      const vorbereiten = S.ausgaben.filter((n) => WP.nl.inVorbereitung(n, WP.app.sd)).sort((x, y) => x.datum.localeCompare(y.datum));
+      $("#ue-nl").hidden = !vorbereiten.length;
+      $("#ue-nl").innerHTML = String(html`${vorbereiten.map((n) => {
+        const th = themenVon(n), offen = th.filter((t) => (t.status || "eingereicht") === "eingereicht").length, an = th.filter((t) => t.status === "angenommen").length;
+        return html`<div class="nl-hinweis">${WP.symbol("send")}
+          <p><strong>Newsletter vorbereiten:</strong> Versand ${WP.fmtDateWd(n.datum)} (${WP.tageText(WP.tageBis(n.datum))})${n.titel ? ` – ${n.titel}` : ""}
+            <span class="gedimmt"> · ${th.length ? `${th.length} ${th.length === 1 ? "Thema" : "Themen"}${offen ? `, davon ${offen} ungesichtet` : ""}${an ? `, ${an} angenommen` : ""}` : "noch keine Themen eingereicht"}</span></p>
+          <button type="button" class="btn-sek btn-klein" data-ue-nl="${n.id}" data-fokus="ue-nl-${n.id}">Zum Newsletter <span class="ik ik-chevron-rechts" aria-hidden="true"></span></button>
+        </div>`; })}`);
       // ① Sichten
       $("#ue-sichten").disabled = !zuSichten;
       ruhig(1, !zuSichten, "alles gesichtet.");
@@ -1302,13 +1464,26 @@
             meta: mitNotiz(a, a.fachbereich),
             rechts: html`<span class="ue-frist">${tageText(a)}</span> ${WP.badge(statusOf(a))}` }))}</ul>
           ${drSort.length > 6 ? html`<p class="ue-mehr"><button type="button" class="btn-link" data-ue="dringend" data-fokus="ue-dringend-mehr">… und ${drSort.length - 6} weitere unter „Anfragen“ anzeigen</button></p>` : ""}` : ""}
+        ${faellige.length ? html`${unterKopf({ titel: "Fällige Werbemittel", zahl: faelligZahl, warn: true,
+            hinweis: "Vorlauf erreicht (Stammdaten › Werbemittel), aber noch nicht abgehakt",
+            aktion: html`<button type="button" class="btn-text" data-ue="faellig" data-fokus="ue-faellig-alle">Unter „Anfragen“ anzeigen <span class="ik ik-chevron-rechts" aria-hidden="true"></span><span class="sr"> (alle mit fälligen Werbemitteln)</span></button>` })}
+          <ul class="ue-liste ue-gruppe">${faellige.slice(0, 6).map(({ a, f }) => zeile({ klasse: "faellig", datum: beginnSpalte(a), fach: a.fachbereich,
+            haupt: html`<button type="button" class="titel-knopf" data-ue-anfrage="${a.id}" data-fokus="uefa-${a.id}">${a.titel}</button>`,
+            meta: html`<span class="wm-faellig-chips">${f.map((x) => html`<span class="wm-chip" title="${x.name}: ${WP.faelligText(x)} (Vorlauf ${WP.wmVorlauf(x.name)} Tage)">${WP.symbol(WP.wmSymbol(x.name))}${x.name}</span>`)}</span>`,
+            rechts: html`<span class="ue-frist">${WP.faelligText(f.slice().sort((p, q) => p.faelligAm.localeCompare(q.faelligAm))[0])}</span>` }))}</ul>
+          ${faellige.length > 6 ? html`<p class="ue-mehr"><button type="button" class="btn-link" data-ue="faellig" data-fokus="ue-faellig-mehr">… und ${faellige.length - 6} weitere unter „Anfragen“ anzeigen</button></p>` : ""}` : ""}
         ${wm.length ? html`${unterKopf({ titel: "Offene Werbemittel", zahl: wmZahl, hinweis: "Klick auf ein Werbemittel zeigt alle offenen Anfragen dazu" })}
-          <ul class="ue-wm-liste">${wm.map(([name, n, nDr]) => html`
-          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken${nDr ? "," : ""}</span>${nDr ? html`<span class="ue-wm-dringend"><span class="ik ik-warnung" aria-hidden="true"></span> davon ${nDr} dringend</span>` : ""}</span></button></li>`)}</ul>`
+          <ul class="ue-wm-liste">${wm.map(([name, n, nDr, nFa]) => html`
+          <li><button type="button" class="ue-wm" data-ue-wm="${name}" data-fokus="uew-${name}">${WP.symbol(WP.wmSymbol(name), "sym-gross")}<span><strong>${n}×</strong> ${name}<span class="sr"> offen – abhaken${nDr || nFa ? "," : ""}</span>${nDr ? html`<span class="ue-wm-dringend"><span class="ik ik-warnung" aria-hidden="true"></span> davon ${nDr} dringend</span>` : ""}${nFa ? html`<span class="ue-wm-faellig">davon ${nFa} fällig</span>` : ""}</span></button></li>`)}</ul>`
           : ""}`);
       // ③ Abschließen
       const abschlussKnopf = (a, pre) => html`<button type="button" class="btn-sek btn-klein" data-ue-abschluss="${a.id}" data-fokus="${pre}-${a.id}">Abschließen<span class="sr">: ${a.titel}</span></button>`;
-      $("#ue-s3").innerHTML = String(fertig.length || alt.length || stoppPosts.length || begonnen.length ? html`
+      $("#ue-s3").innerHTML = String(zahl3 ? html`
+        ${nlAlt.length ? html`${unterKopf({ titel: "Newsletter versendet?", zahl: nlAlt.length, hinweis: "Versandtermin ist vorbei – auf „versendet“ oder „entfällt“ setzen" })}
+          <ul class="ue-liste ue-gruppe">${nlAlt.map((n) => zeile({ datum: WP.fmtDateWd(n.datum),
+            haupt: html`<button type="button" class="titel-knopf" data-ue-nl="${n.id}" data-fokus="uenl-${n.id}">${WP.nl.name(n)}</button>`,
+            meta: (() => { const an = themenVon(n).filter((t) => t.status === "angenommen").length; return `${an} ${an === 1 ? "Thema" : "Themen"} angenommen`; })(),
+            rechts: html`${WP.badge(n.status || "geplant")} <button type="button" class="btn-sek btn-klein" data-ue-nl-versendet="${n.id}" data-fokus="uenlv-${n.id}">Versendet<span class="sr">: ${WP.nl.name(n)}</span></button>` }))}</ul>` : ""}
         ${stoppPosts.length ? html`${unterKopf({ titel: "Geplante Posts zu gestoppten Kursen", zahl: stoppPosts.length, warn: true, hinweis: "Auf „entfällt“ setzen oder umplanen" })}
           <ul class="ue-liste ue-gruppe">${stoppPosts.map(({ p, a }) => zeile({ datum: WP.fmtDateWd(p.datum), fach: a.fachbereich,
             haupt: html`<button type="button" class="titel-knopf" data-ue-post="${p.id}" data-fokus="ues-${p.id}">${p.thema}</button>`,
@@ -1370,7 +1545,7 @@
       const tage = ["Heute", "Gestern", "Früher"].map((t) => [t, team.filter((ev) => tagVon(ev) === t)]).filter(([, l]) => l.length);
       $("#ue-team").innerHTML = team.length ? String(html`${tage.map(([t, l]) => html`<h4 class="ue-tag-h">${t}</h4>
         <ul class="ue-liste">${l.map((ev) => zeile({
-          haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${ev.i}">${ev.text}</button>`,
+          haupt: html`<button type="button" class="btn-link ue-was" ${ev.ziel.anfrage ? html`data-ue-anfrage="${ev.ziel.anfrage}"` : ev.ziel.newsletter ? html`data-ue-nl="${ev.ziel.newsletter}"` : html`data-ue-post="${ev.ziel.post}"`} data-fokus="uet-${ev.i}">${ev.text}</button>`,
           meta: html`<strong>${ev.von && ev.von === WP.user.name() ? "du" : ev.von || "?"}</strong> · ${t === "Früher" ? WP.fmtTs(ev.am) : `${WP.fmtTime(new Date(ev.am))} Uhr`}${VORHER_BESUCH && ev.am > VORHER_BESUCH && ev.von !== WP.user.name()
             ? html` <span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}` }))}</ul>`)}`)
         : String(WP.leer({ symbol: "users", titel: "Noch keine Änderungen.", klein: true }));
@@ -1441,12 +1616,17 @@
       if (z === "neu") gehZuEingang({ sonder: "neu" });
       if (z === "geaendert") gehZuEingang({ sonder: "geaendert" });
       if (z === "dringend") gehZuEingang({ sonder: "dringend" });
+      if (z === "faellig") gehZuEingang({ sonder: "faellig" });
       if (z === "gestoppt") gehZuEingang({ sonder: "gestoppt" });
       if (z === "werbemittel") navigiere("werbemittel");
       return;
     }
     const ab = e.target.closest("[data-ue-abschluss]");
     if (ab) { const a = S.anfragen.find((x) => x.id === ab.dataset.ueAbschluss); if (a) abschliessen(a); return; }
+    const nv = e.target.closest("[data-ue-nl-versendet]");
+    if (nv) { const n = S.ausgaben.find((x) => x.id === nv.dataset.ueNlVersendet); if (n) ausgabeStatusSetzen(n, "versendet"); return; }
+    const nl = e.target.closest("[data-ue-nl]");
+    if (nl) { zeigeAusgabe(nl.dataset.ueNl); return; }
     const an = e.target.closest("[data-ue-anfrage]");
     if (an) { const a = S.anfragen.find((x) => x.id === an.dataset.ueAnfrage); if (a) zeigeImEingang(a); return; }
     const wmb = e.target.closest("[data-ue-wm]");
@@ -1639,7 +1819,7 @@
         ${um.liste.map((x) => html`<label class="erl-kachel">
           <input type="checkbox" data-erl="${x.name}" ${x.erledigt ? "checked" : ""}>
           <span class="erl-name">${WP.symbol(WP.wmSymbol(x.name))}${x.name}</span>
-          <span class="erl-info">${erlInfo(x)}</span>
+          <span class="erl-info ${x.faellig ? "erl-faellig" : ""}">${erlInfo(x)}</span>
         </label>`)}
       </div>`; })()}
       <h3>Rückmeldung an den Fachbereich</h3>
@@ -1658,7 +1838,11 @@
           <strong>${WP.fmtDateWd(p.datum)}${p.uhrzeit ? `, ${p.uhrzeit} Uhr` : ""}</strong> ${p.thema}
           <span class="klein gedimmt">${WP.joinList(p.kanaele)}</span> ${WP.badge(p.status || "Idee")}
           <button type="button" class="btn-link" data-post="${p.id}">Öffnen<span class="sr">: Post ${p.thema}</span></button></li>`)}</ul>`
-        : html`<p class="gedimmt">Noch keine Posts geplant.</p>`}`);
+        : html`<p class="gedimmt">Noch keine Posts geplant.</p>`}
+      ${(() => { const th = S.themen.filter((t) => t.anfrageId === a.id).sort((x, y) => ((ausgabeVon(x) || {}).datum || "").localeCompare((ausgabeVon(y) || {}).datum || ""));
+        return th.length ? html`<h3>Newsletter (${th.length})</h3>
+        <ul class="post-liste">${th.map((t) => html`<li><strong>${WP.nl.name(ausgabeVon(t))}</strong> ${WP.badge(t.status || "eingereicht")}
+          <button type="button" class="btn-link" data-d-nl="${t.ausgabeId}">Zum Newsletter<span class="sr">: ${WP.nl.name(ausgabeVon(t))}</span></button></li>`)}</ul>` : ""; })()}`);
   }
   /** Was steht bei dieser Anfrage als Nächstes an? (nur aus vorhandenen Daten abgeleitet) */
   function naechsterSchritt(a) {
@@ -1677,7 +1861,7 @@
 
   /* ---------- Werbemittel abhaken ---------- */
   const erlInfo = (x) => (x.erledigt ? `erledigt am ${WP.fmtDate(WP.isoDate(new Date(x.erledigt.am)))}${x.erledigt.von ? ` · ${x.erledigt.von}` : ""}`
-    : x.gewuenscht ? "gewünscht · offen" : "Standardwerbung · offen");
+    : `${x.gewuenscht ? "gewünscht" : "Standardwerbung"} · offen${x.faelligAm ? ` · ${WP.faelligText(x)}` : ""}`);
   // Speichervorgänge nacheinander ausführen: Schnelle Klicks würden sich sonst gegenseitig als Konflikt sehen
   let erlQueue = Promise.resolve();
   function toggleErledigt(a, name, an, input) {
@@ -1691,7 +1875,7 @@
         const um = WP.wmUmsetzung(a, saved);
         const x = um.liste.find((e) => e.name === name);
         const kachel = input.closest(".erl-kachel");
-        if (kachel && x) kachel.querySelector(".erl-info").textContent = erlInfo(x);
+        if (kachel && x) { const info = kachel.querySelector(".erl-info"); info.textContent = erlInfo(x); info.classList.toggle("erl-faellig", !!x.faellig); }
         if (detailOffen() && S.detail.id === a.id) {
           if (kachel) $("#d-erl-fortschritt").textContent = `${um.fertig} von ${um.gesamt} erledigt`;
           else if (!S.detailDirty) renderDetail(a); // aus der Arbeitsliste abgehakt
@@ -1760,6 +1944,8 @@
     }
     const pb = e.target.closest("[data-post]");
     if (pb) { const p = S.posts.find((x) => x.id === pb.dataset.post); if (p) openPost(p); }
+    const nb = e.target.closest("[data-d-nl]");
+    if (nb && (await verwerfenOk())) zeigeAusgabe(nb.dataset.dNl);
   });
   $("#d-plan").addEventListener("click", () => { if (S.detail) planFromAnfrage(S.detail); });
   /** Rückmeldung speichern; liefert true bei Erfolg */
@@ -2044,8 +2230,12 @@
       // Kursbeginn eingeplanter oder schon beworbener Kurse (nicht gestoppt) – Lücken vor dem Start fallen auf
       kursstarts: S.anfragen.filter((a) => a.kursbeginnVon && !WP.fbStatus(a) && (statusOf(a) === "eingeplant" || postsOf(a).length)),
       terminKnopf: (t, iso) => html`<button type="button" class="k-termin art-${WP.slug(t.art)}" data-a="termin" data-id="${t.id}" data-fokus="kt-${t.id}-${iso}"><span class="sr">${t.art}: </span>${t.titel}</button>`,
+      newsletter: S.ausgaben, nlKnopf: nlKalKnopf,
     });
   }
+  /** Newsletter-Versand im Kalender: Klick öffnet die Ausgabe im Reiter „Newsletter“ */
+  const nlKalKnopf = (n) => html`<button type="button" class="k-newsletter" data-a="nl" data-id="${n.id}" data-fokus="kn-${n.id}">${WP.symbol("send")}
+    <span><span class="sr">Newsletter-Versand: </span><span aria-hidden="true">Newsletter</span>${n.titel ? ` – ${n.titel}` : ""}${n.status === "versendet" ? " (versendet)" : ""}</span></button>`;
   function monatsPosts(y, m) {
     const pre = `${y}-${String(m + 1).padStart(2, "0")}`;
     return S.posts.filter((p) => p.datum.startsWith(pre) && postFilter(p)).sort(byDatum);
@@ -2072,7 +2262,14 @@
         <thead><tr><th scope="col">Zeitraum</th><th scope="col">Bezeichnung</th><th scope="col">Art</th></tr></thead>
         <tbody>${termine.map((t) => html`<tr><td>${WP.fmtDateWd(t.datumVon)}${t.datumBis && t.datumBis !== t.datumVon ? ` – ${WP.fmtDateWd(t.datumBis)}` : ""}</td>
           <td><button type="button" class="titel-knopf" data-a="termin" data-id="${t.id}" data-fokus="lt-${t.id}">${t.titel}</button></td><td>${t.art}</td></tr>`)}</tbody></table></div>`
-        : html`<p class="gedimmt">Keine Termine.</p>`}`;
+        : html`<p class="gedimmt">Keine Termine.</p>`}
+      ${(() => { const nls = WP.kal.monatsNewsletter(S.ausgaben, y, m); return nls.length ? html`
+      <h3 style="margin-top:1.25rem">Newsletter im ${WP.MONATE[m]} ${y} (${nls.length})</h3>
+      <div class="tabelle-wrap"><table class="tabelle">
+        <thead><tr><th scope="col">Versand</th><th scope="col">Ausgabe</th><th scope="col">Status</th><th scope="col">Themen</th></tr></thead>
+        <tbody>${nls.map((n) => { const th = themenVon(n); return html`<tr><td>${WP.fmtDateWd(n.datum)}</td>
+          <td><button type="button" class="titel-knopf" data-a="nl" data-id="${n.id}" data-fokus="ln-${n.id}">${n.titel || "Newsletter"}</button></td>
+          <td>${WP.badge(n.status || "geplant")}</td><td>${th.length} (${th.filter((t) => t.status === "angenommen").length} angenommen)</td></tr>`; })}</tbody></table></div>` : ""; })()}`;
   }
   async function gotoMonth(y, m) {
     const d = new Date(y, m, 1);
@@ -2095,6 +2292,7 @@
       if (b.dataset.a === "post") { const p = S.posts.find((x) => x.id === b.dataset.id); if (p) openPost(p); }
       if (b.dataset.a === "schnell") { const p = S.posts.find((x) => x.id === b.dataset.id); if (p) openSchnell(p); }
       if (b.dataset.a === "termin") { const t = S.termine.find((x) => x.id === b.dataset.id); if (t) openTermin(t); }
+      if (b.dataset.a === "nl") zeigeAusgabe(b.dataset.id);
       if (b.dataset.a === "csv-monat") exportPosts(monatsPosts(S.kal.y, S.kal.m), `Posts_${S.kal.y}-${String(S.kal.m + 1).padStart(2, "0")}`);
       return;
     }
@@ -2102,6 +2300,273 @@
     if (e.target.closest(".k-kursstart")) return;
     const td = e.target.closest("td[data-datum]");
     if (td) { td.querySelector(".tag-neu").focus(); openPost(null, { datum: td.dataset.datum }); }
+  });
+
+  /* =============================================================
+     Newsletter: Versandtermine (Ausgaben) und eingereichte Themen
+     Themen sind eigene Dateien (newsletter-themen/<Jahr der Ausgabe>/<id>.json) – so kommen sich
+     mehrere Fachbereiche beim gleichzeitigen Einreichen nicht in die Quere.
+     ============================================================= */
+  const ausgabeVon = (t) => S.ausgaben.find((n) => n.id === t.ausgabeId) || null;
+  const THEMA_REIHE = { eingereicht: 0, angenommen: 1, abgelehnt: 2 };
+  const themaSort = (x, y) => ((THEMA_REIHE[x.status || "eingereicht"] ?? 9) - (THEMA_REIHE[y.status || "eingereicht"] ?? 9)) || (x.erstelltAm || "").localeCompare(y.erstelltAm || "");
+  const themenVon = (n) => S.themen.filter((t) => t.ausgabeId === n.id).sort(themaSort);
+  const anfrageVonThema = (t) => (t.anfrageId && S.anfragen.find((a) => a.id === t.anfrageId)) || null;
+  /** Überschrift eines Themas: bei Anfragen der aktuelle Kurstitel (sonst der beim Einreichen gemerkte) */
+  const themaTitel = (t) => { const a = anfrageVonThema(t); return a ? a.titel : t.titel || "(ohne Überschrift)"; };
+  /** Themen, deren Termin gelöscht wurde oder entfällt (und die nicht abgelehnt sind) – brauchen eine neue Ausgabe */
+  const themenOhneAusgabe = () => S.themen.filter((t) => { const n = ausgabeVon(t); return (!n || n.status === "entfällt") && t.status !== "abgelehnt"; });
+  /** Zu sichten: eingereichte Themen, deren Ausgabe noch nicht versendet ist (Zahl am Reiter) */
+  function ungesichteteThemen() {
+    return S.themen.filter((t) => { const n = ausgabeVon(t); return (t.status || "eingereicht") === "eingereicht" && (!n || n.status !== "versendet"); });
+  }
+  const nlKommend = (n) => n.datum >= WP.today() || (n.status || "geplant") === "geplant";
+
+  function renderNewsletter() {
+    $("#n-vorlauf").textContent = WP.newsletterVorlauf(WP.app.sd);
+    const zeit = $("#n-zeit").value;
+    const list = S.ausgaben.filter((n) => zeit === "alle" || (zeit === "kommende" ? nlKommend(n) : !nlKommend(n)))
+      .sort((x, y) => (zeit === "vergangene" ? y.datum.localeCompare(x.datum) : x.datum.localeCompare(y.datum)));
+    const ohne = themenOhneAusgabe();
+    $("#n-treffer").textContent = `${list.length} ${list.length === 1 ? "Ausgabe" : "Ausgaben"} angezeigt.`
+      + (ohne.length ? ` ${ohne.length} ${ohne.length === 1 ? "Thema braucht" : "Themen brauchen"} eine neue Ausgabe.` : "");
+    keepFocus(() => {
+      $("#n-liste").innerHTML = String(html`
+        ${ohne.length ? html`<section class="warn-box" aria-labelledby="n-ohne-h">
+          <h3 id="n-ohne-h"><span class="ik ik-warnung" aria-hidden="true"></span> Themen ohne Ausgabe (${ohne.length})</h3>
+          <p>Der Termin dieser Themen wurde gelöscht oder entfällt. Ordne sie über „Sichten …“ einer anderen Ausgabe zu – oder lehne sie ab.</p>
+          <ul class="nl-themen">${ohne.map(themaZeile)}</ul></section>` : ""}
+        ${list.length ? html`<div class="nl-ausgaben">${list.map(ausgabeKarte)}</div>`
+          : WP.leer({ symbol: "send",
+            titel: zeit === "vergangene" ? "Keine vergangenen Newsletter geladen." : "Noch keine Newsletter-Termine geplant.",
+            text: zeit === "vergangene" ? "" : "Lege mit „+ Neuer Termin“ den nächsten Versandtermin an – dann können die Fachbereiche Themen einreichen.",
+            knopf: zeit === "vergangene" ? "" : html`<button type="button" class="btn-prim" data-n="neu"><span class="ik ik-plus" aria-hidden="true"></span> Neuer Termin</button>` })}`);
+    });
+  }
+  function ausgabeKarte(n) {
+    const th = themenVon(n), st = n.status || "geplant", t = WP.tageBis(n.datum), sd = WP.app.sd;
+    const offen = th.filter((x) => (x.status || "eingereicht") === "eingereicht").length, an = th.filter((x) => x.status === "angenommen").length;
+    const vorb = WP.nl.inVorbereitung(n, sd);
+    return html`<article class="karte nl-ausgabe st-aus-${WP.slug(st)} ${vorb ? "vorbereiten" : ""}" aria-labelledby="nl-h-${n.id}">
+      <div class="karte-kopf">
+        <h3 id="nl-h-${n.id}" tabindex="-1">Newsletter ${WP.fmtDateLong(n.datum)}${n.titel ? html` <small>– ${n.titel}</small>` : ""}</h3>
+        ${WP.badge(st)}
+        ${vorb ? html`<span class="marke marke-neu">${WP.symbol("send")} jetzt vorbereiten</span>` : ""}
+      </div>
+      <div class="nl-kopf-info">
+        ${st === "geplant" ? (t >= 0 ? html`<span>Versand ${WP.tageText(t)}</span>` : html`<strong class="erl-faellig">Versandtermin vorbei – noch nicht als versendet markiert</strong>`) : ""}
+        <span>${th.length} ${th.length === 1 ? "Thema" : "Themen"}</span>
+        ${offen ? html`<strong>${offen} ungesichtet</strong>` : ""}
+        ${an ? html`<span>${an} angenommen</span>` : ""}
+        ${st === "geplant" && t >= 0 && !vorb ? html`<span>„Newsletter vorbereiten“ ab ${WP.fmtDate(WP.nl.hinweisAb(n, sd))}</span>` : ""}
+      </div>
+      ${n.notiz ? html`<p class="nl-thema-text">${n.notiz}</p>` : ""}
+      ${th.length ? html`<ul class="nl-themen" aria-label="Themen für ${WP.nl.name(n)}">${th.map(themaZeile)}</ul>` : html`<p class="nl-leer">Noch keine Themen eingereicht.</p>`}
+      <div class="aktionen">
+        <button type="button" class="btn-sek btn-klein" data-n="eigen" data-id="${n.id}" data-fokus="ne-${n.id}"><span class="ik ik-plus" aria-hidden="true"></span> Eigenes Thema<span class="sr"> für ${WP.nl.name(n)}</span></button>
+        ${st === "geplant" ? html`<button type="button" class="btn-sek btn-klein" data-n="versendet" data-id="${n.id}" data-fokus="nv-${n.id}">Als versendet markieren<span class="sr">: ${WP.nl.name(n)}</span></button>` : ""}
+        <button type="button" class="btn-text" data-n="bearbeiten" data-id="${n.id}" data-fokus="nb-${n.id}">Termin bearbeiten<span class="sr">: ${WP.nl.name(n)}</span></button>
+      </div>
+    </article>`;
+  }
+  function themaZeile(t) {
+    const a = anfrageVonThema(t), st = t.status || "eingereicht", n = ausgabeVon(t);
+    const fach = a ? a.fachbereich : t.fachbereich, titel = themaTitel(t);
+    const meta = [
+      fach || "",
+      a ? `Kursbeginn: ${terminText(a)}` : t.art === "anfrage" ? "Anfrage aus nicht geladenem Semester" : "",
+      a && WP.fbStatus(a) ? `Kursstatus: ${WP.statusText(WP.fbStatus(a))}` : "",
+      `eingereicht von ${t.erstelltVon || "?"}, ${WP.fmtTs(t.erstelltAm)}`,
+      t.verschoben && t.verschoben.vonDatum ? `verschoben vom ${WP.fmtDate(t.verschoben.vonDatum)}` : "",
+    ].filter(Boolean).join(" · ");
+    return html`<li class="nl-thema st-th-${WP.slug(st)} ${fach ? `fb-${WP.app.farbe(fach)}` : ""}">
+      <div>
+        <span class="nl-art">${t.art === "anfrage" ? "Anfrage" : t.vonMarketing ? "Thema des Marketings" : "Themenidee"}</span>
+        <p class="nl-thema-titel">${a ? html`<button type="button" class="titel-knopf" data-n="anfrage" data-id="${a.id}" data-fokus="na-${t.id}">${titel}</button>` : titel}</p>
+        ${t.text ? html`<p class="nl-thema-text">${t.text}</p>` : ""}
+        <div class="nl-thema-meta">${meta}</div>
+        ${t.kommentar ? html`<p class="nl-thema-kommentar"><strong>Kommentar:</strong> ${t.kommentar}</p>` : ""}
+      </div>
+      <div class="nl-thema-rechts">${WP.badge(st)}
+        ${st === "eingereicht" && n && n.status !== "entfällt" ? html`<button type="button" class="btn-sek btn-klein" data-n="annehmen" data-id="${t.id}" data-fokus="nan-${t.id}">Annehmen<span class="sr">: ${titel}</span></button>` : ""}
+        <button type="button" class="btn-text" data-n="sichten" data-id="${t.id}" data-fokus="ns-${t.id}">${st === "eingereicht" ? "Sichten …" : "Ändern …"}<span class="sr">: ${titel}</span></button>
+      </div></li>`;
+  }
+  /** Ausgabe im Reiter „Newsletter“ zeigen (aus Übersicht, Kalender, Details) */
+  function zeigeAusgabe(id) {
+    const n = S.ausgaben.find((x) => x.id === id);
+    if (n) $("#n-zeit").value = nlKommend(n) ? "kommende" : "vergangene";
+    navigiere("newsletter");
+    const h = n && document.getElementById(`nl-h-${id}`);
+    if (h) { h.closest(".nl-ausgabe").scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); }
+    else if (!n) WP.ui.message({ type: "info", text: "Dieser Newsletter-Termin ist nicht mehr vorhanden. Seine Themen stehen oben unter „Themen ohne Ausgabe“." });
+  }
+  async function ausgabeStatusSetzen(n, status) {
+    try {
+      const saved = await WP.data.save({ path: n._path, data: { status }, base: n });
+      syncAusgabe(saved); WP.ui.success(`${WP.nl.name(saved)} ist jetzt „${status}“.`); renderAll();
+      if (S.view === "uebersicht") $("#h-uebersicht").focus(); // der Knopf ist danach verschwunden
+      else if (S.view === "newsletter") { const h = document.getElementById(`nl-h-${n.id}`); if (h) h.focus(); }
+    } catch (err) { await onConflict(err, Object.assign({}, n, { status }), FELDER_AUSGABE, null, "Der Newsletter-Termin"); }
+  }
+  async function themaAnnehmen(t) {
+    try {
+      const saved = await WP.data.save({ path: t._path, data: { status: "angenommen" }, base: t });
+      syncThema(saved); WP.ui.success(`„${themaTitel(saved)}“ ist angenommen – der Fachbereich sieht das sofort.`); renderAll();
+      const f = document.querySelector(`[data-fokus="ns-${CSS.escape(t.id)}"]`); if (f) f.focus(); // „Annehmen“ ist verschwunden
+    } catch (err) { await onConflict(err, Object.assign({}, t, { status: "angenommen" }), FELDER_THEMA, null, "Das Thema"); }
+  }
+  $("#n-zeit").addEventListener("change", renderNewsletter);
+  $("#n-neu").addEventListener("click", () => openAusgabe(null));
+  $("#n-csv").addEventListener("click", () => exportNewsletter());
+  $("#n-liste").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-n]"); if (!b) return;
+    const w = b.dataset.n, id = b.dataset.id;
+    if (w === "neu") { openAusgabe(null); return; }
+    if (w === "anfrage") { const a = S.anfragen.find((x) => x.id === id); if (a) zeigeImEingang(a); return; }
+    const n = S.ausgaben.find((x) => x.id === id), t = S.themen.find((x) => x.id === id);
+    if (w === "bearbeiten" && n) openAusgabe(n);
+    if (w === "versendet" && n) ausgabeStatusSetzen(n, "versendet");
+    if (w === "eigen" && n) openThema(null, n);
+    if (w === "annehmen" && t) themaAnnehmen(t);
+    if (w === "sichten" && t) openThema(t);
+  });
+
+  /* ---------- Dialog: Newsletter-Termin ---------- */
+  const auDlg = $("#dlg-ausgabe"), auForm = $("#f-ausgabe");
+  function openAusgabe(n) {
+    S.ausgabeBase = n || null;
+    fillAusgabe(n || { datum: "", status: "geplant" });
+    WP.ui.open(auDlg, $("#au-datum"));
+  }
+  function fillAusgabe(n) {
+    const base = S.ausgabeBase;
+    WP.form.clear(auForm);
+    $("#au-h").textContent = base ? "Newsletter-Termin bearbeiten" : "Neuer Newsletter-Termin";
+    $("#au-datum").value = n.datum || ""; $("#au-titel").value = n.titel || ""; $("#au-notiz").value = n.notiz || "";
+    $("#au-status").innerHTML = opts(WP.NL_STATUS, null, n.status || "geplant");
+    $("#au-meta").textContent = base ? `Angelegt von ${base.erstelltVon}, ${WP.fmtTs(base.erstelltAm)} · zuletzt geändert von ${base.geaendertVon}, ${WP.fmtTs(base.geaendertAm)}` : "";
+    $("#au-loeschen").hidden = !base;
+    auDatumHinweis();
+  }
+  /** Nur Hinweise, keine Sperre: Datum vorbei, ab wann „vorbereiten“ erscheint, gleicher Tag schon belegt */
+  function auDatumHinweis() {
+    const d = $("#au-datum").value, base = S.ausgabeBase;
+    let t = "";
+    if (d) {
+      t = WP.tageBis(d) < 0 ? "Dieses Datum liegt in der Vergangenheit." : `„Newsletter vorbereiten“ erscheint in der Übersicht ab ${WP.fmtDateWd(WP.addDays(d, -WP.newsletterVorlauf(WP.app.sd)))}.`;
+      if (S.ausgaben.some((x) => x.datum === d && (!base || x.id !== base.id))) t += " Achtung: An diesem Tag gibt es schon einen Newsletter-Termin.";
+    }
+    $("#au-datum-hinweis").textContent = t;
+  }
+  $("#au-datum").addEventListener("input", auDatumHinweis);
+  $("#au-datum").addEventListener("change", auDatumHinweis);
+  /** Versanddatum in ein anderes Jahr verschoben: Themen in den neuen Jahresordner mitnehmen */
+  async function themenUmziehen(n) {
+    const fehler = [];
+    for (const t of S.themenAll.filter((x) => x.ausgabeId === n.id)) {
+      const ziel = WP.nl.pfadThema(t, n);
+      if (t._path === ziel) continue;
+      try { syncThema(await WP.data.save({ path: ziel, data: {}, base: t, stempel: false })); } catch (err) { fehler.push(themaTitel(t)); }
+    }
+    if (fehler.length) WP.ui.message({ type: "warn", text: `${fehler.length} ${fehler.length === 1 ? "Thema konnte" : "Themen konnten"} nicht in den Ordner des neuen Jahres verschoben werden (${fehler.join(", ")}). Bitte „Aktualisieren“ und den Termin noch einmal speichern.` });
+  }
+  auForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(auForm);
+    const d = { datum: $("#au-datum").value, titel: $("#au-titel").value.trim(), notiz: $("#au-notiz").value.trim(), status: $("#au-status").value };
+    if (!d.datum) { WP.form.show(auForm, [{ el: $("#au-datum"), msg: "Bitte wähle das Versanddatum." }]); return; }
+    const base = S.ausgabeBase, id = base ? base.id : WP.uid();
+    let saved;
+    try { saved = await WP.data.save({ path: WP.nl.pfadAusgabe({ id, datum: d.datum }), data: Object.assign({ id }, d), base }); }
+    catch (err) {
+      await onConflict(err, d, FELDER_AUSGABE, (fresh) => { syncAusgabe(fresh); S.ausgabeBase = fresh; fillAusgabe(fresh); $("#au-datum").focus(); }, "Der Newsletter-Termin");
+      return;
+    }
+    syncAusgabe(saved); auDlg.close();
+    if (base && WP.year(base.datum) !== WP.year(saved.datum)) await themenUmziehen(saved);
+    const anz = themenVon(saved).filter((t) => t.status !== "abgelehnt").length;
+    WP.ui.success(`${WP.nl.name(saved)} gespeichert.${saved.status === "entfällt" && anz ? ` Die ${anz} Themen dieser Ausgabe stehen jetzt unter „Themen ohne Ausgabe“ – bitte einer anderen Ausgabe zuordnen.` : ""}`);
+    renderAll();
+  });
+  $("#au-loeschen").addEventListener("click", async () => {
+    const n = S.ausgabeBase; if (!n) return;
+    const anz = themenVon(n).length;
+    if (!(await WP.ui.confirm({ title: "Newsletter-Termin löschen?", danger: true, ok: "Löschen",
+      text: [`${WP.nl.name(n)} wird in den Papierkorb verschoben und kann dort wiederhergestellt werden.`,
+        anz ? `Die ${anz} eingereichten Themen bleiben erhalten und stehen danach unter „Themen ohne Ausgabe“.` : ""].filter(Boolean) }))) return;
+    try { syncAusgabe(await WP.data.softDelete(n)); auDlg.close(); WP.ui.success(`${WP.nl.name(n)} wurde in den Papierkorb verschoben.`); renderAll(); $("#h-newsletter").focus(); }
+    catch (err) { await onConflict(err, n, FELDER_AUSGABE, null, "Der Newsletter-Termin"); }
+  });
+
+  /* ---------- Dialog: Thema sichten / eigenes Thema ---------- */
+  const thDlg = $("#dlg-thema"), thForm = $("#f-thema");
+  /** t: eingereichtes Thema (sichten, ändern, verschieben) oder null = eigenes Thema des Marketings für Ausgabe n */
+  function openThema(t, n) {
+    S.themaCtx = { base: t || null };
+    fillThema(t || { ausgabeId: n.id, art: "idee", status: "angenommen", fachbereich: "", vonMarketing: true });
+    WP.ui.open(thDlg, t ? thForm.querySelector('input[name="th-status"]:checked') : $("#th-titel"));
+  }
+  function fillThema(t) {
+    const base = S.themaCtx.base, a = anfrageVonThema(t), istAnfrage = t.art === "anfrage";
+    const fach = a ? a.fachbereich : t.fachbereich;
+    WP.form.clear(thForm);
+    $("#th-h").textContent = !base ? "Eigenes Thema" : (base.status || "eingereicht") === "eingereicht" ? "Thema sichten" : "Thema ändern";
+    $("#th-info").innerHTML = base ? String(html`<div class="info-box">
+      <p><strong>${istAnfrage ? "Anfrage" : "Themenidee"}</strong> eingereicht von ${t.erstelltVon || "?"}, ${WP.fmtTs(t.erstelltAm)}${fach ? ` · ${fach}` : ""}</p>
+      ${a ? html`<p>Kurs: <strong>${a.titel}</strong> · ${terminText(a)}${a.kursnummern && a.kursnummern.length ? ` · ${a.kursnummern.join(", ")}` : ""} · Status: ${WP.statusText(statusOf(a))}</p>
+        ${a.textwunsch ? html`<p>Textwunsch: ${a.textwunsch}</p>` : ""}` : istAnfrage ? html`<p>Anfrage „${t.titel}“ (Semester ${t.semester || "?"}, nicht geladen)</p>` : ""}
+      </div>`) : "";
+    $("#th-titel-feld").hidden = istAnfrage;
+    $("#th-titel").value = t.titel || "";
+    $("#th-text-label").textContent = istAnfrage ? "Hinweis des Fachbereichs" : "Text";
+    $("#th-text").value = t.text || "";
+    // Wählbar: alle kommenden geplanten Ausgaben und die bisherige
+    const wahl = S.ausgaben.filter((n) => n.id === t.ausgabeId || ((n.status || "geplant") === "geplant" && n.datum >= WP.today())).sort((x, y) => x.datum.localeCompare(y.datum));
+    $("#th-ausgabe").innerHTML = String(html`${!ausgabeVon(t) ? html`<option value="${t.ausgabeId}" selected>– bitte eine Ausgabe wählen –</option>` : ""}
+      ${wahl.map((n) => html`<option value="${n.id}" ${n.id === t.ausgabeId ? "selected" : ""}>${WP.nl.name(n)}${n.status !== "geplant" ? ` (${n.status})` : ""}</option>`)}`);
+    $("#th-fach-feld").hidden = istAnfrage;
+    $("#th-fach").innerHTML = String(html`<option value="">– Marketing / allgemein –</option>`) + opts(WP.app.names("fachbereiche", { aktiv: true, keep: t.fachbereich }), null, t.fachbereich);
+    $("#th-status").innerHTML = String(html`${WP.THEMA_STATUS.map((s) => html`<label><input type="radio" name="th-status" value="${s}" ${s === (t.status || "eingereicht") ? "checked" : ""}> ${WP.statusIk(s)} ${s}</label>`)}`);
+    $("#th-kommentar").value = t.kommentar || "";
+    $("#th-meta").textContent = base ? `Zuletzt geändert von ${base.geaendertVon}, ${WP.fmtTs(base.geaendertAm)}` : "";
+    $("#th-loeschen").hidden = !base;
+  }
+  thForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(thForm);
+    const base = S.themaCtx.base, istAnfrage = base && base.art === "anfrage";
+    const d = {
+      ausgabeId: $("#th-ausgabe").value, text: $("#th-text").value.trim(), kommentar: $("#th-kommentar").value.trim(),
+      status: (thForm.querySelector('input[name="th-status"]:checked') || {}).value || "eingereicht",
+    };
+    if (!istAnfrage) { d.titel = $("#th-titel").value.trim(); d.fachbereich = $("#th-fach").value; }
+    const ziel = S.ausgaben.find((n) => n.id === d.ausgabeId) || null, errs = [];
+    if (!istAnfrage && !d.titel) errs.push({ el: $("#th-titel"), msg: "Bitte gib eine Überschrift ein." });
+    if ((!ziel || ziel.status === "entfällt") && d.status !== "abgelehnt") errs.push({ el: $("#th-ausgabe"), msg: "Bitte wähle eine Ausgabe, in der das Thema erscheinen soll – oder lehne es ab." });
+    else if (istAnfrage && ziel && S.themen.some((t) => t.id !== base.id && t.ausgabeId === ziel.id && t.anfrageId === base.anfrageId))
+      errs.push({ el: $("#th-ausgabe"), msg: `Diese Anfrage steht schon in ${WP.nl.name(ziel)}. Wähle eine andere Ausgabe oder lehne dieses Thema ab.` });
+    if (errs.length) { WP.form.show(thForm, errs); return; }
+    const verschoben = base && base.ausgabeId !== d.ausgabeId;
+    if (verschoben) { const alt = ausgabeVon(base); d.verschoben = { vonDatum: alt ? alt.datum : "", am: new Date().toISOString(), von: WP.user.name() }; }
+    const id = base ? base.id : WP.uid();
+    if (!base) Object.assign(d, { id, art: "idee", vonMarketing: true });
+    try {
+      const saved = await WP.data.save({ path: WP.nl.pfadThema(base || { id }, ziel), data: d, base });
+      syncThema(saved); thDlg.close();
+      WP.ui.success(!base ? `Eigenes Thema „${saved.titel}“ für ${WP.nl.name(ziel)} angelegt.`
+        : verschoben ? `„${themaTitel(saved)}“ wurde in ${WP.nl.name(ziel)} verschoben (${saved.status}).`
+        : `„${themaTitel(saved)}“: ${saved.status}. Der Fachbereich sieht das sofort.`);
+      renderAll();
+    } catch (err) {
+      await onConflict(err, Object.assign({}, base, d), FELDER_THEMA, base ? (fresh) => { syncThema(fresh); S.themaCtx.base = fresh; fillThema(fresh); } : null, "Das Thema");
+    }
+  });
+  $("#th-loeschen").addEventListener("click", async () => {
+    const t = S.themaCtx && S.themaCtx.base; if (!t) return;
+    if (!(await WP.ui.confirm({ title: "Thema löschen?", text: `Das Thema „${themaTitel(t)}“ wird in den Papierkorb verschoben. Meist ist „abgelehnt“ mit Kommentar die bessere Wahl – dann sieht der Fachbereich, warum.`, ok: "Löschen", danger: true }))) return;
+    try { syncThema(await WP.data.softDelete(t)); thDlg.close(); WP.ui.success(`Thema „${themaTitel(t)}“ wurde in den Papierkorb verschoben.`); renderAll(); }
+    catch (err) { await onConflict(err, t, FELDER_THEMA, null, "Das Thema"); }
   });
 
   /* =============================================================
@@ -2187,9 +2652,9 @@
      ============================================================= */
   const SD_LISTEN = [
     ["fachbereiche", "Fachbereiche", "Mit Farbe nach Styleguide. Die Farbe erscheint als Streifen an Anfragen."],
-    ["werbemittel", "Werbemittel (wählbar)", "Diese Werbemittel können Fachbereiche anfragen."],
-    ["werbemittelMarketing", "Standardwerbung", "Erstellt das Marketing bei jeder Anfrage. Im Anfrageformular nur als Info sichtbar, im Detaildialog abhakbar."],
-    ["werbemittelGesondert", "Gesondert abgefragte Werbemittel", "Wird im Anfrageformular nur als Info angezeigt."],
+    ["werbemittel", "Werbemittel (wählbar)", "Diese Werbemittel können Fachbereiche anfragen. „Vorlauf“: so viele Tage vor Kursbeginn muss das Werbemittel fertig sein – ab dann erscheint es als „fällig“, solange es nicht abgehakt ist. Leeres Feld = kein Hinweis."],
+    ["werbemittelMarketing", "Standardwerbung", "Erstellt das Marketing bei jeder Anfrage. Im Anfrageformular nur als Info sichtbar, im Detaildialog abhakbar. „Vorlauf“ wie bei den wählbaren Werbemitteln."],
+    ["werbemittelGesondert", "Gesondert abgefragte Werbemittel", "Wird im Anfrageformular nur als Info angezeigt. Der Newsletter hat einen eigenen Reiter und gehört nicht mehr in diese Liste."],
     ["kanaele", "Kanäle", "Für Posts und Ideen."],
     ["prioritaeten", "Prioritäten", "Reihenfolge = Sortierung unter „Anfragen“."],
     ["personen", "Marketing-Personen", "Für das Feld „Verantwortlich“."],
@@ -2264,11 +2729,16 @@
           <div class="feld"><label for="sd-sem-ende">Ende</label><input type="date" id="sd-sem-ende"></div>
           <button type="button" class="btn-sek" data-a="sem-neu" data-fokus="sem-neu">Semester hinzufügen</button>
         </div>`)}
-        ${sdAbschnitt("einstellungen", "Einstellungen", `„dringend“ ab ${d.einstellungen.dringendTage} Tagen vor Kursbeginn`, html`
+        ${sdAbschnitt("einstellungen", "Einstellungen", `„dringend“ ab ${d.einstellungen.dringendTage} Tagen vor Kursbeginn · Newsletter-Hinweis ${WP.newsletterVorlauf(d)} Tage vor Versand`, html`
           <div class="feld" style="max-width:26rem">
             <label for="sd-dringend">„Dringend“ ab wie vielen Tagen vor Kursbeginn?</label>
             <span class="hilfe" id="sd-dringend-hilfe">Anfragen, die noch „neu“ (nicht eingeplant) sind und deren Kurs innerhalb dieser Frist beginnt, werden in der Übersicht und unter „Anfragen“ als dringend markiert.</span>
             <input type="number" id="sd-dringend" min="1" max="90" style="max-width:8rem" value="${d.einstellungen.dringendTage}" aria-describedby="sd-dringend-hilfe" data-a="dringend">
+          </div>
+          <div class="feld" style="max-width:26rem">
+            <label for="sd-nl-vorlauf">„Newsletter vorbereiten“ ab wie vielen Tagen vor dem Versand?</label>
+            <span class="hilfe" id="sd-nl-vorlauf-hilfe">Ab diesem Zeitpunkt erscheint der Hinweis in der Übersicht, und im Werbeanfragen-Tool wird der nächste Newsletter hervorgehoben.</span>
+            <input type="number" id="sd-nl-vorlauf" min="1" max="60" style="max-width:8rem" value="${WP.newsletterVorlauf(d)}" aria-describedby="sd-nl-vorlauf-hilfe" data-a="nl-vorlauf">
           </div>`)}
         ${SD_LISTEN.map(([key, label, hint]) => sdAbschnitt(key, label, sdInfo(d[key]), html`
           <p class="hilfe">${hint}</p>
@@ -2276,6 +2746,7 @@
             ${d[key].map((x, i) => { const used = isUsed(key, x.name); const istWm = WP.WM_LISTEN.includes(key); return html`<li class="${x.aktiv === false ? "inaktiv" : ""}">
               <span class="sd-name">${key === "fachbereiche" ? html`<span class="fb-${x.farbe || "blau"}"><span class="fb-punkt" aria-hidden="true"></span></span>` : ""}${istWm ? html`${WP.symbol(x.symbol, "sym-gross")} ` : ""}${x.name}${x.aktiv === false ? html` <small>(inaktiv)</small>` : ""}</span>
               ${istWm ? html`<label class="check sd-posts"><input type="checkbox" data-a="posts" data-key="${key}" data-i="${i}" data-fokus="sd-posts-${key}-${x.name}" ${WP.wmPostsVon(x) ? "checked" : ""}> über Posts geplant<span class="sr">: ${x.name}</span></label>` : ""}
+              ${istWm ? html`<label class="sd-vorlauf">Vorlauf <input type="number" min="0" max="365" inputmode="numeric" value="${WP.wmVorlaufVon(x) ?? ""}" data-a="vorlauf" data-key="${key}" data-i="${i}" data-fokus="sd-vl-${key}-${x.name}"> Tage<span class="sr"> vor Kursbeginn: ${x.name} (leer = kein Hinweis)</span></label>` : ""}
               ${istWm ? html`<button type="button" class="btn-text" data-a="symbol" data-key="${key}" data-i="${i}" data-fokus="sd-sym-${key}-${x.name}">Symbol ändern<span class="sr">: ${x.name}, aktuell ${WP.symbolLabel(x.symbol)}</span></button>` : ""}
               ${key === "fachbereiche" ? html`<label class="sr" for="sd-farbe-${i}">Farbe für ${x.name}</label>
                 <select id="sd-farbe-${i}" data-a="farbe" data-key="${key}" data-i="${i}">${Object.entries(WP.FARBEN).map(([k, v]) => html`<option value="${k}" ${k === (x.farbe || "blau") ? "selected" : ""}>${v}</option>`)}</select>` : ""}
@@ -2316,7 +2787,7 @@
       if (!name) { WP.form.show(b.closest(".panel"), [{ el: inp, msg: "Bitte gib einen Namen ein." }]); return; }
       if (d[key].some((x) => x.name.toLowerCase() === name.toLowerCase())) { WP.form.show(b.closest(".panel"), [{ el: inp, msg: `„${name}“ ist bereits vorhanden.` }]); return; }
       d[key].push(key === "fachbereiche" ? { name, farbe: "blau", aktiv: true }
-        : WP.WM_LISTEN.includes(key) ? { name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), aktiv: true }
+        : WP.WM_LISTEN.includes(key) ? { name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), vorlauf: WP.VORLAUF_STANDARD[name] ?? null, aktiv: true }
         : { name, aktiv: true });
       if (WP.WM_LISTEN.includes(key)) WP.ui.message({ type: "info", text: `„${name}“ wurde hinzugefügt. Über „Symbol ändern“ kannst du ein passendes Symbol wählen.` });
     }
@@ -2346,6 +2817,17 @@
       const v = parseInt(t.value, 10);
       if (v >= 1 && v <= 90) { d.einstellungen.dringendTage = v; setDirty(true); }
       else { WP.ui.message({ type: "warn", text: "Bitte gib eine Zahl zwischen 1 und 90 ein." }); t.value = d.einstellungen.dringendTage; }
+    }
+    if (t.dataset.a === "nl-vorlauf") {
+      const v = parseInt(t.value, 10);
+      if (v >= 1 && v <= 60) { d.einstellungen.newsletterVorlauf = v; setDirty(true); }
+      else { WP.ui.message({ type: "warn", text: "Bitte gib eine Zahl zwischen 1 und 60 ein." }); t.value = WP.newsletterVorlauf(d); }
+    }
+    if (t.dataset.a === "vorlauf") {
+      const x = d[t.dataset.key][i], roh = t.value.trim(), v = parseInt(roh, 10);
+      if (roh === "") { x.vorlauf = null; setDirty(true); }
+      else if (v >= 0 && v <= 365 && String(v) === roh) { x.vorlauf = v; setDirty(true); }
+      else { WP.ui.message({ type: "warn", text: `Bitte gib für „${x.name}“ eine ganze Zahl zwischen 0 und 365 ein – oder lass das Feld leer (kein Hinweis).` }); t.value = WP.wmVorlaufVon(x) ?? ""; }
     }
   });
   $("#sd-inhalt").addEventListener("keydown", (e) => {
@@ -2403,12 +2885,28 @@
     const rows = S.termine.slice().sort((a, b) => a.datumVon.localeCompare(b.datumVon)).map((t) => [WP.fmtDate(t.datumVon), WP.fmtDate(t.datumBis), t.titel, t.art]);
     WP.download(`Termine_${WP.stamp()}.csv`, WP.csv(["Von", "Bis", "Bezeichnung", "Art"], rows));
   }
+  /** Alle Themen der angezeigten Newsletter-Ausgaben (Auswahl „kommende/vergangene/alle“ im Reiter) plus Themen ohne Ausgabe */
+  function exportNewsletter() {
+    const zeit = $("#n-zeit").value;
+    const ausg = new Set(S.ausgaben.filter((n) => zeit === "alle" || (zeit === "kommende" ? nlKommend(n) : !nlKommend(n))).map((n) => n.id));
+    const list = S.themen.filter((t) => ausg.has(t.ausgabeId) || themenOhneAusgabe().includes(t))
+      .sort((x, y) => ((ausgabeVon(x) || {}).datum || "").localeCompare((ausgabeVon(y) || {}).datum || "") || themaSort(x, y));
+    const rows = list.map((t) => {
+      const n = ausgabeVon(t), a = anfrageVonThema(t);
+      return [n ? WP.fmtDate(n.datum) : "", n ? n.titel || "" : "(ohne Ausgabe)", n ? n.status || "geplant" : "",
+        t.art === "anfrage" ? "Anfrage" : t.vonMarketing ? "Thema des Marketings" : "Themenidee", themaTitel(t), t.text || "",
+        a ? a.fachbereich : t.fachbereich || "", a ? WP.joinList(a.kursnummern) : "", a ? terminText(a) : "",
+        t.status || "eingereicht", t.kommentar || "", t.erstelltVon, WP.fmtTs(t.erstelltAm), t.geaendertVon, WP.fmtTs(t.geaendertAm)];
+    });
+    WP.download(`Newsletter-Themen_${WP.stamp()}.csv`, WP.csv(["Versand", "Ausgabe", "Status Ausgabe", "Art", "Überschrift", "Text / Hinweis", "Fachbereich", "Kursnummern", "Kursbeginn",
+      "Sichtung", "Kommentar Marketing", "Eingereicht von", "Eingereicht am", "Geändert von", "Geändert am"], rows));
+  }
   function renderExport() {
     const s = S.stats || {};
     $("#x-info").innerHTML = String(html`<ul>
       <li>Semester: ${S.sets.sems.join(", ")} (aktuell: ${S.sets.cur})</li>
       <li>Jahre (Posts): ${S.sets.years.join(", ")}</li>
-      <li>${S.anfragen.length} Anfragen, ${S.rueck.size} Rückmeldungen, ${S.posts.length} Posts, ${S.termine.length} Termine, ${S.ideen.length} Ideen</li>
+      <li>${S.anfragen.length} Anfragen, ${S.rueck.size} Rückmeldungen, ${S.posts.length} Posts, ${S.termine.length} Termine, ${S.ideen.length} Ideen, ${S.ausgaben.length} Newsletter-Termine, ${S.themen.length} Newsletter-Themen</li>
       <li>Letzter Ladevorgang: ${s.dateien || 0} Dateien in ${((s.ms || 0) / 1000).toFixed(1).replace(".", ",")} Sekunden${s.fehler ? `, ${s.fehler} übersprungen` : ""}</li>
     </ul>`);
   }
@@ -2421,6 +2919,7 @@
       "posts-alle": () => exportPosts(S.posts.slice().sort(byDatum), "Posts_alle"),
       "termine": exportTermine,
       "ideen": exportIdeen,
+      "newsletter": exportNewsletter,
     })[b.dataset.export]();
   });
   $("#x-sicherung").addEventListener("click", async () => {
@@ -2429,12 +2928,14 @@
       const dirs = async (p, f) => (await WP.fs.listDirs(p)).filter(f);
       const sems = [...new Set([...(await dirs("anfragen", WP.sem.valid)), ...(await dirs("rueckmeldungen", WP.sem.valid))])];
       const yearOk = (y) => /^\d{4}$/.test(y);
-      const b = await WP.data.loadBundle({ semesters: sems, years: await dirs("posts", yearOk), termineYears: await dirs("termine", yearOk), ideen: true, onProgress: WP.ui.progress });
+      const b = await WP.data.loadBundle({ semesters: sems, years: await dirs("posts", yearOk), termineYears: await dirs("termine", yearOk),
+        newsletterYears: [...new Set([...(await dirs("newsletter", yearOk)), ...(await dirs("newsletter-themen", yearOk))])], ideen: true, onProgress: WP.ui.progress });
       const sd = await WP.fs.tryReadJSON("stammdaten.json");
       const mit = (l) => l.map((r) => ({ pfad: r._path, daten: r }));
       const out = {
         art: "vhs Fürth – Werbeplanung: Gesamtsicherung", erstelltAm: new Date().toISOString(), erstelltVon: WP.user.name(), datenordner: WP.fs.name,
         stammdaten: sd ? sd.data : null, anfragen: mit(b.anfragen), rueckmeldungen: mit(b.rueckmeldungen), posts: mit(b.posts), termine: mit(b.termine), ideen: mit(b.ideen),
+        newsletter: mit(b.newsletter), newsletterThemen: mit(b.nlthemen),
         uebersprungeneDateien: b.errors,
       };
       WP.download(`Werbeplanung_Gesamtsicherung_${WP.stamp()}.json`, JSON.stringify(out, null, 2), "application/json");
@@ -2451,6 +2952,8 @@
       ...S.postsAll.filter((x) => x.geloescht).map((x) => ({ art: "Post", rec: x, titel: x.thema, datum: WP.fmtDateWd(x.datum) })),
       ...S.termineAll.filter((x) => x.geloescht).map((x) => ({ art: "Termin", rec: x, titel: x.titel, datum: WP.fmtDateWd(x.datumVon) })),
       ...S.ideenAll.filter((x) => x.geloescht).map((x) => ({ art: "Idee", rec: x, titel: x.titel, datum: "–" })),
+      ...S.ausgabenAll.filter((x) => x.geloescht).map((x) => ({ art: "Newsletter", rec: x, titel: x.titel || "Newsletter", datum: WP.fmtDateWd(x.datum) })),
+      ...S.themenAll.filter((x) => x.geloescht).map((x) => ({ art: "Newsletter-Thema", rec: x, titel: themaTitel(x), datum: (() => { const n = S.ausgabenAll.find((y) => y.id === x.ausgabeId); return n ? WP.fmtDateWd(n.datum) : "–"; })() })),
     ].sort((a, b) => (b.rec.geaendertAm || "").localeCompare(a.rec.geaendertAm || ""));
     keepFocus(() => {
       $("#p-tabelle").innerHTML = items.length ? String(html`<table class="tabelle">
@@ -2462,10 +2965,11 @@
   }
   $("#p-tabelle").addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-id]"); if (!b) return;
-    const map = { Post: [S.postsAll, syncPost, FELDER_POST], Termin: [S.termineAll, syncTermin, FELDER_TERMIN], Idee: [S.ideenAll, syncIdee, FELDER_IDEE] };
+    const map = { Post: [S.postsAll, syncPost, FELDER_POST], Termin: [S.termineAll, syncTermin, FELDER_TERMIN], Idee: [S.ideenAll, syncIdee, FELDER_IDEE],
+      Newsletter: [S.ausgabenAll, syncAusgabe, FELDER_AUSGABE], "Newsletter-Thema": [S.themenAll, syncThema, FELDER_THEMA] };
     const [list, sync, fields] = map[b.dataset.art];
     const rec = list.find((x) => x.id === b.dataset.id); if (!rec) return;
-    try { sync(await WP.data.softDelete(rec, false)); WP.ui.success(`${b.dataset.art} „${rec.thema || rec.titel}“ wurde wiederhergestellt.`); renderAll(); $("#h-papierkorb").focus(); }
+    try { sync(await WP.data.softDelete(rec, false)); WP.ui.success(`${b.dataset.art} „${b.dataset.art === "Newsletter" ? WP.nl.name(rec) : b.dataset.art === "Newsletter-Thema" ? themaTitel(rec) : rec.thema || rec.titel}“ wurde wiederhergestellt.`); renderAll(); $("#h-papierkorb").focus(); }
     catch (err) { await onConflict(err, rec, fields, null, "Der Eintrag"); }
   });
 

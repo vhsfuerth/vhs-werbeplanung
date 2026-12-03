@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 0.9
+   Version: 1.0
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "0.9", autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "1.0",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -77,6 +77,8 @@
 
   /** Frist „dringend“ in Tagen (Stammdaten › Einstellungen, Standard 14) – für beide Tools */
   WP.dringendTage = (sd) => +((sd && sd.einstellungen) || {}).dringendTage || 14;
+  /** Vorlauf des Newsletters in Tagen (Stammdaten › Einstellungen, Standard 14): ab dann „Newsletter vorbereiten“ */
+  WP.newsletterVorlauf = (sd) => +((sd && sd.einstellungen) || {}).newsletterVorlauf || 14;
   /** Tage von heute bis zum ISO-Datum (negativ = vergangen), null ohne Datum */
   WP.tageBis = (iso) => (iso ? Math.round((WP.parseDate(iso) - WP.parseDate(WP.today())) / 86400000) : null);
   /** Tage relativ in Worten: „heute“, „morgen“, „in 9 Tagen“, „vor 3 Tagen“ ("" ohne Wert) */
@@ -115,6 +117,9 @@
   WP.POST_STATUS = ["Idee", "in Arbeit", "fertig/geplant", "veröffentlicht", "entfällt"];
   WP.IDEE_STATUS = ["offen", "übernommen", "verworfen"];
   WP.TERMIN_ARTEN = ["Ferien", "vhs-Termin", "Sonstiges"];
+  // Newsletter: Ausgaben (Versandtermine, legt das Marketing an) und Themen (reichen die Fachbereiche ein, sichtet das Marketing)
+  WP.NL_STATUS = ["geplant", "versendet", "entfällt"];
+  WP.THEMA_STATUS = ["eingereicht", "angenommen", "abgelehnt"];
 
   // Symbole ergänzen die Farbe, damit der Status nie nur über Farbe erkennbar ist.
   // Symbol je Status als Name eines Oberflächen-Symbols (.ik-…); STATUS_ICON bleibt für reine Textstellen (Auswahllisten)
@@ -123,6 +128,7 @@
     "keine Kapazität": "kreuz", "Kurs ausgefallen": "verboten", "Kurs bereits voll": "voll", "zurückgezogen": "zurueck", "Bewerben": "pfeil-rechts",
     "Idee": "kreis", "in Arbeit": "halb", "fertig/geplant": "raute", "veröffentlicht": "haken", "entfällt": "verboten",
     "offen": "kreis", "übernommen": "haken", "verworfen": "verboten",
+    "geplant": "kreis", "versendet": "haken", "eingereicht": "punkt", "angenommen": "haken", "abgelehnt": "kreuz",
   };
   /** Dekoratives Symbol (der Text steht immer daneben) */
   WP.ik = (name, cls) => WP.raw(`<span class="ik ik-${name}${cls ? " " + cls : ""}" aria-hidden="true"></span>`);
@@ -136,6 +142,7 @@
     "keine Kapazität": "✕", "Kurs ausgefallen": "⊘", "Kurs bereits voll": "▣", "zurückgezogen": "↩", "Bewerben": "➤",
     "Idee": "○", "in Arbeit": "◐", "fertig/geplant": "◆", "veröffentlicht": "✓", "entfällt": "⊘",
     "offen": "○", "übernommen": "✓", "verworfen": "⊘",
+    "geplant": "○", "versendet": "✓", "eingereicht": "●", "angenommen": "✓", "abgelehnt": "✕",
   };
 
   // Kurze Anzeigenamen. Gespeichert bleibt der bisherige Wert, damit vorhandene Dateien und Filter weiter passen.
@@ -168,10 +175,16 @@
   WP.SYMBOL_FALLBACK = "tag";
   // Werbemittel, die über Social-Media-Posts im Kalender geplant werden (Startwert; in den Stammdaten änderbar)
   WP.POSTS_STANDARD = ["Social Media", "Social Media (bezahlt)"];
+  // Vorlauf je Werbemittel in Tagen vor Kursbeginn (Startwerte, solange in den Stammdaten nichts eingetragen ist):
+  // So früh muss das Werbemittel fertig sein – Druck und Verteilung brauchen mehr Zeit als ein Post.
+  WP.VORLAUF_STANDARD = {
+    "Flyer": 42, "Plakat": 42, "Verteiler": 21, "Kachel": 14, "Social Media": 10, "Social Media (bezahlt)": 21,
+    "VA-Kalender": 28, "Bezahlwerbung": 21, "Monitor Servicebüro": 14, "InFü": 56, "Presse": 21,
+  };
 
   WP.defaultStammdaten = function () {
     const liste = (namen) => namen.map((name) => ({ name, aktiv: true }));
-    const wm = (namen) => namen.map((name) => ({ name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), aktiv: true }));
+    const wm = (namen) => namen.map((name) => ({ name, symbol: WP.SYMBOL_STANDARD[name] || WP.SYMBOL_FALLBACK, posts: WP.POSTS_STANDARD.includes(name), vorlauf: WP.VORLAUF_STANDARD[name] ?? null, aktiv: true }));
     return {
       id: "stammdaten",
       semester: [
@@ -191,7 +204,8 @@
       ],
       werbemittel: wm(["Social Media", "Social Media (bezahlt)", "Kachel", "Flyer", "Plakat", "Verteiler"]),
       werbemittelMarketing: wm(["VA-Kalender", "Bezahlwerbung", "Monitor Servicebüro"]),
-      werbemittelGesondert: wm(["InFü", "Newsletter", "Presse"]),
+      // Newsletter-Themen laufen über den Reiter „Newsletter“ – daher nicht mehr „gesondert abgefragt“
+      werbemittelGesondert: wm(["InFü", "Presse"]),
       kanaele: liste(["Facebook", "Instagram", "WhatsApp", "Newsletter"]),
       prioritaeten: liste(["Hoch", "Mittel", "Niedrig"]),
       personen: [],
@@ -200,7 +214,7 @@
       // Textbausteine für Rückmeldungen an die Fachbereiche („…“ wird nach dem Einfügen markiert)
       textbausteine: liste(["Kachel ist online.", "Post ist geplant für den …", "Flyer ist in Druck.", "Bild bitte bis … nachliefern.", "Kurs ist bereits voll – keine weitere Werbung nötig."]),
       // Einstellungen, die das Marketing in den Stammdaten pflegt
-      einstellungen: { dringendTage: 14 },
+      einstellungen: { dringendTage: 14, newsletterVorlauf: 14 },
     };
   };
   WP.STAMMDATEN_LISTEN = ["fachbereiche", "werbemittel", "werbemittelMarketing", "werbemittelGesondert", "kanaele", "prioritaeten", "personen", "personenFachbereiche", "textbausteine"];
@@ -290,6 +304,45 @@
     }
     return WP.POSTS_STANDARD.includes(name);
   };
+  /** Vorlauf eines Stammdaten-Eintrags in Tagen. Fehlt das Feld (ältere Stammdaten), gilt der Startwert;
+      bewusst geleert (null) heißt: kein Fälligkeitshinweis für dieses Werbemittel. */
+  WP.wmVorlaufVon = (x) => {
+    if (!x) return null;
+    if (typeof x.vorlauf === "number" && x.vorlauf >= 0) return x.vorlauf;
+    if (x.vorlauf === null || x.vorlauf === "") return null;
+    return WP.VORLAUF_STANDARD[x.name] ?? null;
+  };
+  /** Vorlauf eines Werbemittels nach Name (alle drei Stammdaten-Listen), null = kein Hinweis */
+  WP.wmVorlauf = (name) => {
+    const sd = WP.app && WP.app.sd;
+    for (const k of WP.WM_LISTEN) {
+      const x = ((sd && sd[k]) || []).find((e) => e.name === name);
+      if (x) return WP.wmVorlaufVon(x);
+    }
+    return WP.VORLAUF_STANDARD[name] ?? null;
+  };
+  /** Bis wann muss das Werbemittel fertig sein? Kursbeginn (bei Zeitraum: „von“) minus Vorlauf. null ohne Datum oder Vorlauf. */
+  WP.wmFaelligAm = (a, name) => {
+    const v = WP.wmVorlauf(name);
+    return a && a.kursbeginnVon && v != null ? WP.addDays(a.kursbeginnVon, -v) : null;
+  };
+
+  /* ---------- Newsletter (gemeinsam für beide Tools) ----------
+     Ausgabe: { id, datum, titel, notiz, status }  ·  Thema: { id, ausgabeId, art: "anfrage"|"idee", anfrageId, semester,
+     titel, text, fachbereich, status, kommentar, verschoben }  ·  Themen liegen im Jahresordner ihrer Ausgabe. */
+  WP.nl = {
+    /** Anzeigename einer Ausgabe: „Newsletter Do, 17.12.2026“ (+ Titel) */
+    name: (n) => (n ? `Newsletter ${WP.fmtDateWd(n.datum)}${n.titel ? ` – ${n.titel}` : ""}` : "Newsletter (entfallen)"),
+    /** Ab diesem Tag erscheint „Newsletter vorbereiten“ */
+    hinweisAb: (n, sd) => WP.addDays(n.datum, -WP.newsletterVorlauf(sd)),
+    /** Steht die Ausgabe gerade in der Vorbereitungszeit (Vorlauf erreicht, Versand heute oder später, noch geplant)? */
+    inVorbereitung: (n, sd) => (n.status || "geplant") === "geplant" && n.datum >= WP.today() && WP.nl.hinweisAb(n, sd) <= WP.today(),
+    /** Kommende, noch geplante Ausgaben (Versand heute oder später), nach Datum */
+    kommende: (ausgaben) => ausgaben.filter((n) => (n.status || "geplant") === "geplant" && n.datum >= WP.today()).sort((x, y) => x.datum.localeCompare(y.datum)),
+    pfadAusgabe: (n) => `newsletter/${WP.year(n.datum)}/${n.id}.json`,
+    /** Ablage eines Themas: Jahresordner seiner Ausgabe; ohne (gelöschte) Ausgabe bleibt es, wo es liegt */
+    pfadThema: (t, ausgabe) => (ausgabe ? `newsletter-themen/${WP.year(ausgabe.datum)}/${t.id}.json` : t._path || `newsletter-themen/${WP.year(WP.today())}/${t.id}.json`),
+  };
   /* ---------- Redaktionskalender (gemeinsam für beide Tools) ----------
      Die Marketing-Planung nutzt ihn mit Schreibrechten (Plus-Knöpfe, Termine bearbeiten),
      die Werbeanfragen nur lesend. Die Apps liefern die Knöpfe für Posts/Termine selbst. */
@@ -323,6 +376,10 @@
       const starts = new Map();
       (o.kursstarts || []).forEach((a) => { if (!starts.has(a.kursbeginnVon)) starts.set(a.kursbeginnVon, []); starts.get(a.kursbeginnVon).push(a); });
       const terminKnopf = o.terminKnopf || WP.kal.terminText;
+      // Newsletter-Versandtermine (o.newsletter: Ausgaben, ohne „entfällt“); o.nlKnopf liefert eine bedienbare Variante
+      const nlTag = new Map();
+      (o.newsletter || []).filter((n) => n.status !== "entfällt").forEach((n) => { if (!nlTag.has(n.datum)) nlTag.set(n.datum, []); nlTag.get(n.datum).push(n); });
+      const nlKnopf = o.nlKnopf || WP.kal.nlText;
       const rows = [];
       for (let w = 0; w < weeks; w++) {
         const cells = [];
@@ -338,6 +395,7 @@
             </div>
             <div class="tag-eintraege">
               ${tm.map((t) => terminKnopf(t, iso))}
+              ${(nlTag.get(iso) || []).map((n) => nlKnopf(n))}
               ${(starts.get(iso) || []).map((a) => html`<span class="k-kursstart"><span class="ik ik-chevron-rechts" aria-hidden="true"></span> <span class="sr">Kursbeginn: </span><span aria-hidden="true">Kursstart: </span>${a.titel}</span>`)}
               ${ps.map(o.postKnopf)}
             </div>
@@ -353,9 +411,17 @@
         </table>
         ${WP.kal.legende()}`;
     },
+    /** Newsletter-Versand ohne Bedienung (Leseansicht) */
+    nlText: (n) => WP.html`<span class="k-newsletter">${WP.symbol("send")} <span class="sr">Newsletter-Versand: </span><span aria-hidden="true">Newsletter</span>${n.titel ? ` – ${n.titel}` : ""}${n.status === "versendet" ? WP.html` <span class="sr">(versendet)</span>` : ""}</span>`,
+    /** Newsletter-Ausgaben eines Monats (für die Listenansichten) */
+    monatsNewsletter(ausgaben, y, m) {
+      const pre = `${y}-${String(m + 1).padStart(2, "0")}`;
+      return (ausgaben || []).filter((n) => n.datum.startsWith(pre) && n.status !== "entfällt").sort((a, b) => a.datum.localeCompare(b.datum));
+    },
     legende: () => WP.html`<div class="legende" aria-label="Legende">
         <span><span class="legende-feld" style="background-image:repeating-linear-gradient(135deg,transparent 0 5px,rgba(155,170,190,.4) 5px 10px)"></span>Ferien</span>
         <span><span class="legende-feld" style="background:#FAB90F"></span>vhs-Termin</span>
+        <span><span class="k-newsletter k-newsletter-legende">${WP.symbol("send")}</span> Newsletter-Versand</span>
         <span><span class="legende-feld" style="background:var(--kal-we)"></span>Wochenende</span>
         <span><span class="k-kursstart-legende ik ik-chevron-rechts" aria-hidden="true"></span> Kursstart (eingeplante oder beworbene Kurse)</span>
         ${WP.POST_STATUS.map((s) => WP.html`<span>${WP.statusIk(s)} ${s}</span>`)}
@@ -411,8 +477,21 @@
     const add = (n) => { if (!namen.includes(n)) namen.push(n); };
     WP.app.names("werbemittelMarketing", { aktiv: true }).forEach(add);
     Object.keys(erl).forEach(add);
-    const liste = namen.map((name) => ({ name, gewuenscht: gew.includes(name), erledigt: erl[name] || null }));
-    return { liste, fertig: liste.filter((x) => x.erledigt).length, gesamt: liste.length };
+    // Fällig: noch offen, Kursbeginn liegt heute oder später, und „Kursbeginn minus Vorlauf“ ist erreicht.
+    // Hat der Kurs schon begonnen, ist die Anfrage ein Fall für „Abschließen“ – dann kein Fälligkeitshinweis mehr.
+    const heute = WP.today(), laeuft = a.kursbeginnVon && a.kursbeginnVon >= heute;
+    const liste = namen.map((name) => {
+      const erledigt = erl[name] || null, faelligAm = laeuft ? WP.wmFaelligAm(a, name) : null; // nach Kursbeginn kein Hinweis mehr
+      return { name, gewuenscht: gew.includes(name), erledigt, faelligAm, faellig: !erledigt && !!laeuft && !!faelligAm && faelligAm <= heute };
+    });
+    return { liste, fertig: liste.filter((x) => x.erledigt).length, gesamt: liste.length, faellig: liste.filter((x) => x.faellig) };
+  };
+  /** „fällig seit 3 Tagen“ / „fällig heute“ / „fällig am 12.01.“ für ein Element aus wmUmsetzung().liste ("" ohne Fälligkeit) */
+  WP.faelligText = (x) => {
+    if (!x || x.erledigt || !x.faelligAm) return "";
+    const t = WP.tageBis(x.faelligAm);
+    if (t > 0) return `fällig am ${WP.fmtDate(x.faelligAm)}`;
+    return t === 0 ? "fällig heute" : `fällig seit ${-t} ${t === -1 ? "Tag" : "Tagen"}`;
   };
 
   /** Optionen der Semesterauswahl: nur die Nummern, dazu „Alle“ und ältere Semester zum Nachladen */
@@ -688,19 +767,23 @@
     posts: ["datum", "thema"],
     termine: ["datumVon", "titel"],
     ideen: ["titel"],
+    newsletter: ["datum"],
+    nlthemen: ["ausgabeId"],
   };
   const LISTENFELDER = ["kursnummern", "werbemittel", "kanaele"];
 
   WP.data = {
     /**
      * Lädt mehrere Sammlungen auf einmal.
-     * opts: { semesters:[], years:[], termineYears:[], ideen:bool, onProgress }
+     * opts: { semesters:[], years:[], termineYears:[], newsletterYears:[], ideen:bool, onProgress }
+     * newsletterYears: Jahresordner für Newsletter-Ausgaben und ihre Themen
      */
     async loadBundle(opts) {
       const dirs = [];
       (opts.semesters || []).forEach((s) => dirs.push(["anfragen", `anfragen/${s}`], ["rueckmeldungen", `rueckmeldungen/${s}`]));
       (opts.years || []).forEach((y) => dirs.push(["posts", `posts/${y}`]));
       (opts.termineYears || []).forEach((y) => dirs.push(["termine", `termine/${y}`]));
+      (opts.newsletterYears || []).forEach((y) => dirs.push(["newsletter", `newsletter/${y}`], ["nlthemen", `newsletter-themen/${y}`]));
       if (opts.ideen) dirs.push(["ideen", "ideen"]);
       const errors = [];
       const lists = await Promise.all(dirs.map(async ([kind, p]) => {
@@ -710,7 +793,7 @@
       const files = lists.flat();
       const res = await readMany(files, opts.onProgress);
       errors.push(...res.errors);
-      const out = { anfragen: [], rueckmeldungen: [], posts: [], termine: [], ideen: [], errors, dateien: files.length };
+      const out = { anfragen: [], rueckmeldungen: [], posts: [], termine: [], ideen: [], newsletter: [], nlthemen: [], errors, dateien: files.length };
       const seen = {};
       for (const { kind, rec } of res.ok) {
         const fehlt = (PFLICHT[kind] || []).filter((k) => typeof rec[k] !== "string" || !rec[k]);
@@ -736,7 +819,8 @@
      * { path: Zielpfad, data: Felder, base: geladener Datensatz oder null (neu) }
      * Liegt base unter einem anderen Pfad (Semester/Jahr geändert), wird die Datei verschoben.
      */
-    async save({ path, data, base }) {
+    /** stempel: false = reiner Umzug der Datei – „geändert von/am“ bleiben (die Version steigt trotzdem) */
+    async save({ path, data, base, stempel = true }) {
       const oldPath = base ? base._path : null;
       const checkPath = oldPath || path;
       const cur = await WP.fs.tryReadJSON(checkPath); // unmittelbar vor dem Speichern neu lesen
@@ -751,8 +835,7 @@
       if (!out.id) out.id = WP.uid();
       if (!base) { out.erstelltVon = who; out.erstelltAm = now; }
       out.version = (base ? base._v || 0 : 0) + 1;
-      out.geaendertVon = who;
-      out.geaendertAm = now;
+      if (stempel || !base) { out.geaendertVon = who; out.geaendertAm = now; }
       if (typeof out.geloescht !== "boolean") out.geloescht = false;
       await WP.fs.writeJSON(path, out);
       if (oldPath && oldPath !== path) {
@@ -1358,6 +1441,8 @@
         for (const k of WP.STAMMDATEN_LISTEN) sd[k] = sd[k].map((x) => (typeof x === "string" ? { name: x, aktiv: true } : x));
         // Werbemittel ohne Symbol (z. B. ältere Stammdaten) erhalten das Standardsymbol
         for (const k of WP.WM_LISTEN) sd[k].forEach((x) => { if (!x.symbol) x.symbol = WP.SYMBOL_STANDARD[x.name] || WP.SYMBOL_FALLBACK; });
+        // Seit 1.0 hat der Newsletter einen eigenen Reiter: aus „gesondert abgefragt“ ausblenden (gespeichert wird das erst mit den Stammdaten)
+        sd.werbemittelGesondert = sd.werbemittelGesondert.filter((x) => x.name !== "Newsletter");
         WP.app.sd = attach(sd, "stammdaten.json", sd.version);
       } catch (e) {
         if (opts && opts.behalten && WP.app.sd) return;
@@ -1455,7 +1540,12 @@
       (extraYears || []).forEach((y) => years.add(String(y)));
       const termineYears = new Set(years);
       termineYears.add(String(Math.min(...[...years].map(Number)) - 1)); // Termine über den Jahreswechsel
-      return { cur, nxt, sems: [...sems].sort(), years: [...years].sort(), termineYears: [...termineYears].sort(), aeltere: vorhanden.filter((s) => s < cur && !sems.has(s)) };
+      // Newsletter: dieselben Jahre wie die Posts, dazu weiter in der Zukunft schon angelegte Ausgaben
+      const newsletterYears = new Set(years);
+      try {
+        for (const y of await WP.fs.listDirs("newsletter")) if (/^\d{4}$/.test(y) && +y > y1) newsletterYears.add(y);
+      } catch (e) { /* noch keine Newsletter */ }
+      return { cur, nxt, sems: [...sems].sort(), years: [...years].sort(), termineYears: [...termineYears].sort(), newsletterYears: [...newsletterYears].sort(), aeltere: vorhanden.filter((s) => s < cur && !sems.has(s)) };
     },
   };
 })();

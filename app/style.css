@@ -1217,3 +1217,77 @@ a, button, input, select, textarea, .st-tab, .chip, .ue-zahlknopf, .ue-wm, .wm-k
 @media (max-width: 1320px) { .kopf:has(.hauptnav li:nth-child(5)) { column-gap: .75rem; padding: 0 1rem; } .kopf:has(.hauptnav li:nth-child(5)) .hauptnav a, .kopf:has(.hauptnav li:nth-child(5)) .nav-menue > button { padding: 0 .5rem; } }
 /* Dunkelblaues Software-Symbol im Darkmode mit feinem hellem Rand absetzen */
 :root[data-theme="dark"] .app-symbol { box-shadow: 0 0 0 1px rgba(255, 255, 255, .3); }
+
+/* =====================================================================
+   Version 1.0: Newsletter und Vorlauf je Werbemittel
+   Nur vorhandene Farbvariablen – hell, dunkel und Ausdruck ziehen automatisch mit.
+   ===================================================================== */
+/* Status von Newsletter-Ausgaben und -Themen */
+.st-geplant { background: var(--hg); border-color: var(--vhs-blau-40); }
+.st-versendet, .st-angenommen { background: var(--t-gruen); }
+.st-eingereicht { background: var(--t-gelb); }
+.st-abgelehnt { background: var(--t-grau); color: var(--grau-text); border-color: var(--grau-rand); }
+
+/* „fällig“: Vorlauf erreicht, Werbemittel noch offen – warm wie „dringend“, aber als Umriss (Hinweis, kein Alarm) */
+.marke-faellig { background: var(--hg); color: var(--vhs-orange-b); border: 1px solid var(--vhs-orange); }
+.erl-faellig { color: var(--vhs-orange-b); font-weight: var(--fw-betont); }
+.ue-wm-faellig { display: block; font-size: .8rem; font-weight: var(--fw-betont); color: var(--vhs-orange-b); }
+.ue-zeile.faellig { box-shadow: inset 4px 0 0 var(--vhs-orange); }
+.wm-faellig-chips { display: inline-flex; flex-wrap: wrap; gap: .25rem; }
+.wm-faellig-chips .wm-chip { background: var(--t-orange-hell); color: var(--vhs-orange-b); }
+
+/* Stammdaten: Vorlauf-Feld je Werbemittel */
+.sd-vorlauf { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; white-space: nowrap; color: var(--text-2); }
+.sd-vorlauf input { width: 4.5rem; min-height: 2rem; padding: .15rem .35rem; }
+
+/* Kalender: Newsletter-Versand */
+.k-newsletter {
+  display: flex; align-items: center; gap: .3rem; width: 100%; text-align: left; font: inherit; font-size: .8rem; line-height: 1.25;
+  border-radius: 3px; padding: .15rem .3rem; overflow-wrap: anywhere;
+  background: var(--t-gruen); color: var(--text); border: 1px solid var(--gruen-rand); font-weight: var(--fw-betont);
+}
+button.k-newsletter { cursor: pointer; }
+button.k-newsletter:hover { background: var(--t-gruen-hell); }
+.k-newsletter .sym { color: var(--gruen-text); }
+.k-newsletter-legende { display: inline-flex; width: 1.5rem; height: 1rem; padding: 0; justify-content: center; vertical-align: middle; margin-right: .3rem; }
+
+/* Hinweis „Newsletter vorbereiten“ (Übersicht) und Banner im Werbeanfragen-Tool */
+.nl-hinweise { display: grid; gap: .5rem; margin-top: .9rem; }
+.nl-hinweis {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; padding: .55rem .9rem;
+  border-radius: var(--radius); background: var(--t-gruen-blass); border: 1px solid var(--gruen-rand); border-left-width: 6px;
+}
+.nl-hinweis > .sym { color: var(--gruen-text); width: 1.35rem; height: 1.35rem; }
+.nl-hinweis p { margin: 0; flex: 1 1 18rem; }
+.nl-hinweis.ruhig { background: var(--vhs-blau-10); border-color: var(--vhs-blau-40); }
+.nl-hinweis.ruhig > .sym { color: var(--vhs-blau); }
+
+/* Reiter „Newsletter“: Ausgaben als Karten, Themen als Liste darin */
+.nl-ausgaben { display: grid; gap: 1rem; }
+.nl-ausgabe { border-left-color: var(--gruen-rand); }
+.nl-ausgabe.vorbereiten { box-shadow: 0 0 0 2px var(--gruen-rand); }
+.nl-ausgabe.st-aus-entfaellt { border-left-color: var(--grau-streifen); background: repeating-linear-gradient(135deg, var(--hg) 0 10px, var(--t-grau-3) 10px 20px); }
+.nl-ausgabe.st-aus-versendet { border-left-color: var(--vhs-blau-40); }
+.nl-kopf-info { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .9rem; color: var(--text-2); margin: -.15rem 0 .6rem; }
+.nl-themen { list-style: none; margin: .5rem 0 .75rem; padding: 0; border: 1px solid var(--linie); border-radius: 6px; overflow: hidden; }
+.nl-thema {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; align-items: start;
+  padding: .65rem .9rem; border-bottom: 1px solid var(--linie); border-left: 6px solid var(--fb, transparent); background: var(--hg);
+}
+.nl-thema:last-child { border-bottom: 0; }
+.nl-thema.hervor { background: var(--t-gelb-hell); }
+.nl-thema.st-th-abgelehnt .nl-thema-titel { color: var(--text-2); text-decoration: line-through; }
+.nl-thema-titel { font-weight: var(--fw-titel); color: var(--vhs-blau); margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.nl-thema-text { margin: .25rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.nl-thema-meta { margin-top: .2rem; font-size: .8rem; color: var(--text-2); }
+.nl-thema-kommentar { margin: .35rem 0 0; padding: .3rem .6rem; border-radius: var(--radius); background: var(--vhs-blau-10); font-size: .9rem; }
+.nl-thema-rechts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; }
+.nl-art { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; font-weight: var(--fw-betont); color: var(--text-2);
+  text-transform: uppercase; letter-spacing: .03em; }
+.nl-leer { margin: .5rem 0 .75rem; color: var(--text-2); }
+.nl-abschnitt-h { margin: 1.5rem 0 .6rem; }
+@media (max-width: 40rem) {
+  .nl-thema { grid-template-columns: minmax(0, 1fr); }
+  .nl-thema-rechts { justify-content: flex-start; }
+}
+@media print { .nl-thema-rechts .btn-sek, .nl-thema-rechts .btn-text, .nl-ausgabe .aktionen { display: none !important; } }

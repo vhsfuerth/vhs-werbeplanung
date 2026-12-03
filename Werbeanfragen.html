@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 0.9 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.0 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="0.9">
+<meta name="version" content="1.0">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -33,6 +33,7 @@
       <nav class="hauptnav" id="hauptnav" aria-label="Bereiche" hidden>
         <ul>
           <li><a href="#anfragen" data-view="anfragen">Anfragen</a></li>
+          <li><a href="#newsletter" data-view="newsletter">Newsletter<span class="nav-zahl" id="nav-newsletter" hidden></span></a></li>
           <li><a href="#kalender" data-view="kalender">SM-Planungskalender</a></li>
         </ul>
       </nav>
@@ -98,6 +99,7 @@
       </div>
 
       <div id="neu-seit"></div>
+      <div class="nl-hinweise" id="nl-banner" hidden></div>
 
       <form class="filter" id="filter" role="search" aria-label="Anfragen filtern" onsubmit="return false">
         <div class="feld">
@@ -139,6 +141,19 @@
       <div id="liste"></div>
     </section>
 
+    <section class="panel ansicht" id="v-newsletter" aria-labelledby="h-newsletter" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-newsletter" tabindex="-1">Newsletter</h2>
+        <button type="button" class="btn-prim" id="nl-neu"><span class="ik ik-plus" aria-hidden="true"></span> Thema einreichen</button>
+      </div>
+      <p class="hilfe">Das Marketing legt die Versandtermine fest. Zu jedem kommenden Termin kannst du <strong>bestehende Anfragen</strong> vorschlagen oder eine <strong>neue Themenidee</strong> (Überschrift und Text) einreichen – bis zum Versandtag.
+        Das Marketing sichtet alle Themen: <strong>angenommen</strong>, <strong>abgelehnt</strong> oder in einen anderen Newsletter <strong>verschoben</strong>. Solange ein Thema noch nicht gesichtet ist, kannst du es ändern oder zurückziehen.</p>
+      <form class="filter" id="nl-filter" aria-label="Newsletter-Themen filtern" onsubmit="return false">
+        <div class="feld"><label for="nl-fach">Themen von</label><select id="nl-fach"></select></div>
+      </form>
+      <div id="nl-liste"></div>
+    </section>
+
     <section class="panel ansicht" id="v-kalender" aria-labelledby="h-kalender" hidden>
       <div class="abschnitt-kopf">
         <h2 id="h-kalender" tabindex="-1">SM-Planungskalender</h2>
@@ -177,6 +192,57 @@
     <button type="button" class="btn-prim" id="pi-anfrage" hidden>Zur Anfrage</button>
     <button type="button" class="btn-sek" data-schliessen>Schließen</button>
   </div>
+</dialog>
+
+<!-- ================= Dialog: Newsletter-Thema einreichen ================= -->
+<dialog class="dlg" id="dlg-nlthema" aria-labelledby="nt-h">
+  <form id="f-nlthema" novalidate>
+    <div class="dlg-kopf">
+      <h2 id="nt-h">Thema für den Newsletter</h2>
+      <button type="button" class="btn-icon" data-schliessen><span class="ik ik-kreuz" aria-hidden="true"></span><span class="sr">Dialog schließen ohne zu speichern</span></button>
+    </div>
+    <div class="dlg-inhalt">
+      <div class="fehlerliste" hidden tabindex="-1"></div>
+      <div id="nt-info"></div>
+      <div class="feld">
+        <label for="nt-ausgabe">Newsletter (Versandtermin)</label>
+        <select id="nt-ausgabe" required></select>
+      </div>
+      <fieldset class="f-optionen" id="nt-art-fs">
+        <legend>Was möchtest du einreichen?</legend>
+        <div class="segment">
+          <label><input type="radio" name="nt-art" value="anfrage"> Eine bestehende Anfrage</label>
+          <label><input type="radio" name="nt-art" value="idee"> Neue Themenidee</label>
+        </div>
+      </fieldset>
+      <div class="feld" id="nt-anfrage-feld">
+        <label for="nt-anfrage">Anfrage</label>
+        <span class="hilfe" id="nt-anfrage-hilfe">Kurse deines Fachbereichs stehen oben. Gestoppte Kurse und Anfragen, die schon in diesem Newsletter sind, fehlen.</span>
+        <select id="nt-anfrage" aria-describedby="nt-anfrage-hilfe"></select>
+      </div>
+      <div id="nt-idee-felder">
+        <div class="feld">
+          <label for="nt-titel">Überschrift</label>
+          <input type="text" id="nt-titel" autocomplete="off">
+        </div>
+        <div class="feld">
+          <label for="nt-fach">Fachbereich</label>
+          <select id="nt-fach"></select>
+        </div>
+      </div>
+      <div class="feld">
+        <label for="nt-text" id="nt-text-label">Text</label>
+        <span class="hilfe" id="nt-text-hilfe"></span>
+        <textarea id="nt-text" rows="5" aria-describedby="nt-text-hilfe"></textarea>
+      </div>
+      <p class="klein gedimmt" id="nt-meta"></p>
+    </div>
+    <div class="dlg-fuss">
+      <button type="submit" class="btn-prim" id="nt-submit">Einreichen</button>
+      <button type="button" class="btn-sek" data-schliessen>Abbrechen</button>
+      <button type="button" class="btn-gefahr" id="nt-zurueck" hidden>Zurückziehen</button>
+    </div>
+  </form>
 </dialog>
 
 <!-- ================= Dialog: Anfrage ================= -->
@@ -307,14 +373,17 @@
     view: "anfragen", posts: [], termine: [], extraYears: new Set(),
     kal: { y: new Date().getFullYear(), m: new Date().getMonth(), ansicht: "monat" },
     kalFilterInit: false, postAnsicht: null,
+    ausgaben: [], themen: [], ntCtx: null, nlFachInit: false, // Newsletter: Versandtermine und eingereichte Themen
   };
 
   // ---------------------------------------------------------- Daten
   async function load() {
     const sets = await WP.app.startSets([...S.extraSems], [...S.extraYears]);
     S.sets = sets;
-    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, onProgress: WP.ui.progress });
+    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, newsletterYears: sets.newsletterYears, onProgress: WP.ui.progress });
     S.posts = b.posts.filter((p) => !p.geloescht);
+    S.ausgaben = b.newsletter.filter((n) => !n.geloescht);
+    S.themen = b.nlthemen.filter((t) => !t.geloescht);
     S.termine = b.termine.filter((t) => !t.geloescht);
     S.anfragen = b.anfragen.filter((a) => !a.geloescht);
     S.rueck = new Map(b.rueckmeldungen.filter((r) => !r.geloescht).map((r) => [r.anfrageId || r.id, r]));
@@ -329,6 +398,7 @@
     if (!S.visitSaved) { WP.ls.set(BESUCH_KEY, new Date().toISOString()); S.visitSaved = true; }
     buildFilters();
     buildKalFilter();
+    buildNlFilter();
     renderView();
   }
 
@@ -500,8 +570,17 @@
               ${WP.badge(p.status || "Idee")}</li>`)}
           </ul>
         </section>` : ""}
+      ${(() => { const th = S.themen.filter((t) => t.anfrageId === a.id).sort(themaNachDatum); return th.length ? html`
+        <section class="d-karte" aria-labelledby="dn-${a.id}">
+          <h4 id="dn-${a.id}">Newsletter (${th.length})</h4>
+          <ul class="post-liste">${th.map((t) => html`
+            <li><strong>${WP.nl.name(ausgabeVon(t))}</strong> ${WP.badge(t.status || "eingereicht")}
+              ${t.kommentar ? html`<span class="klein">Marketing: ${t.kommentar}</span>` : ""}</li>`)}
+          </ul>
+        </section>` : ""; })()}
       <div class="aktionen">
         <button type="button" class="btn-sek btn-klein" data-a="vorlage" data-id="${a.id}" data-fokus="vl-${a.id}">Als Vorlage kopieren<span class="sr">: ${a.titel}</span></button>
+        ${!fb && WP.nl.kommende(S.ausgaben).length ? html`<button type="button" class="btn-sek btn-klein" data-a="nl-vorschlagen" data-id="${a.id}" data-fokus="nlv-${a.id}">${WP.symbol("send")} Für Newsletter vorschlagen<span class="sr">: ${a.titel}</span></button>` : ""}
       </div>
       </div>
     </li>`;
@@ -566,6 +645,7 @@
         <button type="button" class="btn-sek btn-klein" id="btn-nurneu" aria-pressed="${String(!!S.nurNeu)}">${S.nurNeu ? "Wieder alle anzeigen" : "Nur diese anzeigen"}</button>
         <button type="button" class="btn-sek btn-klein" id="btn-gesehen">Als gesehen markieren</button>
       </div>`) : "";
+    renderNlBanner();
   }
 
   // ---------------------------------------------------------- Formular
@@ -613,8 +693,8 @@
     $("#a-wm").innerHTML = String(html`${wm.map((w, i) => html`
       <label class="wm-kachel"><input type="checkbox" name="wm" value="${w}" id="a-wm-${i}" ${(v.werbemittel || []).includes(w) ? "checked" : ""}>
         ${WP.symbol(WP.wmSymbol(w), "sym-gross")}<span>${w}</span><span class="wm-haken" aria-hidden="true"><span class="ik ik-haken"></span></span></label>`)}`);
-    const nm = (k) => WP.app.names(k, { aktiv: true }).join(", ");
-    $("#a-wm-info").innerHTML = String(html`<span class="ik ik-info" aria-hidden="true"></span> Standardwerbung: ${nm("werbemittelMarketing")}. Gesondert abgefragt: ${nm("werbemittelGesondert")}.`);
+    const nm = (k) => WP.app.names(k, { aktiv: true }).filter((w) => w !== "Newsletter").join(", ");
+    $("#a-wm-info").innerHTML = String(html`<span class="ik ik-info" aria-hidden="true"></span> Standardwerbung: ${nm("werbemittelMarketing")}.${nm("werbemittelGesondert") ? ` Gesondert abgefragt: ${nm("werbemittelGesondert")}.` : ""} Für den Newsletter schlägst du Themen im Reiter „Newsletter“ vor – auch diese Anfrage, sobald sie gespeichert ist.`);
     const prios = WP.app.names("prioritaeten", { aktiv: true, keep: v.prioritaet });
     const prio = v.prioritaet || (prios.includes("Mittel") ? "Mittel" : prios[0]);
     $("#a-prio").innerHTML = String(html`${prios.map((p) => html`<label><input type="radio" name="a-prio" value="${p}" ${p === prio ? "checked" : ""}> ${p}</label>`)}`);
@@ -828,8 +908,12 @@
   });
 
   // ---------------------------------------------------------- Ansichten (Reiter)
-  const VIEWS = ["anfragen", "kalender"];
-  function renderView() { if (!S.sets) return; if (S.view === "kalender") renderKalender(); else render(); }
+  const VIEWS = ["anfragen", "newsletter", "kalender"];
+  function renderView() {
+    if (!S.sets) return;
+    nlNavZahl();
+    if (S.view === "kalender") renderKalender(); else if (S.view === "newsletter") renderNewsletter(); else render();
+  }
   function showView(v, focus) {
     if (!VIEWS.includes(v)) v = "anfragen";
     S.view = v;
@@ -884,7 +968,7 @@
     const posts = S.posts.filter(postFilter);
     const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
     $("#k-inhalt").innerHTML = String(ansicht === "monat"
-      ? WP.kal.monat({ y, m, posts, termine: S.termine, postKnopf, kursstarts: kursstarts() })
+      ? WP.kal.monat({ y, m, posts, termine: S.termine, postKnopf, kursstarts: kursstarts(), newsletter: S.ausgaben })
       : listeHtml(posts, y, m));
     if (fokus) { const el = document.querySelector(`[data-fokus="${CSS.escape(fokus)}"]`); if (el) el.focus(); }
   }
@@ -905,7 +989,10 @@
         <thead><tr><th scope="col">Zeitraum</th><th scope="col">Bezeichnung</th><th scope="col">Art</th></tr></thead>
         <tbody>${termine.map((t) => html`<tr><td>${WP.fmtDateWd(t.datumVon)}${t.datumBis && t.datumBis !== t.datumVon ? ` – ${WP.fmtDateWd(t.datumBis)}` : ""}</td>
           <td>${t.titel}</td><td>${t.art}</td></tr>`)}</tbody></table></div>`
-        : html`<p class="gedimmt">Keine Termine.</p>`}`;
+        : html`<p class="gedimmt">Keine Termine.</p>`}
+      ${(() => { const nls = WP.kal.monatsNewsletter(S.ausgaben, y, m); return nls.length ? html`
+      <h3 style="margin-top:1.25rem">Newsletter im ${WP.MONATE[m]} ${y} (${nls.length})</h3>
+      <ul class="post-liste">${nls.map((n) => html`<li><strong>${WP.fmtDateWd(n.datum)}</strong> <span>${n.titel || "Newsletter"}</span> ${WP.badge(n.status || "geplant")}</li>`)}</ul>` : ""; })()}`;
   }
   async function gotoMonth(y, m) {
     const d = new Date(y, m, 1);
@@ -958,6 +1045,240 @@
     const p = S.posts.find((x) => x.id === b.dataset.id); if (p) zeigePost(p);
   });
 
+  // ---------------------------------------------------------- Newsletter
+  // Das Marketing legt Versandtermine (Ausgaben) an; Fachbereiche reichen Themen ein:
+  // eine bestehende Anfrage oder eine neue Themenidee (Überschrift + Text). Jedes Thema ist eine eigene Datei –
+  // die Anfrage selbst bleibt unverändert (sonst gälte sie beim Marketing als „nach Rückmeldung geändert“).
+  const ausgabeVon = (t) => S.ausgaben.find((n) => n.id === t.ausgabeId) || null;
+  const themaAnfrage = (t) => (t.anfrageId && S.anfragen.find((a) => a.id === t.anfrageId)) || null;
+  const themaTitel = (t) => { const a = themaAnfrage(t); return a ? a.titel : t.titel || "(ohne Überschrift)"; };
+  const themaFach = (t) => { const a = themaAnfrage(t); return a ? a.fachbereich : t.fachbereich || ""; };
+  const themaNachDatum = (x, y) => ((ausgabeVon(x) || {}).datum || "").localeCompare((ausgabeVon(y) || {}).datum || "");
+  /** Eigene Themen (selbst eingereicht oder vom eigenen Fachbereich) darf man ändern, solange sie ungesichtet sind */
+  const istEigenes = (t) => t.erstelltVon === WP.user.name() || (!!WP.user.fach() && themaFach(t) === WP.user.fach());
+  const themaAenderbar = (t) => (t.status || "eingereicht") === "eingereicht" && istEigenes(t) && !t.vonMarketing;
+  /** Neu seit dem letzten Besuch: Das Marketing hat gesichtet oder verschoben */
+  const themaNeuSeit = (t) => !!S.prevVisit && t.geaendertAm > S.prevVisit && t.geaendertVon !== WP.user.name()
+    && ((t.status || "eingereicht") !== "eingereicht" || !!t.verschoben);
+  const NL_REIHE = { angenommen: 0, eingereicht: 1, abgelehnt: 2 };
+  const themaSort = (x, y) => ((NL_REIHE[x.status || "eingereicht"] ?? 9) - (NL_REIHE[y.status || "eingereicht"] ?? 9)) || (x.erstelltAm || "").localeCompare(y.erstelltAm || "");
+
+  function nlNavZahl() {
+    const n = S.themen.filter((t) => istEigenes(t) && themaNeuSeit(t)).length, z = $("#nav-newsletter");
+    z.hidden = !n; z.textContent = n; z.setAttribute("aria-label", `${n} ${n === 1 ? "Rückmeldung" : "Rückmeldungen"} zu deinen Newsletter-Themen`);
+  }
+  /** Hinweis über der Anfragenliste: immer der nächste Newsletter, hervorgehoben ab dem Vorlauf („jetzt Themen einreichen“) */
+  function renderNlBanner() {
+    const n = WP.nl.kommende(S.ausgaben)[0], el = $("#nl-banner");
+    el.hidden = !n;
+    if (!n) { el.innerHTML = ""; return; }
+    const vorb = WP.nl.inVorbereitung(n, WP.app.sd), th = S.themen.filter((t) => t.ausgabeId === n.id);
+    const fach = WP.user.fach(), eigene = fach ? th.filter((t) => themaFach(t) === fach).length : 0;
+    const neu = S.themen.filter((t) => istEigenes(t) && themaNeuSeit(t)).length;
+    el.innerHTML = String(html`<div class="nl-hinweis ${vorb ? "" : "ruhig"}">${WP.symbol("send")}
+      <p><strong>${vorb ? "Newsletter in Vorbereitung" : "Nächster Newsletter"}:</strong> ${WP.fmtDateWd(n.datum)} (${WP.tageText(WP.tageBis(n.datum))})${n.titel ? ` – ${n.titel}` : ""}
+        <span class="gedimmt"> · ${th.length} ${th.length === 1 ? "Thema" : "Themen"} eingereicht${fach ? `, ${eigene} aus ${fach}` : ""}${vorb ? " – jetzt Themen vorschlagen" : ""}</span>
+        ${neu ? html` · <strong>${neu} ${neu === 1 ? "neue Rückmeldung" : "neue Rückmeldungen"} zu deinen Themen</strong>` : ""}</p>
+      <button type="button" class="btn-sek btn-klein" data-nlb="einreichen" data-id="${n.id}">Thema einreichen<span class="sr"> für ${WP.nl.name(n)}</span></button>
+      <button type="button" class="btn-text" data-nlb="ansehen">Zum Newsletter <span class="ik ik-chevron-rechts" aria-hidden="true"></span></button>
+    </div>`);
+  }
+  $("#nl-banner").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-nlb]"); if (!b) return;
+    if (b.dataset.nlb === "einreichen") openNlThema(null, { ausgabeId: b.dataset.id });
+    else navigiere("newsletter");
+  });
+
+  function buildNlFilter() {
+    const sel = $("#nl-fach"), keep = S.nlFachInit ? sel.value : "";
+    sel.innerHTML = String(html`<option value="">allen Fachbereichen</option>${WP.app.names("fachbereiche").map((f) => html`<option>${f}</option>`)}`);
+    sel.value = [...sel.options].some((o) => o.value === keep) ? keep : "";
+    S.nlFachInit = true;
+  }
+  $("#nl-filter").addEventListener("change", renderNewsletter);
+
+  function renderNewsletter() {
+    const f = $("#nl-fach").value, passt = (t) => !f || themaFach(t) === f;
+    const kommende = WP.nl.kommende(S.ausgaben), kIds = new Set(kommende.map((n) => n.id));
+    const rest = S.ausgaben.filter((n) => !kIds.has(n.id)).sort((x, y) => y.datum.localeCompare(x.datum));
+    const ohne = S.themen.filter((t) => { const n = ausgabeVon(t); return (!n || n.status === "entfällt") && t.status !== "abgelehnt" && passt(t); });
+    const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fokus : null;
+    $("#nl-liste").innerHTML = String(html`
+      ${ohne.length ? html`<section class="warn-box" aria-labelledby="nl-ohne-h">
+        <h3 id="nl-ohne-h"><span class="ik ik-warnung" aria-hidden="true"></span> Termin entfallen (${ohne.length} ${ohne.length === 1 ? "Thema" : "Themen"})</h3>
+        <p>Der Newsletter-Termin dieser Themen wurde abgesagt. Das Marketing ordnet sie einem anderen Newsletter zu – ungesichtete eigene Themen kannst du auch selbst über „Ändern“ umhängen.</p>
+        <ul class="nl-themen">${ohne.map(nlThemaZeile)}</ul></section>` : ""}
+      ${kommende.length ? html`<div class="nl-ausgaben">${kommende.map((n) => nlKarte(n, passt, true))}</div>`
+        : WP.leer({ symbol: "send", titel: "Zurzeit ist kein Newsletter geplant.", text: "Sobald das Marketing einen Versandtermin anlegt, kannst du hier Themen einreichen." })}
+      ${rest.length ? html`<details class="begonnen">
+        <summary>Vergangene und entfallene Newsletter <span class="st-zahl">${rest.length}</span></summary>
+        <div class="nl-ausgaben">${rest.map((n) => nlKarte(n, passt, false))}</div>
+      </details>` : ""}`);
+    $("#nl-neu").disabled = !kommende.length;
+    if (fokus) { const el = document.querySelector(`[data-fokus="${CSS.escape(fokus)}"]`); if (el) el.focus(); }
+  }
+  function nlKarte(n, passt, offen) {
+    const alle = S.themen.filter((t) => t.ausgabeId === n.id), th = alle.filter(passt).sort(themaSort), st = n.status || "geplant";
+    const vorb = offen && WP.nl.inVorbereitung(n, WP.app.sd);
+    return html`<article class="karte nl-ausgabe st-aus-${WP.slug(st)} ${vorb ? "vorbereiten" : ""}" aria-labelledby="nlh-${n.id}">
+      <div class="karte-kopf">
+        <h3 id="nlh-${n.id}" tabindex="-1">Newsletter ${WP.fmtDateLong(n.datum)}${n.titel ? html` <small>– ${n.titel}</small>` : ""}</h3>
+        ${WP.badge(st)}
+        ${vorb ? html`<span class="marke marke-neu">${WP.symbol("send")} in Vorbereitung</span>` : ""}
+      </div>
+      <div class="nl-kopf-info">
+        ${offen ? html`<span>Versand ${WP.tageText(WP.tageBis(n.datum))}</span>` : ""}
+        <span>${alle.length} ${alle.length === 1 ? "Thema" : "Themen"}${th.length !== alle.length ? ` (${th.length} angezeigt)` : ""}</span>
+      </div>
+      ${th.length ? html`<ul class="nl-themen" aria-label="Themen für ${WP.nl.name(n)}">${th.map(nlThemaZeile)}</ul>`
+        : html`<p class="nl-leer">${alle.length ? "Keine Themen aus diesem Fachbereich." : "Noch keine Themen eingereicht."}</p>`}
+      ${offen ? html`<div class="aktionen">
+        <button type="button" class="btn-sek btn-klein" data-nl="neu" data-id="${n.id}" data-fokus="nln-${n.id}"><span class="ik ik-plus" aria-hidden="true"></span> Thema einreichen<span class="sr"> für ${WP.nl.name(n)}</span></button>
+      </div>` : ""}
+    </article>`;
+  }
+  function nlThemaZeile(t) {
+    const a = themaAnfrage(t), st = t.status || "eingereicht", fach = themaFach(t), neu = themaNeuSeit(t) && istEigenes(t);
+    const meta = [
+      fach,
+      a ? `Kursbeginn: ${terminText(a)}` : "",
+      `eingereicht von ${t.erstelltVon || "?"}, ${WP.fmtTs(t.erstelltAm)}`,
+      t.verschoben && t.verschoben.vonDatum ? `vom Marketing verschoben (vorher ${WP.fmtDate(t.verschoben.vonDatum)})` : "",
+    ].filter(Boolean).join(" · ");
+    return html`<li class="nl-thema st-th-${WP.slug(st)} ${fach ? `fb-${WP.app.farbe(fach)}` : ""} ${neu ? "hervor" : ""}">
+      <div>
+        <span class="nl-art">${t.art === "anfrage" ? "Anfrage" : t.vonMarketing ? "Thema des Marketings" : "Themenidee"}</span>
+        <p class="nl-thema-titel">${a ? html`<button type="button" class="titel-knopf" data-nl="anfrage" data-id="${a.id}" data-fokus="nla-${t.id}">${themaTitel(t)}</button>` : themaTitel(t)}</p>
+        ${t.text ? html`<p class="nl-thema-text">${t.text}</p>` : ""}
+        <div class="nl-thema-meta">${meta}</div>
+        ${t.kommentar ? html`<p class="nl-thema-kommentar"><strong>Marketing:</strong> ${t.kommentar}</p>` : ""}
+      </div>
+      <div class="nl-thema-rechts">
+        ${st === "eingereicht" ? html`<span class="badge st-eingereicht">${WP.statusIk("eingereicht", "badge-icon")} noch nicht gesichtet</span>` : WP.badge(st)}
+        ${neu ? html`<span class="marke marke-neu"><span class="ik ik-stern" aria-hidden="true"></span> Neu<span class="sr"> seit deinem letzten Besuch</span></span>` : ""}
+        ${themaAenderbar(t) ? html`<button type="button" class="btn-text" data-nl="bearbeiten" data-id="${t.id}" data-fokus="nlb-${t.id}">Ändern<span class="sr">: ${themaTitel(t)}</span></button>` : ""}
+      </div></li>`;
+  }
+  $("#nl-neu").addEventListener("click", () => openNlThema(null, {}));
+  $("#nl-liste").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-nl]"); if (!b) return;
+    const w = b.dataset.nl, id = b.dataset.id;
+    if (w === "neu") openNlThema(null, { ausgabeId: id });
+    if (w === "bearbeiten") { const t = S.themen.find((x) => x.id === id); if (t) openNlThema(t); }
+    if (w === "anfrage") { const a = S.anfragen.find((x) => x.id === id); if (a) zeigeAnfrage(a); }
+  });
+
+  /* ---------- Dialog: Thema einreichen / ändern ---------- */
+  const ntDlg = $("#dlg-nlthema"), ntForm = $("#f-nlthema");
+  /** t: eigenes, ungesichtetes Thema zum Ändern – oder null (neu, optional mit vorgewählter Ausgabe/Anfrage) */
+  function openNlThema(t, vor) {
+    const kommende = WP.nl.kommende(S.ausgaben);
+    if (!t && !kommende.length) { WP.ui.message({ type: "info", text: "Zurzeit ist kein Newsletter geplant. Sobald das Marketing einen Termin anlegt, kannst du Themen einreichen." }); return; }
+    S.ntCtx = { base: t || null };
+    const v = t || {
+      ausgabeId: (vor && vor.ausgabeId) || kommende[0].id,
+      art: vor && vor.anfrageId ? "anfrage" : "idee", anfrageId: vor && vor.anfrageId, fachbereich: WP.user.fach(),
+    };
+    fillNlThema(v);
+    WP.ui.open(ntDlg, $("#nt-ausgabe"));
+  }
+  function fillNlThema(v) {
+    const base = S.ntCtx.base;
+    WP.form.clear(ntForm);
+    $("#nt-h").textContent = base ? "Thema ändern" : "Thema für den Newsletter einreichen";
+    $("#nt-submit").textContent = base ? "Änderungen speichern" : "Einreichen";
+    $("#nt-zurueck").hidden = !base;
+    $("#nt-info").innerHTML = base ? String(html`<div class="info-box"><p>Eingereicht von ${base.erstelltVon}, ${WP.fmtTs(base.erstelltAm)}. Das Marketing hat das Thema noch nicht gesichtet – du kannst es ändern oder zurückziehen.</p></div>`) : "";
+    const kommende = WP.nl.kommende(S.ausgaben);
+    $("#nt-ausgabe").innerHTML = String(html`${!kommende.some((n) => n.id === v.ausgabeId) ? html`<option value="">– bitte einen Newsletter wählen –</option>` : ""}
+      ${kommende.map((n) => html`<option value="${n.id}" ${n.id === v.ausgabeId ? "selected" : ""}>${WP.nl.name(n)} (${WP.tageText(WP.tageBis(n.datum))})</option>`)}`);
+    $("#nt-art-fs").hidden = !!base; // Art ist nach dem Einreichen fest
+    ntForm.querySelector(`input[name="nt-art"][value="${v.art === "anfrage" ? "anfrage" : "idee"}"]`).checked = true;
+    $("#nt-titel").value = v.art === "anfrage" ? "" : v.titel || "";
+    $("#nt-fach").innerHTML = String(html`<option value="">Bitte wählen</option>${WP.app.names("fachbereiche", { aktiv: true, keep: v.fachbereich }).map((f) => html`<option>${f}</option>`)}`);
+    $("#nt-fach").value = v.fachbereich || WP.user.fach() || "";
+    $("#nt-text").value = v.text || "";
+    $("#nt-meta").textContent = base && base.version > 1 ? `Zuletzt geändert von ${base.geaendertVon}, ${WP.fmtTs(base.geaendertAm)}` : "";
+    ntAnfragenListe(v.anfrageId);
+    ntArtFelder();
+  }
+  /** Auswahl der Anfragen: eigener Fachbereich zuerst; gestoppte und bereits in diesem Newsletter enthaltene fehlen */
+  function ntAnfragenListe(keep) {
+    const aid = $("#nt-ausgabe").value, base = S.ntCtx.base, fach = WP.user.fach();
+    const schonDrin = new Set(S.themen.filter((t) => t.ausgabeId === aid && t.anfrageId && (!base || t.id !== base.id)).map((t) => t.anfrageId));
+    const wahl = S.anfragen.filter((a) => (!WP.fbStatus(a) && !schonDrin.has(a.id)) || a.id === keep)
+      .sort((x, y) => (x.kursbeginnVon || "9999").localeCompare(y.kursbeginnVon || "9999") || (x.titel || "").localeCompare(y.titel || ""));
+    const label = (a) => `${a.titel} (${[a.fachbereich, a.kursbeginnVon ? WP.fmtDate(a.kursbeginnVon) : ""].filter(Boolean).join(", ")})`;
+    const opt = (a) => html`<option value="${a.id}" ${a.id === keep ? "selected" : ""}>${label(a)}${schonDrin.has(a.id) ? " – schon in diesem Newsletter" : ""}</option>`;
+    const eigene = fach ? wahl.filter((a) => a.fachbereich === fach) : [], andere = fach ? wahl.filter((a) => a.fachbereich !== fach) : wahl;
+    const fehlt = keep && !S.anfragen.some((a) => a.id === keep) && base ? html`<option value="${keep}" selected>${base.titel || "Anfrage"} (nicht geladenes Semester)</option>` : "";
+    $("#nt-anfrage").innerHTML = String(html`<option value="">Bitte wählen</option>${fehlt}
+      ${eigene.length ? html`<optgroup label="${fach}">${eigene.map(opt)}</optgroup>` : ""}
+      ${andere.length ? (fach ? html`<optgroup label="Andere Fachbereiche">${andere.map(opt)}</optgroup>` : andere.map(opt)) : ""}`);
+  }
+  function ntArtFelder() {
+    const anfrage = (ntForm.querySelector('input[name="nt-art"]:checked') || {}).value === "anfrage";
+    $("#nt-anfrage-feld").hidden = !anfrage;
+    $("#nt-idee-felder").hidden = anfrage;
+    $("#nt-text-label").innerHTML = anfrage ? String(html`Hinweis ans Marketing <span class="pflicht">(optional)</span>`) : "Text";
+    $("#nt-text-hilfe").textContent = anfrage
+      ? "Was soll im Newsletter hervorgehoben werden? Kurstext, Termin und Bild nimmt das Marketing aus der Anfrage."
+      : "Kurzer Text für den Newsletter – das Marketing sichtet und überarbeitet ihn bei Bedarf.";
+  }
+  ntForm.addEventListener("change", (e) => {
+    if (e.target.name === "nt-art") ntArtFelder();
+    if (e.target.id === "nt-ausgabe") ntAnfragenListe($("#nt-anfrage").value);
+  });
+  ntDlg.addEventListener("click", (e) => { if (e.target.closest("[data-schliessen]")) ntDlg.close(); });
+  ntForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(ntForm);
+    const base = S.ntCtx.base, art = base ? base.art : (ntForm.querySelector('input[name="nt-art"]:checked') || {}).value;
+    const ziel = S.ausgaben.find((n) => n.id === $("#nt-ausgabe").value) || null;
+    const d = { ausgabeId: ziel ? ziel.id : "", art, text: $("#nt-text").value.trim() }, errs = [];
+    if (!ziel) errs.push({ el: $("#nt-ausgabe"), msg: "Bitte wähle den Newsletter, in dem das Thema erscheinen soll." });
+    if (art === "anfrage") {
+      const aid = $("#nt-anfrage").value, a = S.anfragen.find((x) => x.id === aid);
+      if (!aid) errs.push({ el: $("#nt-anfrage"), msg: "Bitte wähle die Anfrage, die in den Newsletter soll." });
+      else if (ziel && S.themen.some((t) => t.ausgabeId === ziel.id && t.anfrageId === aid && (!base || t.id !== base.id)))
+        errs.push({ el: $("#nt-anfrage"), msg: "Diese Anfrage ist schon für diesen Newsletter vorgeschlagen." });
+      // Titel, Fachbereich und Semester merken: für die Anzeige, falls das Semester der Anfrage später nicht geladen ist
+      Object.assign(d, { anfrageId: aid }, a ? { titel: a.titel, fachbereich: a.fachbereich, semester: a.semester } : {});
+    } else {
+      Object.assign(d, { titel: $("#nt-titel").value.trim(), fachbereich: $("#nt-fach").value });
+      if (!d.titel) errs.push({ el: $("#nt-titel"), msg: "Bitte gib eine Überschrift ein." });
+      if (!d.fachbereich) errs.push({ el: $("#nt-fach"), msg: "Bitte wähle den Fachbereich." });
+      if (!d.text) errs.push({ el: $("#nt-text"), msg: "Bitte schreib einen kurzen Text zur Themenidee." });
+    }
+    if (errs.length) { WP.form.show(ntForm, errs); return; }
+    const id = base ? base.id : WP.uid();
+    if (!base) Object.assign(d, { id, status: "eingereicht" });
+    try {
+      const saved = await WP.data.save({ path: WP.nl.pfadThema(base || { id }, ziel), data: d, base });
+      const i = S.themen.findIndex((x) => x.id === saved.id);
+      if (i >= 0) S.themen[i] = saved; else S.themen.push(saved);
+      ntDlg.close();
+      WP.ui.success(base ? `„${themaTitel(saved)}“ wurde geändert.` : `„${themaTitel(saved)}“ ist für ${WP.nl.name(ziel)} eingereicht. Das Marketing sichtet es und du siehst hier das Ergebnis.`);
+      renderView();
+    } catch (err) {
+      if (!(err instanceof WP.ConflictError)) { WP.ui.error("Das Thema konnte nicht gespeichert werden.", err); return; }
+      const res = await WP.ui.conflict({ err, mine: Object.assign({}, base, d), fields: [["ausgabeId", "Newsletter"], ["titel", "Überschrift"], ["text", "Text"], ["status", "Sichtung"]] });
+      if (res === "reload") { ntDlg.close(); await WP.app.refresh(); }
+    }
+  });
+  $("#nt-zurueck").addEventListener("click", async () => {
+    const t = S.ntCtx && S.ntCtx.base; if (!t) return;
+    if (!(await WP.ui.confirm({ title: "Thema zurückziehen?", text: `„${themaTitel(t)}“ wird aus ${WP.nl.name(ausgabeVon(t))} entfernt.`, ok: "Zurückziehen", danger: true }))) return;
+    try {
+      const saved = await WP.data.softDelete(t);
+      S.themen = S.themen.filter((x) => x.id !== saved.id);
+      ntDlg.close(); WP.ui.success(`„${themaTitel(t)}“ wurde zurückgezogen.`); renderView(); $("#h-newsletter").focus();
+    } catch (err) {
+      if (err instanceof WP.ConflictError) { WP.ui.message({ type: "warn", text: "Das Marketing hat das Thema inzwischen bearbeitet – zurückziehen geht nicht mehr. Die Ansicht wird aktualisiert." }); ntDlg.close(); await WP.app.refresh(); }
+      else WP.ui.error("Das Thema konnte nicht zurückgezogen werden.", err);
+    }
+  });
+
   // ---------------------------------------------------------- Ereignisse
   $("#btn-neu").addEventListener("click", () => openForm(null));
   dlg.addEventListener("click", (e) => { if (e.target.closest("[data-schliessen]")) dlg.close(); });
@@ -983,6 +1304,7 @@
     }
     if (b.dataset.a === "edit") openForm(a);
     if (b.dataset.a === "vorlage") openForm(a, "vorlage");
+    if (b.dataset.a === "nl-vorschlagen") openNlThema(null, { anfrageId: a.id });
   });
   // Nur ein Klick auf die Überschrift merkt sich auf/zu (Enter/Leertaste lösen ebenfalls „click“ aus).
   // Automatisches Öffnen für eine gesuchte Anfrage zählt nicht – danach startet der Bereich wieder zugeklappt.
