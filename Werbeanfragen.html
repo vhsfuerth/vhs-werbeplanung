@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1.1">
+<meta name="version" content="1.1.2">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – Fachbereiche | vhs Fürth</title>
@@ -267,7 +267,7 @@
         </div>
         <div class="feld">
           <label for="a-kursnr">Kursnummer(n) <span class="pflicht">(optional)</span></label>
-          <span class="hilfe" id="a-kursnr-hilfe">Mehrere mit Komma oder Schrägstrich trennen, z. B. 271-10017, 10018</span>
+          <span class="hilfe" id="a-kursnr-hilfe">Kursnummer <strong>mit</strong> Semesterkennung angeben, z. B. 271-41234. Mehrere mit Komma oder Schrägstrich trennen, z. B. 271-10017, 10018</span>
           <input type="text" id="a-kursnr" aria-describedby="a-kursnr-hilfe" autocomplete="off">
         </div>
         <p class="f-sem-zeile">
@@ -767,11 +767,19 @@
     };
   }
 
-  function validate(d) {
+  /** base: gespeicherte Anfrage beim Bearbeiten (sonst null) */
+  function validate(d, base) {
     const errs = [];
     if (!d.titel) errs.push({ el: $("#a-titel"), msg: "Bitte gib einen Titel ein." });
     if (!d.semester) { setSemFeld(true); errs.push({ el: $("#a-sem"), msg: "Bitte wähle ein Semester." }); }
     if (!d.fachbereich) errs.push({ el: $("#a-fach"), msg: "Bitte wähle einen Fachbereich." });
+    // Format XXX-XXXXX: Semesterkennung (Jahr zweistellig + 1 oder 2, z. B. 271) und fünfstellige Nummer.
+    // Folgenummern ohne Kennung („271-10017, 10018“) hat parseKursnummern schon ergänzt – übrig bleiben z. B. „41234“
+    // ohne Kennung davor oder Tippfehler. Nur prüfen, wenn das Feld geändert wurde: Ältere Anfragen mit Nummern im
+    // alten Format sollen sich weiter bearbeiten lassen (z. B. nur den Titel korrigieren).
+    const geaendert = !base || (base.kursnummern || []).join(",") !== d.kursnummern.join(",");
+    const falsch = geaendert ? d.kursnummern.filter((n) => !/^\d{2}[12]-\d{5}$/.test(n)) : [];
+    if (falsch.length) errs.push({ el: $("#a-kursnr"), msg: `Bitte gib die Kursnummer mit Semesterkennung an, z. B. 271-41234 statt 41234. Nicht im Format XXX-XXXXX: ${falsch.join(", ")}` });
     if (d.kursbeginnBis && d.kursbeginnVon && d.kursbeginnBis < d.kursbeginnVon) errs.push({ el: $("#a-bis"), msg: "Das Ende des Zeitraums liegt vor dem Beginn. Bitte prüfe die Daten." });
     return errs;
   }
@@ -788,9 +796,9 @@
     e.preventDefault();
     WP.form.clear(form);
     const d = collect();
-    const errs = validate(d);
-    if (errs.length) { WP.form.show(form, errs); return; }
     const base = S.edit.base;
+    const errs = validate(d, base);
+    if (errs.length) { WP.form.show(form, errs); return; }
     // Ohne inhaltliche Änderung nicht speichern – sonst würde das Marketing grundlos „geändert“ sehen
     if (base && !WP.diffFields(base, d, WP.ANFRAGE_FELDER.filter(([k]) => k !== "fbStatus")).length) {
       dlg.close();
@@ -1255,7 +1263,17 @@
     if (errs.length) { WP.form.show(ntForm, errs); return; }
     const id = base ? base.id : WP.uid();
     if (!base) Object.assign(d, { id, status: "eingereicht" });
+    if (base && base.ausgabeId !== d.ausgabeId) d.verschoben = null; // „vom Marketing verschoben“ stimmt dann nicht mehr
     try {
+      // 5: Termin vor dem Speichern frisch lesen – hat das Marketing ihn inzwischen verlegt, käme das Thema sonst
+      // in den Ordner des alten Jahres
+      const frisch = await WP.fs.tryReadJSON(ziel._path);
+      if (!frisch || frisch.data.geloescht || frisch.data.datum !== ziel.datum || (frisch.data.status || "geplant") !== "geplant") {
+        WP.ui.message({ type: "info", text: "Der Newsletter-Termin wurde inzwischen vom Marketing geändert. Die Ansicht wird aktualisiert – bitte wähle den Newsletter noch einmal und reiche dann ein." });
+        await WP.app.refresh();
+        if (base) S.ntCtx.base = S.themen.find((x) => x.id === base.id) || base; // frisch geladene Fassung, sonst Konflikt beim nächsten Speichern
+        fillNlThema(Object.assign({}, S.ntCtx.base || {}, d)); return;
+      }
       const saved = await WP.data.save({ path: WP.nl.pfadThema(base || { id }, ziel), data: d, base });
       const i = S.themen.findIndex((x) => x.id === saved.id);
       if (i >= 0) S.themen[i] = saved; else S.themen.push(saved);
@@ -1276,7 +1294,14 @@
       S.themen = S.themen.filter((x) => x.id !== saved.id);
       ntDlg.close(); WP.ui.success(`„${themaTitel(t)}“ wurde zurückgezogen.`); renderView(); $("#h-newsletter").focus();
     } catch (err) {
-      if (err instanceof WP.ConflictError) { WP.ui.message({ type: "warn", text: "Das Marketing hat das Thema inzwischen bearbeitet – zurückziehen geht nicht mehr. Die Ansicht wird aktualisiert." }); ntDlg.close(); await WP.app.refresh(); }
+      if (err instanceof WP.ConflictError) {
+        // Ohne aktuelle Datei am alten Ort wurde das Thema meist nur verschoben (Newsletter in ein anderes Jahr verlegt)
+        const gesichtet = err.current && (err.current.status || "eingereicht") !== "eingereicht";
+        WP.ui.message({ type: gesichtet ? "warn" : "info", text: gesichtet
+          ? "Das Marketing hat das Thema inzwischen gesichtet – zurückziehen geht nicht mehr. Die Ansicht wird aktualisiert."
+          : "Das Thema wurde inzwischen verschoben oder geändert. Die Ansicht wird aktualisiert – bitte prüfe es und ziehe es bei Bedarf noch einmal zurück." });
+        ntDlg.close(); await WP.app.refresh();
+      }
       else WP.ui.error("Das Thema konnte nicht zurückgezogen werden.", err);
     }
   });

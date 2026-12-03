@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.1.1 |
+| **Version** | 1.1.2 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -61,7 +61,7 @@ Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach 
 ## 3. Bedienung für Fachbereiche (Werbeanfragen.html)
 
 - **Neue Anfrage:** Knopf „Neue Anfrage“. Das Formular führt in vier Schritten durch die Angaben: *Was – Wann – Welche Werbung – Text und Bild*. Pflicht sind nur Titel und Fachbereich (ist vorausgewählt). Werbemittel sind optional – ohne Auswahl erstellt das Marketing die Standardwerbung. Nach dem Absenden sagt eine Meldung, wie es weitergeht, und die neue Anfrage leuchtet in der Liste kurz hellblau auf.
-  - **Kursnummern:** mehrere mit Komma oder Schrägstrich trennen. `271-10019/10025` wird zu `271-10019, 271-10025`.
+  - **Kursnummern:** immer **mit Semesterkennung** im Format `XXX-XXXXX`, z. B. `271-41234` (nicht nur `41234`; die Kennung endet auf 1 oder 2) – sonst weist das Formular beim Absenden darauf hin. Geprüft wird nur, wenn das Feld neu ausgefüllt oder geändert wird; ältere Anfragen lassen sich weiter bearbeiten. Mehrere mit Komma oder Schrägstrich trennen; weitere Nummern dürfen ohne Kennung folgen: `271-10019/10025` wird zu `271-10019, 271-10025`.
   - **Semester** wird aus der ersten Kursnummer übernommen und unter der Kursnummer angezeigt. Über „ändern“ lässt es sich anders wählen.
   - **Termin:** „Einzeltermin“, „Zeitraum“ (von–bis, z. B. „zwischen 19.01. und 15.02.“) oder „Ohne festes Datum“ (Freitext wie „ganzes Semester“).
   - **Werbemittel** wählst du per Klick auf die Kacheln (mehrere möglich), die **Priorität** über die drei Knöpfe.

@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – Werbeplanung: gemeinsamer Kern für beide Anwendungen
    Autor:   Tobias Götz
-   Version: 1.1.1
+   Version: 1.1.2
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "vhs Werbeplanung", version: "1.1.1",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "vhs Werbeplanung", version: "1.1.2",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -266,7 +266,7 @@
   WP.parseKursnummern = function (text) {
     const out = []; let prefix = "";
     for (let t of String(text || "").split(/[,;\n\/]+/)) {
-      t = t.trim(); if (!t) continue;
+      t = t.trim().replace(/^(\d{3})\s*-\s*/, "$1-"); if (!t) continue; // „271 - 41234“ → „271-41234“
       const m = /^(\d{3})-/.exec(t);
       if (m) prefix = m[1];
       else if (prefix && /^\d{5}$/.test(t)) t = `${prefix}-${t}`;

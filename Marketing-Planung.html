@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – Werbeplanung · Autor: Tobias Götz · Version 1.1.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.1.1">
+<meta name="version" content="1.1.2">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – Marketing | vhs Fürth</title>
@@ -1669,7 +1669,7 @@
     if (offen) $("#e-prio").focus();
   });
   $("#e-tabelle").addEventListener("click", (e) => {
-    // Zurück auf die Startwerte (Status „Offen“, aktuelles Semester) – nicht auf „Alle“, sonst merkt sich das Tool „Alle“
+    // Zurück auf die Startwerte (Status „Offen“, alle Semester) – Status bewusst nicht „Alle“, sonst merkt sich das Tool diese Auswahl
     if (e.target.closest("[data-leer-filter]")) { gehZuEingang({ status: "_offen" }); merkeFilter(); $("#h-eingang").focus(); return; }
     const s = e.target.closest("[data-sort]");
     if (s) { const k = s.dataset.sort; S.sort = { key: k, dir: S.sort.key === k ? -S.sort.dir : 1 }; renderEingang(); return; }
@@ -2872,7 +2872,9 @@
     }
     if (t.dataset.a === "vorlauf") {
       const x = d[t.dataset.key][i], roh = t.value.trim(), v = parseInt(roh, 10);
-      if (roh === "") { x.vorlauf = null; setDirty(true); }
+      // Chrome meldet unlesbare Eingaben („21-“, „14,“) als leeren Wert – das ist kein bewusstes „kein Hinweis“
+      if (t.validity && t.validity.badInput) { WP.ui.message({ type: "warn", text: `„${x.name}“: Bitte gib eine ganze Zahl zwischen 0 und 365 ein – oder lass das Feld leer (kein Hinweis).` }); t.value = WP.wmVorlaufVon(x) ?? ""; }
+      else if (roh === "") { x.vorlauf = null; setDirty(true); }
       else if (v >= 0 && v <= 365 && String(v) === roh) { x.vorlauf = v; setDirty(true); }
       else { WP.ui.message({ type: "warn", text: `Bitte gib für „${x.name}“ eine ganze Zahl zwischen 0 und 365 ein – oder lass das Feld leer (kein Hinweis).` }); t.value = WP.wmVorlaufVon(x) ?? ""; }
     }
