@@ -1309,4 +1309,4 @@ button.k-newsletter:hover { background: var(--t-gruen-hell); }
 
 /* Werbemittel-Zähler im Werbeanfragen-Modul (Version 1.2.1): unauffällig neben „Stand“, mit Trennpunkt */
 .info-wm-zahl { color: var(--text-2); white-space: nowrap; }
-.info-wm-zahl::after { content: "·"; margin-left: .6rem; color: var(--text-2); }
+.info-wm-zahl::after { content: "·"; content: "·" / ""; margin-left: .6rem; color: var(--text-2); }

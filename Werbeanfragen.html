@@ -379,18 +379,15 @@
   };
 
   // ---------------------------------------------------------- Daten
-  async function load() {
+  async function load(auto) {
     const sets = await WP.app.startSets([...S.extraSems], [...S.extraYears]);
     S.sets = sets;
-    // Für den Werbemittel-Zähler: Rückmeldungen aller Semester, die ins laufende Jahr reichen (auch ältere als die geladenen)
+    // Werbemittel-Zähler: Rückmeldungen älterer Semester nur beim Start, bei „Aktualisieren“ und zum Jahreswechsel lesen –
+    // nicht im automatischen 2-Minuten-Takt (dort ändert sich fast nie etwas)
     const jahr = WP.year(WP.today());
-    let rueckSemesters = [];
-    try {
-      rueckSemesters = (await WP.fs.listDirs("rueckmeldungen")).filter((s) => WP.sem.valid(s) && !sets.sems.includes(s)
-        && WP.sem.range(WP.app.sd, s).ende >= `${jahr}-01-01`);
-    } catch (e) { /* noch keine Rückmeldungen */ }
-    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, newsletterYears: sets.newsletterYears, rueckSemesters, onProgress: WP.ui.progress });
-    zeigeWmZahl(WP.werbemittelImJahr(jahr, b.rueckmeldungen, b.rueckZaehler), jahr);
+    if (!auto || !S.wmAlt || S.wmAlt.jahr !== jahr) S.wmAlt = { jahr, liste: await ladeWmAeltere(jahr, sets.sems) };
+    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, newsletterYears: sets.newsletterYears, onProgress: WP.ui.progress });
+    zeigeWmZahl(WP.werbemittelImJahr(jahr, b.rueckmeldungen, S.wmAlt.liste), jahr);
     S.posts = b.posts.filter((p) => !p.geloescht);
     S.ausgaben = b.newsletter.filter((n) => !n.geloescht);
     S.themen = b.nlthemen.filter((t) => !t.geloescht);
@@ -410,6 +407,17 @@
     buildKalFilter();
     buildNlFilter();
     renderView();
+  }
+
+  /** Rückmeldungen der Semester, die ins Jahr `jahr` reichen, aber nicht ohnehin geladen sind – nur für den Zähler.
+      Lesefehler werden bewusst nicht gemeldet: Der Zähler ist eine grobe Info, die Fachbereiche sollen dafür keine Warnung sehen. */
+  async function ladeWmAeltere(jahr, geladen) {
+    try {
+      const rueckSemesters = (await WP.fs.listDirs("rueckmeldungen")).filter((s) => WP.sem.valid(s) && !geladen.includes(s)
+        && WP.sem.range(WP.app.sd, s).ende >= `${jahr}-01-01`);
+      if (!rueckSemesters.length) return [];
+      return (await WP.data.loadBundle({ rueckSemesters })).rueckZaehler;
+    } catch (e) { return []; } // noch keine Rückmeldungen
   }
 
   /** Kleiner Zähler oben rechts neben „Stand“: im laufenden Jahr vom Marketing erstellte (abgehakte) Werbemittel */
