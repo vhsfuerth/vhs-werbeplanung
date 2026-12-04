@@ -1148,7 +1148,7 @@ details.begonnen > summary:hover { background: var(--vhs-blau-10); }
 /* Viele Reiter (Marketing-Planung): damit die Kopfleiste einzeilig bleibt, werden Tool-Name und „Stand“ bei
    schmaleren Fenstern nur optisch ausgeblendet – für Screenreader bleiben sie erhalten. */
 @media (max-width: 1480px) { .kopf:has(.hauptnav li:nth-child(5)) .kopf-titel-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-@media (max-width: 1320px) { #info-stand { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 1320px) { #info-stand, #info-wm-zahl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media (max-width: 1600px) { .kopf:has(.hauptnav li:nth-child(5)) #info-stand { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
 /* =====================================================================
@@ -1306,3 +1306,7 @@ button.k-newsletter:hover { background: var(--t-gruen-hell); }
 /* Startseite: dunkelblaue Fläche – Produktname in vhs-Gelb, Modulzeile hell */
 .start .start-modul { color: rgba(255, 255, 255, .88); }
 .start .produkt { color: var(--vhs-gelb); }
+
+/* Werbemittel-Zähler im Werbeanfragen-Modul (Version 1.2.1): unauffällig neben „Stand“, mit Trennpunkt */
+.info-wm-zahl { color: var(--text-2); white-space: nowrap; }
+.info-wm-zahl::after { content: "·"; margin-left: .6rem; color: var(--text-2); }

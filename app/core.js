@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – AdPlanner: gemeinsamer Kern für beide Module (Werbeplanung und Werbeanfragen)
    Autor:   Tobias Götz
-   Version: 1.2
+   Version: 1.2.1
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.1",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -75,6 +75,22 @@
       · <a href="Kurzanleitung.html" target="_blank" rel="noopener">Kurzanleitung<span class="sr"> (öffnet in neuem Fenster)</span></a>
       · <a href="${`mailto:${m.supportMail}?subject=${betreff}&body=${text}`}">Problem melden</a>`);
   });
+
+  /** Werbemittel, die das Marketing im Kalenderjahr `jahr` abgehakt hat (Datum des Häkchens, lokale Zeit).
+      rueckListen: beliebig viele Listen von Rückmeldungen; doppelte (gleiche id) zählen einmal. */
+  WP.werbemittelImJahr = (jahr, ...rueckListen) => {
+    const gesehen = new Set();
+    let n = 0;
+    for (const r of rueckListen.flat()) {
+      if (!r || r.geloescht || gesehen.has(r.id)) continue;
+      gesehen.add(r.id);
+      for (const x of Object.values(r.erledigt || {})) {
+        const d = x && x.am ? new Date(x.am) : null;
+        if (d && !isNaN(d) && String(d.getFullYear()) === String(jahr)) n++;
+      }
+    }
+    return n;
+  };
 
   /** Frist „dringend“ in Tagen (Stammdaten › Einstellungen, Standard 14) – für beide Tools */
   WP.dringendTage = (sd) => +((sd && sd.einstellungen) || {}).dringendTage || 14;
@@ -787,6 +803,8 @@
       (opts.termineYears || []).forEach((y) => dirs.push(["termine", `termine/${y}`]));
       (opts.newsletterYears || []).forEach((y) => dirs.push(["newsletter", `newsletter/${y}`], ["nlthemen", `newsletter-themen/${y}`]));
       if (opts.ideen) dirs.push(["ideen", "ideen"]);
+      // Nur Rückmeldungen (ohne Anfragen) weiterer Semester – z. B. für den Werbemittel-Zähler des Jahres
+      (opts.rueckSemesters || []).forEach((s) => dirs.push(["rueckZaehler", `rueckmeldungen/${s}`]));
       const errors = [];
       const lists = await Promise.all(dirs.map(async ([kind, p]) => {
         try { return (await WP.fs.listFiles(p)).map((f) => Object.assign(f, { kind })); }
@@ -795,7 +813,7 @@
       const files = lists.flat();
       const res = await readMany(files, opts.onProgress);
       errors.push(...res.errors);
-      const out = { anfragen: [], rueckmeldungen: [], posts: [], termine: [], ideen: [], newsletter: [], nlthemen: [], errors, dateien: files.length };
+      const out = { anfragen: [], rueckmeldungen: [], posts: [], termine: [], ideen: [], newsletter: [], nlthemen: [], rueckZaehler: [], errors, dateien: files.length };
       const seen = {};
       for (const { kind, rec } of res.ok) {
         const fehlt = (PFLICHT[kind] || []).filter((k) => typeof rec[k] !== "string" || !rec[k]);

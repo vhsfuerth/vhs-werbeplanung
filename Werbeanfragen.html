@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – AdPlanner, Modul Werbeanfragen · Autor: Tobias Götz · Version 1.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeanfragen · Autor: Tobias Götz · Version 1.2.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.2">
+<meta name="version" content="1.2.1">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – AdPlanner | vhs Fürth</title>
@@ -39,6 +39,7 @@
       </nav>
       <div class="kopf-info" id="kopf-info" hidden>
         <button type="button" class="btn-hell btn-klein" id="btn-dateifehler" hidden></button>
+        <span id="info-wm-zahl" class="info-wm-zahl" hidden></span>
         <span id="info-stand">Stand: –</span>
         <button type="button" class="btn-hell btn-klein" id="btn-refresh">Aktualisieren</button>
         <div class="menue">
@@ -381,7 +382,15 @@
   async function load() {
     const sets = await WP.app.startSets([...S.extraSems], [...S.extraYears]);
     S.sets = sets;
-    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, newsletterYears: sets.newsletterYears, onProgress: WP.ui.progress });
+    // Für den Werbemittel-Zähler: Rückmeldungen aller Semester, die ins laufende Jahr reichen (auch ältere als die geladenen)
+    const jahr = WP.year(WP.today());
+    let rueckSemesters = [];
+    try {
+      rueckSemesters = (await WP.fs.listDirs("rueckmeldungen")).filter((s) => WP.sem.valid(s) && !sets.sems.includes(s)
+        && WP.sem.range(WP.app.sd, s).ende >= `${jahr}-01-01`);
+    } catch (e) { /* noch keine Rückmeldungen */ }
+    const b = await WP.data.loadBundle({ semesters: sets.sems, years: sets.years, termineYears: sets.termineYears, newsletterYears: sets.newsletterYears, rueckSemesters, onProgress: WP.ui.progress });
+    zeigeWmZahl(WP.werbemittelImJahr(jahr, b.rueckmeldungen, b.rueckZaehler), jahr);
     S.posts = b.posts.filter((p) => !p.geloescht);
     S.ausgaben = b.newsletter.filter((n) => !n.geloescht);
     S.themen = b.nlthemen.filter((t) => !t.geloescht);
@@ -401,6 +410,14 @@
     buildKalFilter();
     buildNlFilter();
     renderView();
+  }
+
+  /** Kleiner Zähler oben rechts neben „Stand“: im laufenden Jahr vom Marketing erstellte (abgehakte) Werbemittel */
+  function zeigeWmZahl(n, jahr) {
+    const el = $("#info-wm-zahl");
+    el.hidden = false;
+    el.title = `Im Jahr ${jahr} vom Marketing erstellte Werbemittel`;
+    el.innerHTML = String(html`<span aria-hidden="true"><strong>${n.toLocaleString("de-DE")}</strong> Werbemittel erzeugt in ${jahr}</span><span class="sr">${n.toLocaleString("de-DE")} Werbemittel hat das Marketing im Jahr ${jahr} bereits erstellt.</span>`);
   }
 
   /** Status des Marketings (Rückmeldung) */
