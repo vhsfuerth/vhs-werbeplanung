@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2.1 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.2.1">
+<meta name="version" content="1.2.2">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – AdPlanner | vhs Fürth</title>
@@ -788,6 +788,8 @@
     const base = rueckOf(a);
     const data = Object.assign({ id: a.id, anfrageId: a.id }, fields, { snapshot: snapshot(a), anfrageVersion: a.version || 0 });
     if (!data.status && !(base && base.status)) data.status = "neu";
+    // Zeitpunkt des Kommentars: Damit sieht der Fachbereich, ob der Kommentar seit seinem letzten Besuch neu ist
+    if (typeof fields.kommentar === "string" && fields.kommentar && fields.kommentar !== ((base && base.kommentar) || "")) data.kommentarAm = new Date().toISOString();
     const saved = await WP.data.save({ path: `rueckmeldungen/${a.semester}/${a.id}.json`, data, base });
     S.rueck.set(a.id, saved);
     return saved;
@@ -799,6 +801,7 @@
     if (r !== "reload") return;
     if (err.current && refill) {
       refill(WP.attach(err.current, err.path, err.current.version));
+      $$("dialog[open]").forEach(WP.ui.standMerken); // neu geladen = nichts Ungespeichertes
       WP.ui.message({ type: "info", text: "Der Eintrag wurde neu geladen. Trage deine Änderungen bei Bedarf erneut ein und speichere dann." });
     } else {
       $$("dialog[open]").forEach((d) => d.close());
@@ -1821,7 +1824,8 @@
         <div><dt>Priorität</dt><dd>${a.prioritaet || "–"}</dd></div>
         <div><dt>Werbemittel</dt><dd>${WP.wmChips(a.werbemittel, r && r.erledigt)}</dd></div>
         <div><dt>Bild vorhanden</dt><dd>${a.bildVorhanden ? "ja" : "nein"}</dd></div>
-        <div><dt>Bildpfad</dt><dd>${a.bildpfad ? html`<code>${a.bildpfad}</code>` : "–"}</dd></div>
+        <div><dt>Bildpfad</dt><dd>${a.bildpfad ? html`<code>${a.bildpfad}</code>
+          <button type="button" class="btn-link" data-pfad-kopieren>Pfad kopieren<span class="sr">: Bildpfad von ${a.titel}</span></button>` : "–"}</dd></div>
         <div><dt>Angelegt</dt><dd>${a.erstelltVon}, ${WP.fmtTs(a.erstelltAm)}</dd></div>
         <div><dt>Zuletzt geändert</dt><dd>${a.geaendertVon}, ${WP.fmtTs(a.geaendertAm)}</dd></div>
       </dl>
@@ -1953,6 +1957,11 @@
     const bs = e.target.closest("[data-baustein]");
     if (bs) { bausteinEinfuegen(bs.dataset.baustein); return; }
     const a = S.detail; if (!a) return;
+    if (e.target.closest("[data-pfad-kopieren]")) {
+      if (await WP.zwischenablage(a.bildpfad || "")) WP.ui.success("Pfad kopiert – im Explorer in die Adresszeile einfügen (Strg+V).");
+      else WP.ui.message({ type: "info", text: "Der Pfad konnte nicht kopiert werden. Bitte markiere ihn und kopiere ihn mit Strg+C." });
+      return;
+    }
     if (e.target.id === "d-gesehen") await gesehenMarkieren(a);
     const pb = e.target.closest("[data-post]");
     if (pb) { const p = S.posts.find((x) => x.id === pb.dataset.post); if (p) openPost(p); }

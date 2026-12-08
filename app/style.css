@@ -1310,3 +1310,6 @@ button.k-newsletter:hover { background: var(--t-gruen-hell); }
 /* Werbemittel-Zähler im Werbeanfragen-Modul (Version 1.2.1): unauffällig neben „Stand“, mit Trennpunkt */
 .info-wm-zahl { color: var(--text-2); white-space: nowrap; }
 .info-wm-zahl::after { content: "·"; content: "·" / ""; margin-left: .6rem; color: var(--text-2); }
+
+/* Version 1.2.2: kleine „neu“-Marke in den Details (Werbeanfragen) */
+.marke-mini { font-size: .72rem; padding: 0 .4rem; min-height: 0; line-height: 1.5; margin-right: .35rem; vertical-align: .1em; }

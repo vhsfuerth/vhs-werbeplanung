@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.2.1 |
+| **Version** | 1.2.2 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -60,6 +60,7 @@ Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach 
 
 ## 3. Bedienung für Fachbereiche (Werbeanfragen.html)
 
+- **„neu“ in den Details:** Klappt man eine Anfrage auf, steht „neu“ am Kommentar des Marketings, an erledigten Werbemitteln und an Posts, die seit dem letzten Besuch dazugekommen oder geändert worden sind. Kommentare vor Version 1.2.2 tragen noch keinen Zeitpunkt und werden deshalb nicht markiert – ebenso ein Kommentar, den jemand noch aus einem nicht neu geladenen Fenster mit älterer Version ändert.
 - **Werbemittel-Zähler (oben rechts neben „Stand“):** zeigt unauffällig, wie viele Werbemittel das Marketing im laufenden Kalenderjahr schon erstellt hat, z. B. „**128** Werbemittel erzeugt in 2026“. Gezählt wird jedes Werbemittel, das in der Werbeplanung abgehakt wurde, nach dem Datum des Häkchens – auch zu Anfragen älterer Semester. Wird ein Haken zurückgenommen, sinkt die Zahl. Sie aktualisiert sich automatisch alle 2 Minuten; Häkchen zu Anfragen älterer, nicht mehr angezeigter Semester erscheinen erst nach „Aktualisieren“ (bzw. beim nächsten Öffnen); am 1. Januar beginnt sie bei 0. Bei schmalem Fenster wird sie (wie „Stand“) ausgeblendet.
 - **Neue Anfrage:** Knopf „Neue Anfrage“. Das Formular führt in vier Schritten durch die Angaben: *Was – Wann – Welche Werbung – Text und Bild*. Pflicht sind nur Titel und Fachbereich (ist vorausgewählt). Werbemittel sind optional – ohne Auswahl erstellt das Marketing die Standardwerbung. Nach dem Absenden sagt eine Meldung, wie es weitergeht, und die neue Anfrage leuchtet in der Liste kurz hellblau auf.
   - **Kursnummern:** immer **mit Semesterkennung** im Format `XXX-XXXXX`, z. B. `271-41234` (nicht nur `41234`; die Kennung endet auf 1 oder 2) – sonst weist das Formular beim Absenden darauf hin. Geprüft wird nur, wenn das Feld neu ausgefüllt oder geändert wird; ältere Anfragen lassen sich weiter bearbeiten. Mehrere mit Komma oder Schrägstrich trennen; weitere Nummern dürfen ohne Kennung folgen: `271-10019/10025` wird zu `271-10019, 271-10025`.
@@ -133,6 +134,8 @@ Die Navigation oben: **Übersicht · Anfragen · Kalender · Werbemittel · News
 - **Beschädigte Dateien** werden übersprungen; oben rechts erscheint dann „⚠ 1 Datei übersprungen“ – ein Klick zeigt, welche. Alle anderen Einträge funktionieren weiter.
 - **Meldungen** („gespeichert“ usw.) erscheinen kurz unten rechts; lange Meldungen und solche mit Knopf bleiben länger, und solange Maus oder Tastaturfokus darauf liegen, bleiben sie stehen. Warnungen und Fehler bleiben stehen, bis du sie schließt.
 - **Fenster schließen:** Hast du in einem Formular etwas eingetragen und nicht gespeichert, fragt Chrome beim Schließen des Fensters oder bei F5 nach („Website verlassen?“). Ohne ungespeicherte Eingaben kommt keine Rückfrage.
+- **Dialog schließen:** Dasselbe gilt für einzelne Formular-Dialoge (Anfrage, Newsletter-Thema, Post, Termin, Idee …): Wer nach einer Eingabe Esc drückt, „Abbrechen“ oder das Kreuz klickt, wird gefragt „Änderungen verwerfen?“ – „Weiter bearbeiten“ behält die Eingaben. Ohne Änderung schließt der Dialog sofort.
+- **Pfad kopieren (Werbeplanung):** In den Details einer Anfrage kopiert „Pfad kopieren“ den Bildpfad in die Zwischenablage, zum Einfügen in die Adresszeile des Explorers. Den Ordner selbst darf der Browser nicht öffnen.
 - **Bedienung per Tastatur:** Tab/Umschalt+Tab zum Wechseln, Enter/Leertaste zum Auslösen, Esc schließt Dialoge. „Zum Inhalt springen“ erscheint mit der ersten Tab-Taste.
 - **Fußzeile:** Unten stehen die Versionsnummer, ein Link zur **Kurzanleitung** und **„Problem melden“** (öffnet eine Mail mit Version und Tool im Betreff).
 - **Neue Version:** Liegt auf dem Laufwerk eine neuere Version, als dein offenes Fenster nutzt, erscheint der Hinweis „Es gibt eine neue Version … Bitte lade das Fenster neu: Taste F5“.

@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – AdPlanner: gemeinsamer Kern für beide Module (Werbeplanung und Werbeanfragen)
    Autor:   Tobias Götz
-   Version: 1.2.1
+   Version: 1.2.2
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.1",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.2",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -980,6 +980,66 @@
     if (f) f.focus();
   };
   WP.ui.anyDialogOpen = () => !!document.querySelector("dialog[open]");
+  /** Formular-Dialog seit dem Öffnen verändert? */
+  WP.ui.geaendert = (dlg) => dlg._stand != null && dlg.open && formStand(dlg) !== dlg._stand;
+  /** Nach dem Neubefüllen eines offenen Dialogs (z. B. „neu laden“ nach einem Konflikt): jetzigen Stand als unverändert merken */
+  WP.ui.standMerken = (dlg) => { if (dlg && !dlg.dataset.temp) dlg._stand = formStand(dlg); };
+  /** Dialog schließen – sind Eingaben noch nicht gespeichert, vorher nachfragen. Liefert true, wenn geschlossen. */
+  WP.ui.schliessen = async function (dlg) {
+    if (WP.ui.geaendert(dlg)) {
+      const frage = WP.ui.confirm({ title: "Änderungen verwerfen?", text: "Deine Eingaben in diesem Fenster sind noch nicht gespeichert.", ok: "Verwerfen", cancel: "Weiter bearbeiten", danger: true });
+      const fd = [...document.querySelectorAll("dialog[data-temp][open]")].pop();
+      if (fd) fd.dataset.verwerfen = "1"; // Esc auf dieser Rückfrage = „Weiter bearbeiten“ (siehe keydown unten)
+      if (!(await frage) || !dlg.open) return false;
+    }
+    dlg.close();
+    return true;
+  };
+  // Esc, „Abbrechen“ und das Kreuz ([data-schliessen]) laufen in beiden Tools über die Rückfrage.
+  // Nach dem Speichern schließen die Tools ihre Dialoge direkt mit close() – dort wird nicht gefragt.
+  // Esc wird schon beim Tastendruck abgefangen: Chrome lässt das Schließen per Esc nur nach echter Bedienung
+  // aufhalten und bündelt die Rückfrage sonst mit dem Formular – ein Esc schlösse dann beide.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    const offen = [...document.querySelectorAll("dialog[open]")];
+    const oben = (document.activeElement && document.activeElement.closest && document.activeElement.closest("dialog[open]")) || offen.pop();
+    if (!oben) return;
+    if (oben.dataset.verwerfen) { e.preventDefault(); oben.close(); return; } // Rückfrage: weiter bearbeiten
+    if (WP.ui.geaendert(oben)) { e.preventDefault(); WP.ui.schliessen(oben); }
+  }, true);
+  // Rückfall, falls ein Schließen-Wunsch ohne Tastendruck kommt: nur aufhalten, wenn Chrome es zulässt
+  document.addEventListener("cancel", (e) => {
+    const dlg = e.target;
+    if (!(dlg instanceof HTMLDialogElement) || !e.cancelable || !WP.ui.geaendert(dlg)) return;
+    e.preventDefault();
+    WP.ui.schliessen(dlg);
+  }, true);
+  document.addEventListener("click", (e) => {
+    const x = e.target.closest && e.target.closest("[data-schliessen]");
+    const dlg = x && x.closest("dialog");
+    if (!dlg || !WP.ui.geaendert(dlg)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    WP.ui.schliessen(dlg);
+  }, true);
+
+  /** Text in die Zwischenablage kopieren; true bei Erfolg */
+  WP.zwischenablage = async function (text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      // Rückfall (z. B. wenn Chrome die Zwischenablage für die Datei sperrt)
+      const vorher = document.activeElement; // Fokus danach zurück (z. B. auf „Pfad kopieren“)
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      (document.querySelector("dialog[open]") || document.body).appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+      if (vorher && vorher.isConnected && vorher.focus) vorher.focus();
+      return ok;
+    }
+  };
   /** Alle Eingaben eines Bereichs als Text – zum Vergleich „hat sich etwas geändert?“ */
   function formStand(el) {
     return [...el.querySelectorAll("input, select, textarea")].map((f) => (f.type === "checkbox" || f.type === "radio" ? f.checked : f.value)).join("\u0001");
