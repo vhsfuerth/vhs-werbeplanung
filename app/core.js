@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – AdPlanner: gemeinsamer Kern für beide Module (Werbeplanung und Werbeanfragen)
    Autor:   Tobias Götz
-   Version: 1.2.3
+   Version: 1.2.4
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.3",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.4",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -1044,9 +1044,12 @@
   function formStand(el) {
     return [...el.querySelectorAll("input, select, textarea")].map((f) => (f.type === "checkbox" || f.type === "radio" ? f.checked : f.value)).join("\u0001");
   }
-  /** Gibt es ungespeicherte Eingaben? Geöffnete Formular-Dialoge (seit dem Öffnen verändert) und was das Tool selbst meldet. */
+  /** Gibt es ungespeicherte Eingaben? Geöffnete Formular-Dialoge (seit dem Öffnen verändert) und was das Tool selbst meldet.
+      cfg.entwurf: Eingaben in einem Formular direkt auf der Seite – nur für diese Rückfrage, hält (anders als isEditing)
+      das automatische Aktualisieren nicht an. */
   WP.ui.ungespeichert = () => [...document.querySelectorAll("dialog[open]")].some((d) => d._stand != null && formStand(d) !== d._stand)
-    || !!(WP.app.cfg && WP.app.cfg.isEditing && WP.app.cfg.isEditing());
+    || !!(WP.app.cfg && WP.app.cfg.isEditing && WP.app.cfg.isEditing())
+    || !!(WP.app.cfg && WP.app.cfg.entwurf && WP.app.cfg.entwurf());
   // Fenster schließen oder F5 mit ungespeicherten Eingaben: Chrome fragt mit seiner eigenen Rückfrage nach
   window.addEventListener("beforeunload", (e) => {
     if (!WP.ui.ungespeichert()) return;

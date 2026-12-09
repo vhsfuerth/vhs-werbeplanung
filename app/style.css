@@ -412,6 +412,16 @@ button.marke:hover { background: var(--vhs-blau-20); }
 .post-liste { list-style: none; padding: 0; margin: 0 0 .75rem; display: grid; gap: .3rem; }
 .post-liste li { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; }
 .aktionen { display: flex; flex-wrap: wrap; gap: .5rem; }
+/* Ideen der Fachbereiche: Herkunft als Marke, noch nicht quittierte mit gelbem Rahmen */
+.idee-herkunft { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .5rem; }
+.idee-herkunft .marke:not(.marke-neu) { background: var(--t-blau); border: 1px solid var(--vhs-blau-40); }
+.idee-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.karte.idee-neu { box-shadow: 0 0 0 2px var(--vhs-gelb); }
+/* Werbeanfragen › Ideen: schmales Formular direkt auf der Seite */
+.idee-form { max-width: 44rem; }
+/* Übersicht ①: Ideentext höchstens drei Zeilen, ganz im Dialog */
+.ue-idee-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  margin-top: .2rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
 
 /* ---------- Tabellen ---------- */
 .tabelle-wrap { overflow-x: auto; position: relative; } /* relative: unsichtbare Screenreader-Texte bleiben in der Scrollfläche */

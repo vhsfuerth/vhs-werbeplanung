@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – AdPlanner, Modul Werbeanfragen · Autor: Tobias Götz · Version 1.2.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeanfragen · Autor: Tobias Götz · Version 1.2.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.2.3">
+<meta name="version" content="1.2.4">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeanfragen – AdPlanner | vhs Fürth</title>
@@ -35,6 +35,7 @@
           <li><a href="#anfragen" data-view="anfragen">Anfragen</a></li>
           <li><a href="#newsletter" data-view="newsletter">Newsletter<span class="nav-zahl" id="nav-newsletter" hidden></span></a></li>
           <li><a href="#kalender" data-view="kalender">SM-Planungskalender</a></li>
+          <li><a href="#ideen" data-view="ideen">Ideen</a></li>
         </ul>
       </nav>
       <div class="kopf-info" id="kopf-info" hidden>
@@ -175,6 +176,31 @@
         <div class="feld"><label for="k-status">Status</label><select id="k-status"></select></div>
       </form>
       <div id="k-inhalt"></div>
+    </section>
+
+    <!-- Ideen: nur einreichen – die Fachbereiche sehen eingereichte Ideen nicht (der Ideenspeicher gehört dem Marketing) -->
+    <section class="panel ansicht" id="v-ideen" aria-labelledby="h-ideen" hidden>
+      <div class="abschnitt-kopf">
+        <h2 id="h-ideen" tabindex="-1">Werbeidee einreichen</h2>
+      </div>
+      <p class="hilfe">Du hast eine Idee für Werbung – unabhängig von einer konkreten Anfrage, z. B. eine Aktion, ein Motiv oder ein Thema für Social Media? Schick sie hier dem Marketing.
+        Das Marketing sammelt alle Ideen im eigenen Ideenspeicher. Eingereichte Ideen siehst du hier nicht mehr – bei Rückfragen meldet sich das Marketing.</p>
+      <form id="f-idee" class="idee-form" novalidate>
+        <div class="fehlerliste" hidden tabindex="-1"></div>
+        <div class="feld">
+          <label for="ie-titel">Titel</label>
+          <input type="text" id="ie-titel" required autocomplete="off" maxlength="200">
+        </div>
+        <div class="feld">
+          <label for="ie-text">Werbeidee</label>
+          <span class="hilfe" id="ie-text-hilfe">Beschreibe kurz, was dir vorschwebt – und gern auch, für wen und wann.</span>
+          <textarea id="ie-text" rows="6" required aria-describedby="ie-text-hilfe"></textarea>
+        </div>
+        <p class="klein gedimmt" id="ie-absender"></p>
+        <div class="leiste">
+          <button type="submit" class="btn-prim" id="ie-senden">Idee einreichen</button>
+        </div>
+      </form>
     </section>
   </div>
 </main>
@@ -943,11 +969,11 @@
   });
 
   // ---------------------------------------------------------- Ansichten (Reiter)
-  const VIEWS = ["anfragen", "newsletter", "kalender"];
+  const VIEWS = ["anfragen", "newsletter", "kalender", "ideen"];
   function renderView() {
     if (!S.sets) return;
     nlNavZahl();
-    if (S.view === "kalender") renderKalender(); else if (S.view === "newsletter") renderNewsletter(); else render();
+    if (S.view === "kalender") renderKalender(); else if (S.view === "newsletter") renderNewsletter(); else if (S.view === "ideen") renderIdeeForm(); else render();
   }
   function showView(v, focus) {
     if (!VIEWS.includes(v)) v = "anfragen";
@@ -966,6 +992,38 @@
     if (VIEWS.includes(v)) showView(v, true); // andere Sprungmarken (z. B. „#main“) ignorieren
   });
   showView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "anfragen");
+
+  // ---------------------------------------------------------- Ideen (nur einreichen)
+  // Jede Idee ist eine eigene Datei im Ideenspeicher des Marketings (ideen/<id>.json). Die Fachbereiche schreiben
+  // nur neue Dateien und lesen den Ordner nie – so sieht niemand die Ideen anderer, und es gibt keine Konflikte.
+  // Das Marketing quittiert neue Ideen in der Übersicht unter ① „Sichten“ (quittiertAm).
+  const ieForm = $("#f-idee");
+  function renderIdeeForm() {
+    const fach = WP.user.fach();
+    $("#ie-absender").textContent = `Wird eingereicht als ${WP.user.name()}${fach ? ` (${fach})` : ""}.`;
+  }
+  ieForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    WP.form.clear(ieForm);
+    const d = { titel: $("#ie-titel").value.trim(), beschreibung: $("#ie-text").value.trim() };
+    const errs = [];
+    if (!d.titel) errs.push({ el: $("#ie-titel"), msg: "Bitte gib einen Titel ein." });
+    if (!d.beschreibung) errs.push({ el: $("#ie-text"), msg: "Bitte beschreibe deine Werbeidee." });
+    if (errs.length) { WP.form.show(ieForm, errs); return; }
+    const knopf = $("#ie-senden");
+    if (knopf.disabled) return; // kein doppeltes Einreichen
+    knopf.disabled = true;
+    try {
+      const id = WP.uid();
+      await WP.data.save({ path: `ideen/${id}.json`, base: null,
+        data: Object.assign({ id, status: "offen", kanaele: [], vonFachbereich: true, fachbereich: WP.user.fach() || "" }, d) });
+      ieForm.reset();
+      WP.ui.success(`Danke! Deine Idee „${d.titel}“ ist beim Marketing angekommen.`);
+      $("#ie-titel").focus();
+    } catch (err) {
+      WP.ui.error("Die Idee konnte nicht eingereicht werden. Deine Eingaben sind noch da – bitte versuche es gleich noch einmal.", err);
+    } finally { knopf.disabled = false; }
+  });
 
   // ---------------------------------------------------------- SM-Planungskalender (nur lesen)
   const anfrageVon = (p) => (p.anfrageId ? S.anfragen.find((a) => a.id === p.anfrageId) : null);
@@ -1414,7 +1472,9 @@
     // Vorschläge aus allen, die schon Anfragen angelegt oder geändert haben (nicht die Marketing-Personen)
     namenListe: "personenFachbereiche",
     namen: () => S.anfragen.flatMap((a) => [a.erstelltVon, a.geaendertVon]),
-    onNameChange() { $("#f-fach").value = WP.user.fach(); merkeFilter(); render(); },
+    onNameChange() { $("#f-fach").value = WP.user.fach(); merkeFilter(); renderView(); },
+    // Angefangene Werbeidee: Rückfrage vor Schließen, F5 und Ordnerwechsel
+    entwurf: () => !!($("#ie-titel").value.trim() || $("#ie-text").value.trim()),
   });
 })();
 </script>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2.4 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.2.3">
+<meta name="version" content="1.2.4">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – AdPlanner | vhs Fürth</title>
@@ -37,7 +37,7 @@
           <li><a href="#kalender" data-view="kalender">Kalender</a></li>
           <li><a href="#werbemittel" data-view="werbemittel">Werbemittel</a></li>
           <li><a href="#newsletter" data-view="newsletter">Newsletter<span class="nav-zahl" id="nav-newsletter" hidden></span></a></li>
-          <li><a href="#ideen" data-view="ideen">Ideen</a></li>
+          <li><a href="#ideen" data-view="ideen">Ideen<span class="nav-zahl" id="nav-ideen" hidden></span></a></li>
           <li class="nav-menue">
             <button type="button" id="btn-verwaltung" aria-expanded="false" aria-controls="verwaltung-menue"><span class="ik ik-zahnrad" aria-hidden="true"></span> Verwaltung<span class="sr" id="verwaltung-aktiv"></span> <span class="ik ik-chevron-runter" aria-hidden="true"></span></button>
             <ul class="nav-menue-panel" id="verwaltung-menue" hidden>
@@ -120,7 +120,7 @@
         <div class="nl-hinweise" id="ue-nl" hidden></div>
         <div class="ue-hilfe" id="ue-hilfe" hidden>
           <ol>
-            <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; „Einplanen“ führt zur nächsten.</li>
+            <li><strong>Sichten:</strong> Neue und vom Fachbereich geänderte Anfragen ansehen. „Sichten starten“ öffnet die erste; „Einplanen“ führt zur nächsten. Neue Werbeideen der Fachbereiche lesen und quittieren – sie bleiben unter „Ideen“.</li>
             <li><strong>Umsetzen:</strong> Werbemittel erstellen und abhaken – einzeln in den Details einer Anfrage oder gesammelt unter „Werbemittel“. Social-Media-Posts mit „SM planen“ in den Kalender eintragen.</li>
             <li><strong>Abschließen:</strong> Sind alle Werbemittel erledigt oder hat der Kurs schon begonnen, die Anfrage abschließen. Vergangene Posts auf „veröffentlicht“ setzen.</li>
           </ol>
@@ -131,7 +131,7 @@
       <section class="panel ue-schritt" aria-labelledby="ue-s1-h">
         <div class="ue-schritt-kopf">
           <span class="f-nr" aria-hidden="true">1</span>
-          <div><h3 id="ue-s1-h" tabindex="-1">Sichten<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, einplanen.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
+          <div><h3 id="ue-s1-h" tabindex="-1">Sichten<span class="sr" data-jetzt></span></h3><p class="ue-erkl">Neue und geänderte Anfragen ansehen, Rückmeldung geben, einplanen. Neue Werbeideen quittieren.</p><p class="ue-nichts" id="ue-s1-nichts" hidden></p></div>
           <button type="button" class="btn-prim" id="ue-sichten">Sichten starten</button>
         </div>
         <div id="ue-s1"></div>
@@ -852,14 +852,19 @@
     z.hidden = !n; z.textContent = n; z.setAttribute("aria-label", `${n} neue oder geänderte`);
     const nn = ungesichteteThemen().length, zn = $("#nav-newsletter");
     zn.hidden = !nn; zn.textContent = nn; zn.setAttribute("aria-label", `${nn} ${nn === 1 ? "Thema" : "Themen"} zu sichten`);
+    const ni = neueIdeen().length, zi = $("#nav-ideen");
+    zi.hidden = !ni; zi.textContent = ni; zi.setAttribute("aria-label", `${ni} ${ni === 1 ? "neue Idee" : "neue Ideen"} von Fachbereichen`);
     renderView();
   }
   /** Zu sichten (Schritt ① der Übersicht): neue, nach Rückmeldung geänderte und neu gestoppte Anfragen */
   const zuSichtenZahl = () => S.anfragen.filter((a) => isNeu(a) || (isGeaendert(a) && !WP.fbStatus(a)) || isGestopptNeu(a)).length;
+  /** Von einem Fachbereich eingereicht und vom Marketing noch nicht quittiert (Schritt ① der Übersicht) */
+  const istNeueIdee = (i) => !!i.vonFachbereich && !i.quittiertAm;
+  const neueIdeen = () => S.ideen.filter(istNeueIdee).sort((a, b) => (a.erstelltAm || "").localeCompare(b.erstelltAm || ""));
   function renderView() {
     if (!S.sets) return;
     // Zahl im Fenstertitel – sichtbar auch in der Taskleiste, ohne das Fenster nach vorn zu holen
-    const n = zuSichtenZahl();
+    const n = zuSichtenZahl() + neueIdeen().length;
     document.title = n ? `(${n}) ${TITEL}` : TITEL;
     ({ uebersicht: renderUebersicht, eingang: renderEingang, kalender: renderKalender, werbemittel: renderWerbemittel, newsletter: renderNewsletter, ideen: renderIdeen, stammdaten: renderStammdaten, export: renderExport, papierkorb: renderPapierkorb })[S.view]();
   }
@@ -1425,7 +1430,8 @@
     const faelligZahl = faellige.reduce((n, z) => n + z.f.length, 0);
     const nlAlt = nlUeberfaellig();
     const zahl3 = fertig.length + alt.length + stoppPosts.length + begonnen.length + nlAlt.length;
-    const leer = { 1: !zuSichten, 2: !dr.length && !wm.length, 3: !zahl3 };
+    const ideenNeu = neueIdeen();
+    const leer = { 1: !zuSichten && !ideenNeu.length, 2: !dr.length && !wm.length, 3: !zahl3 };
     const jetzt = [1, 2, 3].find((nr) => !leer[nr]) || 0; // erster Schritt mit Aufgaben
     const zahlKnopf = (key, zahl, text, extra) => html`<button type="button" class="ue-zahlknopf ${extra || ""}" data-ue="${key}" data-fokus="ue-${key}"><strong>${zahl}</strong> ${text}</button>`;
     /** Schritt ohne Aufgaben: auf eine graue Kopfzeile einklappen (statt grüner Erfolgsbox) */
@@ -1441,7 +1447,7 @@
     keepFocus(() => {
       // Ablaufleiste: ① → ② → ③ mit Stand, Klick springt zum Schritt
       const ablauf = [
-        { nr: 1, name: "Sichten", stand: html`${zuSichten} zu sichten` },
+        { nr: 1, name: "Sichten", stand: [zuSichten ? `${zuSichten} zu sichten` : "", ideenNeu.length ? `${ideenNeu.length} ${ideenNeu.length === 1 ? "neue Idee" : "neue Ideen"}` : ""].filter(Boolean).join(" · ") },
         { nr: 2, name: "Umsetzen", stand: html`${dr.length ? html`<span class="ue-ablauf-warn"><span class="ik ik-warnung" aria-hidden="true"></span> ${dr.length} dringend</span> · ` : ""}${faelligZahl ? html`<span class="ue-ablauf-warn">${faelligZahl} fällig</span> · ` : ""}${wmZahl} Werbemittel offen` },
         { nr: 3, name: "Abschließen", stand: html`${zahl3} offen` },
       ];
@@ -1462,12 +1468,18 @@
         </div>`; })}`);
       // ① Sichten
       $("#ue-sichten").disabled = !zuSichten;
-      ruhig(1, !zuSichten, "alles gesichtet.");
-      $("#ue-s1").innerHTML = String(zuSichten ? html`<div class="ue-zahlen">
+      ruhig(1, leer[1], "alles gesichtet.");
+      $("#ue-s1").innerHTML = String(html`${zuSichten ? html`<div class="ue-zahlen">
           ${neu.length ? zahlKnopf("neu", neu.length, neu.length === 1 ? "neue Anfrage" : "neue Anfragen") : ""}
           ${ge.length ? zahlKnopf("geaendert", ge.length, "nach Rückmeldung geändert") : ""}
-          ${gestoppt.length ? zahlKnopf("gestoppt", gestoppt.length, "vom Fachbereich gestoppt (voll, ausgefallen, zurückgezogen)", "ue-stopp") : ""}</div>`
-        : "");
+          ${gestoppt.length ? zahlKnopf("gestoppt", gestoppt.length, "vom Fachbereich gestoppt (voll, ausgefallen, zurückgezogen)", "ue-stopp") : ""}</div>` : ""}
+        ${ideenNeu.length ? html`${unterKopf({ titel: "Neue Werbeideen der Fachbereiche", zahl: ideenNeu.length,
+            hinweis: "Kurz lesen und quittieren – danach stehen sie nur noch unter „Ideen“" })}
+          <ul class="ue-liste ue-gruppe">${ideenNeu.map((i) => zeile({ fach: i.fachbereich || "",
+            datum: html`<span class="sr">Eingereicht am </span>${tsDatum(i.erstelltAm, WP.fmtDateWd)}`,
+            haupt: html`<button type="button" class="titel-knopf" data-ue-idee="${i.id}" data-fokus="uei-${i.id}">${i.titel}</button>`,
+            meta: html`${i.fachbereich || "Fachbereich"} · ${i.erstelltVon || "?"}${i.beschreibung ? html`<span class="ue-idee-text">${i.beschreibung}</span>` : ""}`,
+            rechts: html`<button type="button" class="btn-sek btn-klein" data-ue-idee-ok="${i.id}" data-fokus="ueiq-${i.id}">Quittieren<span class="sr">: ${i.titel}</span></button>` }))}</ul>` : ""}`);
       // ② Umsetzen
       const drSort = dr.slice().sort((x, y) => (x.kursbeginnVon || "").localeCompare(y.kursbeginnVon || ""));
       ruhig(2, leer[2], "alle Werbemittel sind erledigt.");
@@ -1643,6 +1655,10 @@
     if (nv) { const n = S.ausgaben.find((x) => x.id === nv.dataset.ueNlVersendet); if (n) ausgabeStatusSetzen(n, "versendet"); return; }
     const nl = e.target.closest("[data-ue-nl]");
     if (nl) { zeigeAusgabe(nl.dataset.ueNl); return; }
+    const iq = e.target.closest("[data-ue-idee-ok]");
+    if (iq) { const i = S.ideen.find((x) => x.id === iq.dataset.ueIdeeOk); if (i) ideeQuittieren(i, "#ue-s1-h"); return; }
+    const io = e.target.closest("[data-ue-idee]");
+    if (io) { const i = S.ideen.find((x) => x.id === io.dataset.ueIdee); if (i) openIdee(i); return; }
     const an = e.target.closest("[data-ue-anfrage]");
     if (an) { const a = S.anfragen.find((x) => x.id === an.dataset.ueAnfrage); if (a) zeigeImEingang(a); return; }
     const wmb = e.target.closest("[data-ue-wm]");
@@ -2136,7 +2152,7 @@
       ? `${gespeichert.length} Posts „${d.thema}“ gespeichert (${gespeichert.map((p) => WP.fmtDate(p.datum)).join(", ")}).`
       : `Post „${gespeichert[0].thema}“ am ${WP.fmtDate(gespeichert[0].datum)} gespeichert.`);
     if (idee && idee.status !== "übernommen") {
-      try { syncIdee(await WP.data.save({ path: idee._path, data: { status: "übernommen", postId: gespeichert[0].id }, base: idee })); }
+      try { syncIdee(await WP.data.save({ path: idee._path, data: Object.assign({ status: "übernommen", postId: gespeichert[0].id }, istNeueIdee(idee) ? quittung() : {}), base: idee })); }
       catch (err) { WP.ui.message({ type: "warn", text: `Der Post wurde gespeichert, der Status der Idee „${idee.titel}“ konnte aber nicht auf „übernommen“ gesetzt werden. Bitte prüfe die Idee.` }); }
     }
     if (ersterPost && statusOf(a) === "neu") {
@@ -2601,22 +2617,47 @@
      Ideenspeicher
      ============================================================= */
   const iDlg = $("#dlg-idee"), iForm = $("#f-idee");
+  /* Ideen der Fachbereiche (Werbeanfragen › Ideen) kommen mit vonFachbereich: true und fachbereich an.
+     Quittieren heißt nur „gelesen“: Die Idee verschwindet aus Schritt ① der Übersicht und bleibt im Ideenspeicher. */
+  const quittung = () => ({ quittiertAm: new Date().toISOString(), quittiertVon: WP.user.name() || "unbekannt" });
+  const quittierenLaeuft = new Set(); // Doppelklick: kein zweites Speichern mit demselben (dann veralteten) Stand
+  async function ideeQuittieren(i, fokus) {
+    if (quittierenLaeuft.has(i.id)) return;
+    quittierenLaeuft.add(i.id);
+    const q = quittung();
+    try {
+      syncIdee(await WP.data.save({ path: i._path, data: q, base: i }));
+      WP.ui.success(`Idee „${i.titel}“ quittiert – sie steht weiter unter „Ideen“.`);
+      renderAll();
+      const z = fokus && $(fokus); if (z) z.focus(); // der Knopf ist danach verschwunden
+    } catch (err) {
+      // Im Konfliktfenster als „deine Änderung“ nur die Quittierung zeigen
+      await onConflict(err, Object.assign({}, i, q), FELDER_IDEE.concat([["quittiertAm", "Quittiert am"]]), null, "Die Idee");
+    } finally { quittierenLaeuft.delete(i.id); }
+  }
+  /** Datum eines Zeitstempels, „–“ wenn er fehlt oder ungültig ist (z. B. von Hand angelegte Datei) */
+  const tsDatum = (ts, fmt = WP.fmtDate) => { const d = ts ? new Date(ts) : null; return d && !isNaN(d) ? fmt(WP.isoDate(d)) : "–"; };
   function renderIdeen() {
     const f = $("#i-filter").value;
-    const list = S.ideen.filter((i) => !f || i.status === f).sort((a, b) => (b.erstelltAm || "").localeCompare(a.erstelltAm || ""));
+    // Noch nicht quittierte Ideen der Fachbereiche zuerst, sonst die neuesten zuerst
+    const list = S.ideen.filter((i) => !f || i.status === f)
+      .sort((a, b) => (istNeueIdee(b) - istNeueIdee(a)) || (b.erstelltAm || "").localeCompare(a.erstelltAm || ""));
     $("#i-treffer").textContent = `${list.length} ${list.length === 1 ? "Idee" : "Ideen"} angezeigt.`;
     keepFocus(() => {
       $("#i-liste").innerHTML = list.length ? String(html`${list.map((i) => html`
-        <article class="karte" aria-labelledby="idee-${i.id}">
+        <article class="karte${istNeueIdee(i) ? " idee-neu" : ""}" aria-labelledby="idee-${i.id}">
           <div class="karte-kopf"><h3 id="idee-${i.id}">${i.titel}</h3>${WP.badge(i.status || "offen")}</div>
-          ${i.beschreibung ? html`<p>${i.beschreibung}</p>` : ""}
+          ${i.vonFachbereich ? html`<p class="idee-herkunft">${istNeueIdee(i) ? html`<span class="marke marke-neu"><span class="ik ik-punkt" aria-hidden="true"></span> noch nicht quittiert</span> ` : ""}<span class="marke">Idee aus dem Fachbereich${i.fachbereich ? ` ${i.fachbereich}` : ""}</span></p>` : ""}
+          ${i.beschreibung ? html`<p class="idee-text">${i.beschreibung}</p>` : ""}
           <dl class="eckdaten">
             ${i.link ? html`<div><dt>Link</dt><dd><a href="${i.link}" target="_blank" rel="noopener noreferrer">${i.link}<span class="sr"> (öffnet in neuem Tab)</span></a></dd></div>` : ""}
             <div><dt>Kanäle</dt><dd>${WP.joinList(i.kanaele) || "–"}</dd></div>
             <div><dt>Verantwortlich</dt><dd>${i.verantwortlich || "–"}</dd></div>
-            <div><dt>Erfasst</dt><dd>${i.erstelltVon}, ${WP.fmtDate(WP.isoDate(new Date(i.erstelltAm)))}</dd></div>
+            <div><dt>${i.vonFachbereich ? "Eingereicht" : "Erfasst"}</dt><dd>${i.erstelltVon || "?"}, ${tsDatum(i.erstelltAm)}</dd></div>
+            ${i.quittiertAm ? html`<div><dt>Quittiert</dt><dd>${i.quittiertVon || "?"}, ${tsDatum(i.quittiertAm)}</dd></div>` : ""}
           </dl>
           <div class="aktionen">
+            ${istNeueIdee(i) ? html`<button type="button" class="btn-prim btn-klein" data-a="quittieren" data-id="${i.id}" data-fokus="iq-${i.id}">Quittieren<span class="sr">: ${i.titel}</span></button>` : ""}
             <button type="button" class="btn-sek btn-klein" data-a="post" data-id="${i.id}" data-fokus="ip-${i.id}">In Post übernehmen<span class="sr">: ${i.titel}</span></button>
             <button type="button" class="btn-text" data-a="edit" data-id="${i.id}" data-fokus="ie-${i.id}">Bearbeiten<span class="sr">: ${i.titel}</span></button>
           </div>
@@ -2636,7 +2677,11 @@
     $("#id-kanaele").innerHTML = String(html`${kan.map((k) => html`<label><input type="checkbox" name="id-kanal" value="${k}" ${(i.kanaele || []).includes(k) ? "checked" : ""}> ${k}</label>`)}`);
     $("#id-verantw").innerHTML = String(html`<option value="">– niemand –</option>`) + opts(WP.app.names("personen", { aktiv: true, keep: i.verantwortlich }), null, i.verantwortlich);
     $("#id-status").innerHTML = opts(WP.IDEE_STATUS, null, i.status || "offen");
-    $("#id-meta").textContent = S.ideeBase ? `Zuletzt geändert von ${S.ideeBase.geaendertVon}, ${WP.fmtTs(S.ideeBase.geaendertAm)}` : "";
+    const b = S.ideeBase;
+    $("#id-meta").textContent = !b ? ""
+      : [b.vonFachbereich ? `Eingereicht von ${b.erstelltVon}${b.fachbereich ? ` (${b.fachbereich})` : ""}, ${WP.fmtTs(b.erstelltAm)}` : "",
+        b.vonFachbereich && !b.quittiertAm ? "Noch nicht quittiert – Speichern quittiert die Idee." : "",
+        `Zuletzt geändert von ${b.geaendertVon}, ${WP.fmtTs(b.geaendertAm)}`].filter(Boolean).join(" · ");
     $("#id-loeschen").hidden = !S.ideeBase;
   }
   iForm.addEventListener("submit", async (e) => {
@@ -2649,6 +2694,7 @@
     if (d.link && !/^https?:\/\//i.test(d.link)) errs.push({ el: $("#id-link"), msg: "Der Link muss mit http:// oder https:// beginnen." });
     if (errs.length) { WP.form.show(iForm, errs); return; }
     const base = S.ideeBase, id = base ? base.id : WP.uid();
+    if (base && istNeueIdee(base)) Object.assign(d, quittung()); // wer die Idee bearbeitet, hat sie gelesen
     try {
       const saved = await WP.data.save({ path: `ideen/${id}.json`, data: Object.assign({ id }, d), base });
       syncIdee(saved); iDlg.close(); WP.ui.success(`Idee „${saved.titel}“ gespeichert.`); renderAll();
@@ -2669,6 +2715,7 @@
     const b = e.target.closest("button[data-a]"); if (!b) return;
     const i = S.ideen.find((x) => x.id === b.dataset.id); if (!i) return;
     if (b.dataset.a === "edit") openIdee(i);
+    if (b.dataset.a === "quittieren") ideeQuittieren(i, `[data-fokus="ie-${i.id}"]`);
     if (b.dataset.a === "post") {
       const inhalt = [i.beschreibung, i.link].filter(Boolean).join("\n");
       openPost(null, { thema: i.titel, inhalt, kanaele: i.kanaele || [], verantwortlich: i.verantwortlich || defaultPerson(), status: "in Arbeit" }, { idee: i });
@@ -2942,8 +2989,10 @@
   }
   function exportIdeen() {
     const f = $("#i-filter").value;
-    const rows = S.ideen.filter((i) => !f || i.status === f).map((i) => [i.titel, i.beschreibung, i.link, WP.joinList(i.kanaele), i.verantwortlich, i.status, i.erstelltVon, WP.fmtTs(i.erstelltAm)]);
-    WP.download(`Ideen_${WP.stamp()}.csv`, WP.csv(["Titel", "Beschreibung", "Link", "Kanäle", "Verantwortlich", "Status", "Erfasst von", "Erfasst am"], rows));
+    const rows = S.ideen.filter((i) => !f || i.status === f).map((i) => [i.titel, i.beschreibung, i.link, WP.joinList(i.kanaele), i.verantwortlich, i.status,
+      i.vonFachbereich ? `Fachbereich${i.fachbereich ? ` ${i.fachbereich}` : ""}` : "Marketing", i.erstelltVon, WP.fmtTs(i.erstelltAm),
+      i.quittiertAm ? `${i.quittiertVon || ""}, ${WP.fmtTs(i.quittiertAm)}` : i.vonFachbereich ? "noch nicht" : ""]);
+    WP.download(`Ideen_${WP.stamp()}.csv`, WP.csv(["Titel", "Beschreibung", "Link", "Kanäle", "Verantwortlich", "Status", "Herkunft", "Erfasst von", "Erfasst am", "Quittiert"], rows));
   }
   function exportTermine() {
     const rows = S.termine.slice().sort((a, b) => a.datumVon.localeCompare(b.datumVon)).map((t) => [WP.fmtDate(t.datumVon), WP.fmtDate(t.datumBis), t.titel, t.art]);

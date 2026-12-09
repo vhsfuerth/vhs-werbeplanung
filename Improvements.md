@@ -1,6 +1,6 @@
 # Mögliche Verbesserungen – vhs Fürth AdPlanner
 
-Stand: 09.12.2026 · Version 1.2.3
+Stand: 09.12.2026 · Version 1.2.4
 
 Leitlinie: **Nichts davon macht die Software komplexer.** Jeder Punkt erleichtert den Arbeitsalltag, schafft Überblick oder macht Bestehendes verlässlicher. Neue Bereiche, Einstellungen oder Datenfelder kommen nur auf ausdrücklichen Wunsch dazu. WCAG 2.2 AA bleibt die Untergrenze.
 
