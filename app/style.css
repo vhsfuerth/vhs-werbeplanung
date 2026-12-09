@@ -146,7 +146,7 @@ a.logo-wrap:hover { background: var(--vhs-blau-10); }
 
 .band-rolle { font-size: .95rem; }
 .kopf-info { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; padding: .4rem 0; font-size: .85rem; margin-left: auto; color: var(--text-2); }
-/* Knöpfe in der Kopfleiste: dezent hell hinterlegt (auf der Startseite bleibt .btn-hell weiß umrandet) */
+/* Knöpfe in der Kopfleiste: dezent hell hinterlegt */
 .kopf .btn-hell { background: var(--vhs-blau-10); color: var(--vhs-blau); border-color: transparent; min-height: 2.1rem; }
 .kopf .btn-hell:hover { background: var(--vhs-blau-20); }
 .kopf-info strong { font-weight: var(--fw-betont); }
@@ -354,22 +354,6 @@ input[type=checkbox], input[type=radio] { width: 1.15rem; height: 1.15rem; accen
 @keyframes drehen { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
-/* ---------- Startseite (mit Kreisen als Gestaltungselement) ---------- */
-.start {
-  position: relative; overflow: hidden;
-  background: var(--marke); color: #fff; border-radius: var(--radius);
-  padding: 2.5rem 2.5rem 2.5rem; margin-bottom: 1.25rem;
-}
-.start h2 { color: #fff; font-size: 1.75rem; }
-.start-text { position: relative; max-width: 40rem; z-index: 1; }
-.start ol { padding-left: 1.25rem; }
-.start li { margin-bottom: .4rem; }
-.start .btn-prim { background: var(--vhs-gelb); color: var(--marke); border-color: var(--vhs-gelb); font-size: 1.1rem; padding: .6rem 1.4rem; }
-.start .btn-prim:hover { background: #fff; border-color: #fff; }
-.start .btn-hell { min-height: 2.5rem; padding: .45rem 1rem; }
-.start :focus-visible { outline-color: var(--vhs-gelb); }
-.start-kreise { position: absolute; right: -60px; top: 50%; transform: translateY(-50%); width: 420px; height: 420px; pointer-events: none; }
-@media (max-width: 900px) { .start-kreise { opacity: .35; } }
 
 /* ---------- Status-Kennzeichen (immer Symbol + Text, nie nur Farbe) ---------- */
 /* Status-Marken: weiche Pillen ohne Rahmen, einheitlich 22 px hoch; Symbol + Text (nie nur Farbe) */
@@ -1301,11 +1285,6 @@ button.k-newsletter:hover { background: var(--t-gruen-hell); }
 /* AdPlanner als Dachmarke (Version 1.2): Produktname über dem Modulnamen, in Kopfleiste und auf der Startseite */
 .produkt { text-transform: none; letter-spacing: .01em; font-weight: var(--fw-titel, 700); color: var(--vhs-blau); }
 .kopf-titel .rolle .produkt { font-size: .8rem; }
-.start-modul { margin: 0 0 .35rem; font-size: .8rem; font-weight: var(--fw-betont); letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-.start-modul .produkt { font-size: .95rem; }
-/* Startseite: dunkelblaue Fläche – Produktname in vhs-Gelb, Modulzeile hell */
-.start .start-modul { color: rgba(255, 255, 255, .88); }
-.start .produkt { color: var(--vhs-gelb); }
 
 /* Werbemittel-Zähler im Werbeanfragen-Modul (Version 1.2.1): unauffällig neben „Stand“, mit Trennpunkt */
 .info-wm-zahl { color: var(--text-2); white-space: nowrap; }
@@ -1313,3 +1292,103 @@ button.k-newsletter:hover { background: var(--t-gruen-hell); }
 
 /* Version 1.2.2: kleine „neu“-Marke in den Details (Werbeanfragen) */
 .marke-mini { font-size: .72rem; padding: 0 .4rem; min-height: 0; line-height: 1.5; margin-right: .35rem; vertical-align: .1em; }
+
+/* =====================================================================
+   Startseite (Version 1.2.3, beide Module: #startseite.start2)
+   Hell und ruhig, weiche Farbflächen in den vhs-Farben über den ganzen Fensterhintergrund, alles mittig.
+   Morgens (gemerkter Ordner): nur der große Knopf „Weiter mit Ordner …“; die Schritte der
+   Ersteinrichtung erscheinen nur, wenn es keinen gemerkten Ordner gibt.
+   ===================================================================== */
+/* Farben gelten für die ganze Seite, solange die Startseite zu sehen ist (auch Hintergrund hinter Kopf- und Fußzeile) */
+body:has(#startseite:not([hidden])) {
+  --s2-grund: #f7f9fc; --s2-text: #1f2937; --s2-text-2: #4b5563; --s2-karte: rgba(255, 255, 255, .78);
+  --s2-blau: #1E73AF; --s2-knopf: var(--marke); --s2-knopf-text: #fff;
+  background: var(--s2-grund);
+}
+body:has(#startseite:not([hidden])) main { padding-bottom: 1rem; } /* passt ohne Scrollbalken ins Fenster */
+.start2 {
+  min-height: calc(100vh - 11rem); display: grid; place-items: center;
+  padding: 2rem 1.25rem; color: var(--s2-text);
+}
+/* Feste Ebene hinter allem: füllt immer das ganze Fenster, ohne Scrollbalken zu erzeugen */
+.s2-flaechen { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.s2-flaechen span { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+.s2-f1 { width: 55vw; height: 55vw; left: -18vw; top: -22vw; background: #8fc1ea; }
+.s2-f2 { width: 40vw; height: 40vw; right: -12vw; top: -10vw; background: #ffd66b; }
+.s2-flaechen .s2-f2 { opacity: .5; } /* im Dunkelmodus übersteuert (siehe unten) */
+.s2-f3 { width: 50vw; height: 50vw; right: -6vw; bottom: -26vw; background: #9fb6d6; }
+.s2-f4 { width: 34vw; height: 34vw; left: 4vw; bottom: -18vw; background: #bfe0f5; }
+@media (prefers-reduced-motion: no-preference) {
+  .s2-flaechen span { animation: s2-schweben 22s ease-in-out infinite alternate; }
+  .s2-flaechen .s2-f2 { animation-duration: 28s; animation-delay: -6s; }
+  .s2-flaechen .s2-f3 { animation-duration: 25s; animation-delay: -12s; }
+  @keyframes s2-schweben { to { transform: translate(2.5rem, 1.5rem) scale(1.06); } }
+}
+.s2-mitte { width: 100%; max-width: 40rem; text-align: center; }
+.s2-symbol { display: block; margin: 0 auto 1.25rem; width: 104px; height: 104px; border-radius: 24px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .08), 0 12px 32px -8px rgba(30, 115, 175, .45); }
+.s2-titel { margin: 0; line-height: 1.1; color: var(--s2-text); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.2rem); letter-spacing: -.02em; }
+.s2-produkt { font-weight: var(--fw-titel, 700); color: var(--marke); }
+.s2-modul { color: var(--s2-blau); }
+#start-h { margin-bottom: 2.25rem; }
+/* Warnhinweis unter der Überschrift (Werbeplanung: „Nur für Werbemittelverantwortliche“) */
+#start-h:has(+ .s2-hinweis) { margin-bottom: 1rem; }
+.s2-hinweis { display: inline-flex; align-items: center; gap: .45rem; margin: 0 0 2rem; padding: .35rem .9rem;
+  border-radius: 999px; font-size: .95rem; font-weight: var(--fw-betont, 600);
+  background: #fff4d6; color: #7a4b00; border: 1px solid #f1c75b; }
+.s2-hinweis .ik { font-size: 1.05em; }
+:root[data-theme="dark"] .s2-hinweis { background: rgba(250, 185, 15, .14); color: #ffd66b; border-color: rgba(250, 185, 15, .45); }
+
+.s2-aktionen { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.s2-knopf {
+  font: inherit; font-size: 1.1rem; font-weight: var(--fw-betont, 600); cursor: pointer;
+  min-height: 3.25rem; padding: .7rem 2rem; border: 2px solid transparent; border-radius: 999px; /* Rand: im Windows-Kontrastmodus sichtbar */
+  background: var(--s2-knopf); color: var(--s2-knopf-text);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .12), 0 8px 20px -6px rgba(0, 40, 90, .45);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.s2-knopf:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(16, 24, 40, .14), 0 12px 26px -6px rgba(0, 40, 90, .5); }
+.s2-knopf:active { transform: none; }
+.s2-knopf:focus-visible { outline: 3px solid var(--fokus); outline-offset: 3px; } /* hell: Blau; Gelb nur im Dunkelmodus */
+:root[data-theme="dark"] .s2-knopf:focus-visible { outline-color: var(--vhs-gelb); }
+@media (prefers-reduced-motion: reduce) { .s2-knopf { transition: none; } .s2-knopf:hover { transform: none; } }
+
+.s2-tipp { margin: -.25rem 0 0; font-size: .85rem; color: var(--s2-text-2); }
+.s2-tipp kbd { font: inherit; font-size: .8rem; padding: .05rem .4rem; border: 1px solid #c9d2de; border-bottom-width: 2px; border-radius: 6px; background: #fff; }
+
+.s2-schritte { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; gap: .6rem; width: 100%; text-align: left; }
+.s2-schritte li { display: flex; gap: .85rem; align-items: center; margin: 0; padding: .8rem 1rem; border-radius: 16px;
+  background: var(--s2-karte); backdrop-filter: blur(8px); box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+.s2-nr { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--s2-blau); color: #fff; font-weight: var(--fw-betont, 600); font-size: .95rem; }
+.s2-karte { padding: 1rem 1.25rem; border-radius: 16px; background: var(--s2-karte); }
+.s2-warnung { border: 1px solid #e0a100; }
+
+/* Morgens (gemerkter Ordner vorhanden): Schritte ausblenden, „Datenordner verbinden“ wird zum dezenten Link */
+.s2-aktionen:not(:has(#btn-resume:not([hidden]))) .s2-tipp { display: none; }
+/* „oder Enter drücken“ nur, solange der Knopf wirklich ausgewählt ist */
+.s2-enter { display: none; }
+.s2-aktionen:has(#btn-resume:focus) .s2-enter { display: inline; }
+.s2-aktionen:has(#btn-resume:not([hidden])) .s2-schritte { display: none; }
+.s2-aktionen:has(#btn-resume:not([hidden])) #btn-verbinden {
+  min-height: 2.75rem; padding: .4rem 1rem; font-size: .95rem; font-weight: 400;
+  background: none; color: var(--s2-blau); box-shadow: none; text-decoration: underline; text-underline-offset: 3px;
+}
+.s2-aktionen:has(#btn-resume:not([hidden])) #btn-verbinden:hover { transform: none; text-decoration-thickness: 2px; }
+.s2-kurz { display: none; }
+.s2-aktionen:has(#btn-resume:not([hidden])) .s2-lang { display: none; }
+.s2-aktionen:has(#btn-resume:not([hidden])) .s2-kurz { display: inline; }
+
+/* Dunkelmodus */
+:root[data-theme="dark"] body:has(#startseite:not([hidden])) {
+  --s2-grund: #0f1724; --s2-text: #e5ecf5; --s2-text-2: #b6c2d1; --s2-karte: rgba(23, 33, 48, .78);
+  --s2-blau: #7cb8e8; --s2-knopf: var(--vhs-gelb); --s2-knopf-text: #00285A;
+}
+:root[data-theme="dark"] .s2-produkt { color: #fff; }
+:root[data-theme="dark"] .s2-flaechen span { opacity: .28; }
+:root[data-theme="dark"] .s2-tipp kbd { background: #172130; border-color: #3a4a60; }
+:root[data-theme="dark"] .s2-nr { color: #0f1724; }
+/* Kopfleiste auf der Startseite: Milchglas, damit die Farbflächen bis ganz nach oben durchscheinen */
+body:has(#startseite:not([hidden])) .kopf { background: rgba(255, 255, 255, .62); backdrop-filter: blur(14px); box-shadow: none; }
+:root[data-theme="dark"] body:has(#startseite:not([hidden])) .kopf { background: rgba(15, 23, 36, .6); }
+@media print { .s2-flaechen { display: none; } }

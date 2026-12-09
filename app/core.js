@@ -1,7 +1,7 @@
 /* =====================================================================
    vhs Fürth – AdPlanner: gemeinsamer Kern für beide Module (Werbeplanung und Werbeanfragen)
    Autor:   Tobias Götz
-   Version: 1.2.2
+   Version: 1.2.3
    Lizenz:  MIT (siehe LICENSE)
    Entwickelt mit Unterstützung von Claude Code (Anthropic)
    ---------------------------------------------------------------------
@@ -23,7 +23,7 @@
 (function () {
   const WP = (window.WP = {});
   // supportMail: Adresse für „Problem melden“ (leer = Mailprogramm öffnet sich ohne Empfänger)
-  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.2",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
+  WP.META = { name: "AdPlanner", modulTrenner: " – ", version: "1.2.3",autor: "Tobias Götz", lizenz: "MIT", jahr: "2026", supportMail: "tobias.goetz@vhs-fuerth.de" };
 
   /* ---------- Hell/Dunkel ----------
      Sofort beim Laden setzen (core.js steht im <head>), damit nichts hell aufblitzt.
@@ -1415,7 +1415,7 @@
         if ((await WP.mitFrist(WP.fs.permission(h, false), 3000)) === "granted") { await WP.app.connect(h, { frist: 10000 }); return; }
       } catch (e) {
         // Laufwerk nicht erreichbar oder Zeitüberschreitung – Startseite zeigen
-        if (e && e.name === "TimeoutError") WP.ui.message({ type: "warn", text: `Der zuletzt verwendete Ordner „${h.name}“ antwortet nicht (Netzlaufwerk getrennt?). Bitte verbinde den Datenordner neu.` });
+        if (e && e.name === "TimeoutError") WP.ui.message({ type: "warn", text: `Der zuletzt verwendete Ordner „${h.name}“ antwortet nicht (Netzlaufwerk getrennt?). Bitte prüfe die Verbindung zum Laufwerk und klicke dann auf „Weiter mit Ordner …“ – oder wähle über „Anderen Ordner wählen“ einen anderen Ordner.` });
       }
       WP.app.showStart("resume", h);
     },

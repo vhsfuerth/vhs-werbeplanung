@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Autor** | Tobias Götz |
-| **Version** | 1.2.2 |
+| **Version** | 1.2.3 |
 | **Entstehung** | Entwickelt mit Unterstützung von [Claude Code](https://claude.com/claude-code) (Anthropic) |
 | **Lizenz** | MIT (siehe [`LICENSE`](LICENSE), deutsche Übersetzung: [`LIZENZ.md`](LIZENZ.md)) |
 
@@ -53,10 +53,10 @@ Sicherung: Der Ordner `daten` sollte in die normale Laufwerkssicherung aufgenomm
 1. Die passende HTML-Datei per Doppelklick in Chrome öffnen.
 2. Auf **„Datenordner verbinden“** klicken und den Ordner **`daten`** auswählen.
    (Wird versehentlich der übergeordnete Ordner `Werbeplanung` gewählt, findet das Tool den Unterordner `daten` selbst.)
-3. Chrome fragt, ob die Seite Dateien bearbeiten darf → **„Dateien bearbeiten“** bzw. **„Bei jedem Besuch zulassen“** wählen.
+3. Chrome fragt, ob die Seite Dateien bearbeiten darf → **„Dateien bearbeiten“** bzw. **„Zulassen“** wählen.
 4. Den eigenen **Namen** eingeben (im Fachbereichs-Tool zusätzlich den **eigenen Fachbereich**). Bekannte Namen werden vorgeschlagen – in der Marketing-Planung die Personen aus den Stammdaten, im Fachbereichs-Tool alle, die schon Anfragen gestellt haben. Wer seinen Namen anders schreibt (z. B. „evelyn“), bekommt automatisch die vorhandene Schreibweise. Beides wird nur in diesem Browser gemerkt und ist jederzeit über das Menü **⚙ (dein Name)** oben rechts änderbar. Dort lässt sich auch der Datenordner wechseln.
 
-Beim nächsten Öffnen merkt sich Chrome den Ordner. Manchmal fragt Chrome nach einem Neustart kurz nach – dann genügt ein Klick auf „Weiter mit Ordner „daten““.
+Beim nächsten Öffnen merkt sich Chrome den Ordner. Nach jedem Neustart von Chrome verlangt Chrome aus Sicherheitsgründen einmal eine Bestätigung – bei Dateien direkt vom Laufwerk lässt sich das nicht dauerhaft erlauben. Die Startseite zeigt dann nur den Knopf **„Weiter mit Ordner „daten““** (er ist schon ausgewählt, **Enter** genügt), danach bei Chrome **„Zulassen“**. Ein anderer Ordner lässt sich dort über „Anderen Ordner wählen“ oder später im Menü **⚙** wählen.
 
 ## 3. Bedienung für Fachbereiche (Werbeanfragen.html)
 

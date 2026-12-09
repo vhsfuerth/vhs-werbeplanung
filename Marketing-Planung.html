@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2.2 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
+<!-- vhs Fürth – AdPlanner, Modul Werbeplanung · Autor: Tobias Götz · Version 1.2.3 · Lizenz: MIT (siehe LICENSE) · Entwickelt mit Unterstützung von Claude Code (Anthropic) -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="author" content="Tobias Götz">
-<meta name="version" content="1.2.2">
+<meta name="version" content="1.2.3">
 <meta name="license" content="MIT">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Werbeplanung – AdPlanner | vhs Fürth</title>
@@ -73,32 +73,30 @@
 <main id="main" tabindex="-1">
 
   <!-- ================= Startseite ================= -->
-  <section id="startseite" aria-labelledby="start-h" hidden>
-    <div class="start">
-      <svg class="start-kreise" viewBox="0 0 420 420" aria-hidden="true" focusable="false">
-        <circle cx="250" cy="200" r="150" fill="#375578" opacity=".55"/>
-        <circle cx="130" cy="305" r="105" fill="#69829B" opacity=".5"/>
-        <circle cx="352" cy="330" r="60" fill="#FAB90F" opacity=".9"/>
-      </svg>
-      <div class="start-text">
-        <p class="start-modul"><span class="produkt">AdPlanner</span> · Modul Werbeplanung</p>
-        <h2 id="start-h">Willkommen im AdPlanner</h2>
-        <p>Im Modul <strong>Werbeplanung</strong> sichtest du die Werbeanfragen der Fachbereiche, gibst Rückmeldung und planst die Umsetzung im Redaktionskalender.</p>
-        <div id="start-unsupported" hidden>
-          <p><strong>Dieses Tool funktioniert nur in Google Chrome.</strong> Bitte öffne die Datei „Marketing-Planung.html“ in Chrome.</p>
-        </div>
-        <div id="start-aktionen">
-          <p>Damit das Tool arbeiten kann, braucht es einmalig Zugriff auf den gemeinsamen Datenordner auf dem Laufwerk:</p>
-          <ol>
-            <li>Klicke auf „Datenordner verbinden“.</li>
-            <li>Wähle den Ordner <strong>„daten“</strong> im Ordner des AdPlanners auf dem Laufwerk.</li>
-            <li>Chrome fragt, ob die Seite Dateien bearbeiten darf. Wähle <strong>„Dateien bearbeiten“</strong> bzw. <strong>„Bei jedem Besuch zulassen“</strong>.</li>
-          </ol>
-          <div class="leiste">
-            <button type="button" class="btn-hell" id="btn-resume" hidden>Weiter</button>
-            <button type="button" class="btn-prim" id="btn-verbinden">Datenordner verbinden</button>
-          </div>
-        </div>
+  <section id="startseite" class="start2" aria-labelledby="start-h" hidden>
+    <!-- Hintergrund: weiche, verschwommene Farbflächen in den vhs-Farben (rein dekorativ) -->
+    <div class="s2-flaechen" aria-hidden="true"><span class="s2-f1"></span><span class="s2-f2"></span><span class="s2-f3"></span><span class="s2-f4"></span></div>
+    <div class="s2-mitte">
+      <img class="s2-symbol" src="app/icons/planung.svg" alt="" width="104" height="104">
+      <h2 id="start-h" class="s2-titel"><span class="s2-produkt">AdPlanner</span> <span class="s2-modul">Werbeplanung</span></h2>
+      <p class="s2-hinweis"><span class="ik ik-warnung" aria-hidden="true"></span> Nur für Werbemittelverantwortliche</p>
+
+      <div id="start-unsupported" class="s2-karte s2-warnung" hidden>
+        <p><strong>Dieses Tool funktioniert nur in Google Chrome.</strong> Bitte öffne die Datei „Marketing-Planung.html“ in Chrome.</p>
+      </div>
+
+      <div id="start-aktionen" class="s2-aktionen">
+        <!-- Täglicher Start: Chrome verlangt nach jedem Browser-Neustart einen Klick, um den gemerkten Ordner wieder freizugeben -->
+        <button type="button" class="s2-knopf" id="btn-resume" aria-describedby="s2-tipp" hidden>Weiter</button>
+        <p class="s2-tipp" id="s2-tipp"><span class="s2-enter" aria-hidden="true">oder <kbd>Enter</kbd> drücken · </span>Chrome fragt danach kurz nach – „Zulassen“ wählen.</p>
+
+        <!-- Ersteinrichtung (oder kein gemerkter Ordner) -->
+        <ol class="s2-schritte">
+          <li><span class="s2-nr" aria-hidden="true">1</span><span>Auf <strong>„Datenordner verbinden“</strong> klicken.</span></li>
+          <li><span class="s2-nr" aria-hidden="true">2</span><span>Den Ordner <strong>„daten“</strong> im Ordner des AdPlanners auf dem Laufwerk wählen.</span></li>
+          <li><span class="s2-nr" aria-hidden="true">3</span><span>Chrome fragt, ob die Seite Dateien bearbeiten darf: <strong>„Dateien bearbeiten“</strong> bzw. <strong>„Zulassen“</strong> wählen.</span></li>
+        </ol>
+        <button type="button" class="s2-knopf" id="btn-verbinden"><span class="s2-lang">Datenordner verbinden</span><span class="s2-kurz">Anderen Ordner wählen</span></button>
       </div>
     </div>
   </section>
